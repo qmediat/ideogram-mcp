@@ -3,7 +3,8 @@
 // What a change asks CI to run. `node scripts/ci-scope.mjs [--base <commit>] [--files <file>]` prints three GitHub
 // output lines on stdout — `tests=<all | test files, space-separated, sorted | empty>`, `spec=<true|false>`,
 // `audit=<true|false>` — and on stderr one line per changed path: the path, what it asks, why.
-// The changed paths: `--files` (one per line), else `git diff --name-only <base>...HEAD`; no `--base`, or a base the
+// The changed paths: `--files` (one per line), else `git diff --name-only <base> HEAD` (the two trees, so a push that
+// rolls back names what it undoes); no `--base`, or a base the
 // checkout does not hold, asks for everything. Per path, the first tests rule that applies answers:
 // CI's own workflow and this script → all; a test file → itself (nothing when deleted); another file under test/ → the
 // test files naming its basename or its first folder under test/ (none → all); a lint-only file → nothing; another
@@ -187,7 +188,7 @@ function changedSince(base) {
   const held = spawnSync("git", ["cat-file", "-e", `${base}^{commit}`], { cwd: ROOT, stdio: "ignore" });
   if (held.error) throw held.error;
   if (held.status !== 0) return null;
-  const out = execFileSync("git", ["diff", "--name-only", "--no-renames", "-z", `${base}...HEAD`], {
+  const out = execFileSync("git", ["diff", "--name-only", "--no-renames", "-z", base, "HEAD"], {
     cwd: ROOT,
     encoding: "utf8",
     maxBuffer: 64 * 1024 * 1024,
