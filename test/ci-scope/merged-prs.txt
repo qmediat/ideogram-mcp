@@ -555,3 +555,9 @@ test/gone.test.mjs
 
 #synthetic-docs-only
 docs/TOOLS.md
+
+#case-generator-input
+src/spec/classify.ts
+
+#case-dated-prices
+docs/PRICES-2026-12-01.md

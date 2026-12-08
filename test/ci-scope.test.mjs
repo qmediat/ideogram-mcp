@@ -1,6 +1,7 @@
 // The golden of scripts/ci-scope.mjs: its real command on the changed files of this repository's merged pull requests
-// (test/ci-scope/merged-prs.txt, three synthetic blocks last: a path no rule names, a deleted test file, a docs-only
-// change) and once with no base; the whole output is compared with test/ci-scope/scope.approved.txt.
+// (test/ci-scope/merged-prs.txt, three synthetic blocks: a path no rule names, a deleted test file, a docs-only
+// change; then one block per fixed case) and once with no base; the whole output is compared with
+// test/ci-scope/scope.approved.txt.
 // Approve a change: `node --test --test-update-snapshots test/ci-scope.test.mjs`, then read the approved file's diff.
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";

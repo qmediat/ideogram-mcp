@@ -50,10 +50,17 @@ jobs:
             *) base="" ;;
           esac
           if [ -n "$base" ]; then
-            node scripts/ci-scope.mjs --base "$base" >> "$GITHUB_OUTPUT"
+            scope="$(node scripts/ci-scope.mjs --base "$base")"
           else
-            node scripts/ci-scope.mjs >> "$GITHUB_OUTPUT"
+            scope="$(node scripts/ci-scope.mjs)"
           fi
+          for key in tests spec audit; do
+            if ! printf '%s\n' "$scope" | grep -q "^$key="; then
+              echo "ci-scope printed no $key= line; every conditional step would skip" >&2
+              exit 1
+            fi
+          done
+          printf '%s\n' "$scope" >> "$GITHUB_OUTPUT"
       - name: Lint — formatting, structure, repeats, the baseline ratchet (docs/SYSTEMIC.md §1)
         run: npm run lint
       - name: The generated code is what the committed snapshot generates
@@ -69,12 +76,11 @@ jobs:
         env:
           TESTS: ${{ steps.scope.outputs.tests }}
         run: |
-          npm run build
           if [ "$TESTS" = all ]; then
-            node --test
+            npm test
           else
             # shellcheck disable=SC2086 # a space-separated list of test files, split on purpose
-            node --test $TESTS
+            npm test -- $TESTS
           fi
       - if: steps.scope.outputs.audit == 'true'
         run: npm audit --omit=dev --audit-level=high

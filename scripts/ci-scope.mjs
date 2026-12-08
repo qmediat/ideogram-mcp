@@ -6,9 +6,11 @@
 // The changed paths: `--files` (one per line), else `git diff --name-only <base>...HEAD`; no `--base`, or a base the
 // checkout does not hold, asks for everything. Per path, the first tests rule that applies answers:
 // CI's own workflow and this script → all; a test file → itself (nothing when deleted); another file under test/ → the
-// test files naming its basename or its first folder (none → all); a lint-only file → nothing; another .github/ file →
-// nothing; a document → the test files naming its basename; anything else → all (the suite tests one program).
-// `spec` is asked by the specification, the generated code and its generator; `audit` by the lockfiles' manifests.
+// test files naming its basename or its first folder under test/ (none → all); a lint-only file → nothing; another
+// .github/ file → nothing; a document → the test files naming its basename or, inside a folder, its first folder (a
+// test may read the folder whole); anything else → all (the suite tests one program).
+// `spec` is asked by the specification, the generated code, its generator and the generator's inputs (src/spec/, which
+// openapi-ts.config.ts imports; package.json, which defines spec:check); `audit` by the lockfiles' manifests.
 // The answers are unioned over the paths (`all` wins over a list). Exit 0; 2 on a usage error or when git fails for a
 // base the checkout holds.
 import { execFileSync, spawnSync } from "node:child_process";
@@ -19,7 +21,7 @@ import { fileURLToPath } from "node:url";
 import { isProgram } from "./is-program.mjs";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
-const CI_SELF = new Set([".github/workflows/ci.yml", "scripts/ci-scope.mjs"]);
+const CI_SELF = new Set([".github/workflows/ci.yml", "scripts/ci-scope.mjs", "scripts/is-program.mjs"]);
 const TEST_FILE = /^test\/[A-Za-z0-9._-]+\.test\.mjs$/;
 const LINT_ONLY = new Set([
   "eslint.config.mjs",
@@ -33,8 +35,8 @@ const LINT_ONLY = new Set([
   ".git-blame-ignore-revs",
 ]);
 const DOCUMENTS = new Set(["LICENSE", "server.json"]);
-const SPEC_PREFIXES = ["spec/", "src/generated/", "scripts/spec"];
-const SPEC_FILES = new Set(["openapi-ts.config.ts", ...CI_SELF]);
+const SPEC_PREFIXES = ["spec/", "src/generated/", "src/spec/", "scripts/spec"];
+const SPEC_FILES = new Set(["openapi-ts.config.ts", "package.json", ...CI_SELF]);
 const AUDITED = new Set([
   "package.json",
   "package-lock.json",
@@ -62,14 +64,21 @@ function naming(files, needles) {
 }
 
 /**
+ * @param {string} relative a path relative to the folder that holds it (test/ for a helper, the root for a document)
+ * @returns {string[]} its basename and, when it lies inside a folder, that first folder with a slash
+ */
+function needlesOf(relative) {
+  const parts = relative.split("/");
+  return parts.length > 1 ? [basename(relative), `${parts[0]}/`] : [basename(relative)];
+}
+
+/**
  * @param {string} path a file under test/ that is not a test file
  * @param {TestFiles} files
  * @returns {Tests} the test files naming its basename or its first folder under test/, else all
  */
 function helperTests(path, files) {
-  const parts = path.split("/");
-  const needles = parts.length > 2 ? [basename(path), `${parts[1]}/`] : [basename(path)];
-  const found = naming(files, needles);
+  const found = naming(files, needlesOf(path.slice("test/".length)));
   return found.length > 0 ? found : "all";
 }
 
@@ -97,7 +106,7 @@ const TEST_RULES = [
   { applies: (path) => path.startsWith(".github/"), tests: () => [], why: "its own workflow" },
   {
     applies: isDocument,
-    tests: (path, files) => naming(files, [basename(path)]),
+    tests: (path, files) => naming(files, needlesOf(path)),
     why: "a document: the test files naming it",
   },
   { applies: () => true, tests: () => "all", why: "the suite tests one program: the build" },
@@ -181,6 +190,7 @@ function changedSince(base) {
   const out = execFileSync("git", ["diff", "--name-only", "--no-renames", "-z", `${base}...HEAD`], {
     cwd: ROOT,
     encoding: "utf8",
+    maxBuffer: 64 * 1024 * 1024,
   });
   return out.split("\0").filter(Boolean);
 }
