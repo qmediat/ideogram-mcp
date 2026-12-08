@@ -32,7 +32,8 @@ reformat's commits for `git blame`.
 | layer | file |
 |---|---|
 | module | `src/wire.ts` |
-| test | `test/wire.test.mjs` |
+| golden scenario | `test/golden.test.mjs` (its steps: `test/golden/scenario.json`) |
+| verdict test | `test/client.test.mjs` |
 | test helper | `test/support/fake-api.mjs` |
 
 **Rule 2 — the baselines at adoption.** `eslint-suppressions.json`: 27 functions over the complexity of 10 in 14
@@ -46,3 +47,31 @@ touched functions. `eslint-suppressions.json` is marked `linguist-generated` (a 
 last): the ratchet holds it after adoption, and the adoption PR names its counts.
 
 **Enforcement.** The CI job runs `npm run lint` (`npm run format:check` first) on Node 22 and 24.
+
+## §2 — Tests: one golden scenario contains the rest (2026-12-08)
+
+**Rule — what is written.** If something important is tested, everything less important is already inside that test.
+
+| what | it is | how many |
+|---|---|---|
+| golden scenario | `test/golden.test.mjs`: one MCP session against the real server (`createServer`, driven by the SDK's own client) on the fake API, every answer the provider's own response example from `spec/openapi.json`; the whole transcript — each MCP call, every API request it caused with its body, the answer used, the MCP response, the files written — compared with `test/golden/session.approved.txt`; it also holds tools/list within the schema budget (136 KB) | one |
+| recorded case | a fixed P0/P1: one more step in `test/golden/scenario.json` and its approved lines, red on the code before the fix | one per fixed P0/P1 |
+| verdict | a verdict the code gives without a person, its refusing side included, about money (what is quoted or charged; a request that creates work is sent again only when it never left the machine or got a 429), stored data (what is written to the output directory), publication (`private`; what a release may carry: `check:supports`, `check:addresses`, the API reference) or auth and security (where the API key goes, the download and remote-input guards, webhook signatures) | each such verdict |
+
+Besides these: `test/smoke.test.mjs` (the stdio entry point and its refusal to start without a key — the one path the
+golden cannot run), `test/live-dry-run.test.mjs` (the funded key's price run, skipped without one), the checks a
+specification snapshot update stops on (the class counts, the registry, the anchored prose rules), the reproductions
+of fixed P0/P1 findings and the tests a red CI run caught.
+
+**Not written:** a test per behaviour, of wording or formatting, of argument parsing, of a helper's corner case the
+golden reaches. **Nothing accrues:** a pull request adds no net test lines — a new step of the scenario (data) is the
+exception, and a test a new step contains is deleted in the same pull request. A change to the approved file or to a
+verdict test is named in the pull request body with its reason (the approved file's diff is the evidence); editing an
+expectation to make a test green is a defect. A test that breaks on a right change is deleted, unless it is the
+golden, a recorded case or a verdict, which is repaired and named.
+
+**Where they run.** Before a commit: `npm run typecheck`, `npm run lint` and the golden (`npm run build && node --test
+test/golden.test.mjs`), plus the reproduction of a P0/P1 the change fixes. The suite runs in CI.
+
+**Approving.** `node --test --test-update-snapshots test/golden.test.mjs` (after `npm run build`) rewrites the approved
+file; its diff is read line by line before it is committed — it is the approved behaviour.
