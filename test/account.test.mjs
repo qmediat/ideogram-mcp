@@ -1,10 +1,11 @@
-// The account verdicts the golden session does not reach: the default usage range stays inside the API's span at
-// 1h, and spend is summed as decimals, never through floats.
+// The account's money verdicts: the default usage range stays inside the API's span at 1h; spend is summed per
+// product, unit and currency as decimals (never through floats), an amount it cannot read is counted, never dropped,
+// and the buckets are written exactly as received.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { startFakeApi, testContext, tool } from "./support/fake-api.mjs";
 
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after } from "node:test";
@@ -22,6 +23,7 @@ async function call(name, args, handler) {
     await api.close();
   }
 }
+const text = (result) => result.content.map((c) => c.text).join("\n");
 
 const usage = {
   buckets: [
@@ -108,6 +110,90 @@ test("ideogram_usage: the default range is the last 7 days from midnight UTC by 
     [q.get("start_time"), q.get("end_time"), q.get("bucket_width"), q.getAll("sources")],
     ["2026-10-01T00:00:00Z", "2026-10-08T00:00:00Z", "1h", ["api", "app"]],
   );
+});
+
+test("ideogram_usage sums per product, unit and currency as decimals, hands the buckets on exactly as received (unknown fields kept) in a file and inline, counts an amount it cannot read", async () => {
+  const sent = {
+    buckets: usage.buckets.map((b, i) =>
+      i === 0
+        ? {
+            ...b,
+            line_items: [
+              ...b.line_items,
+              {
+                product: "odd",
+                description: "Odd",
+                endpoint: "/x",
+                cost_total: "1e3",
+                currency_code: "USD",
+                source: "api",
+              },
+              {
+                product: "half",
+                description: "Half",
+                endpoint: "/y",
+                cost_total: "0.5",
+                currency_code: "USD",
+                source: "api",
+                billed_units: { unit: "image", quantity: "+2", unit_price: "0.25" },
+              },
+            ],
+            provider_note: "kept",
+          }
+        : b,
+    ),
+  };
+  const { result, ctx } = await call(
+    "ideogram_usage",
+    { start_time: "2026-10-03T00:00:00Z", end_time: "2026-10-06T00:00:00Z" },
+    () => ({ json: sent }),
+  );
+  const out = text(result);
+  assert.match(out, /Usage from 2026-10-03T00:00:00Z to 2026-10-06T00:00:00Z: 3 bucket\(s\) of 1d, 5 line item\(s\)\./);
+  assert.match(
+    out,
+    /ideogram_v3_generation \(Ideogram 3\.0 generation, \/v2\/image\/generate\/ideogram-3\): 0\.18 USD · 3 image/,
+  );
+  assert.match(out, /api_remove_background .*: 0\.01 USD · 1 image/);
+  assert.match(
+    out,
+    /half \(Half, \/y\): 0\.5 USD\n/,
+    "the cost of a line with an unreadable quantity is summed, its units are not",
+  );
+  assert.match(out, /Total: 0\.69 USD/);
+  assert.match(
+    out,
+    /2 amount\(s\) not summed \(not a decimal the sums read\): odd: cost_total 1e3 \(the line's cost left out\); half: quantity \+2 \(its cost is summed, its units are not\)/,
+  );
+  const [head, json] = out
+    .split(/Buckets as Ideogram sent them \(the shape ai-cost reads\): (\S+) \(\d+ bytes, owner-readable\)\n/)
+    .slice(1);
+  assert.deepEqual(JSON.parse(json), sent.buckets, "the buckets as received, the unknown field kept");
+  const files = await readdir(ctx.outputDir);
+  assert.deepEqual(
+    files,
+    ["ideogram-usage-20261003T000000Z-20261006T000000Z-1d-api,app.json"],
+    "named by the resolved query, the defaults spelled out",
+  );
+  const { stat } = await import("node:fs/promises");
+  assert.equal((await stat(join(ctx.outputDir, files[0]))).mode & 0o777, 0o600, "owner-readable");
+  const again = await call(
+    "ideogram_usage",
+    { start_time: "2026-10-03T00:00:00Z", end_time: "2026-10-06T00:00:00Z", bucket_width: "1h", sources: ["api"] },
+    () => ({ json: sent }),
+  );
+  assert.deepEqual(
+    await readdir(again.ctx.outputDir),
+    ["ideogram-usage-20261003T000000Z-20261006T000000Z-1h-api.json"],
+    "another width or source is another file",
+  );
+  assert.deepEqual(
+    JSON.parse(await readFile(join(ctx.outputDir, files[0]), "utf8")),
+    sent.buckets,
+    "the file is the same JSON",
+  );
+  assert.ok(head.endsWith(files[0]));
+  assert.equal(result.isError, undefined);
 });
 
 test("decimal sums never go through floats: 0.1 + 0.2 is 0.3, nine places kept, a non-decimal is null", async () => {

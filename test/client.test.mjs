@@ -1,6 +1,7 @@
-// The client's verdicts on money and on what reaches disk, against a fake API: a request that creates work is sent
-// again only when it never left the machine or got a 429, inside the call's one budget; a download never follows a
-// redirect, stops at its cap and leaves no partial file; uploads are held to the operation's limits.
+// The client's verdicts on money, on the key's reach and on what reaches disk, against a fake API: a request that
+// creates work is sent again only when it never left the machine or got a 429, inside the call's one budget, and a 2xx
+// it cannot read says the job may be billed; a download comes only from an allowed host, never follows a redirect,
+// stops at its cap and leaves no partial file; uploads are held to the operation's limits.
 import assert from "node:assert/strict";
 import http from "node:http";
 import { mkdtemp, readdir, rm, truncate, writeFile } from "node:fs/promises";
@@ -145,6 +146,22 @@ test("a download is streamed to disk and stops at the cap: the rest is never rea
   }
 });
 
+test("a download is saved under the output directory with the extension of its media type", async () => {
+  const api = await startFakeApi(() => ({ status: 200, headers: { "content-type": "image/webp" }, body: PNG }));
+  try {
+    const { options } = testClientOptions(api.base);
+    const saved = await new IdeogramClient(options).download(`${api.base}/x`, join(dir, "ok"), openBudget());
+    assert.match(saved.path, /ideogram-\d+-[0-9a-f]{8}\.webp$/);
+    assert.equal(saved.bytes, PNG.length);
+    const refused = await new IdeogramClient(options)
+      .download("https://example.com/x.png", dir, openBudget())
+      .catch((e) => e);
+    assert.equal(refused.code, "SSRF_BLOCKED");
+  } finally {
+    await api.close();
+  }
+});
+
 test("a download redirect is never followed: the hop would skip the host allow-list (1.x blocked it too)", async () => {
   const target = await startFakeApi(() => ({ status: 200, headers: { "content-type": "image/png" }, body: PNG }));
   const api = await startFakeApi(() => ({
@@ -223,6 +240,24 @@ test("the call's budget bounds one attempt below the client's timeout: a hanging
     assert.equal(error.code, "CALL_TIMEOUT");
     assert.match(error.message, /time ran out while the request was in flight/);
     assert.ok(Date.now() - started < 5_000, "failed on the call's deadline, not the client's timeout");
+  } finally {
+    await api.close();
+  }
+});
+
+test("a 2xx POST answered with a non-JSON body is INVALID_JSON and says the job may be billed", async () => {
+  const api = await startFakeApi(() => ({
+    status: 200,
+    headers: { "content-type": "text/html" },
+    body: "<html>gateway</html>",
+  }));
+  try {
+    const { options } = testClientOptions(api.base);
+    const error = await new IdeogramClient(options)
+      .call(request(generateOp, { prompt: "x" }), openBudget())
+      .catch((e) => e);
+    assert.equal(error.code, "INVALID_JSON");
+    assert.match(error.message, /may be running and billed/);
   } finally {
     await api.close();
   }
