@@ -18,6 +18,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   file — and exits 2 when a tracked file cannot be read. Every address-shaped text — a last label of two or more
   letters — outside the allowed domains and their subdomains is reported, nothing is exempt by its shape, and an exact
   per-file allowlist in the script holds what a file must show. Nothing in the published package changes.
+- Development only: both lockfiles take cross-spawn 7.1.2 (GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh and
+  GHSA-w3gc-668g-rf8f, critical, Windows command and argument injection in 7.0.0–7.1.0): the root lockfile through
+  `npm audit fix` (the SDK's range takes it, so a fresh install of the package already resolves a fixed version), the
+  generator's (`scripts/spec-gen/`) through an exact `overrides` entry beside js-yaml's, because `@hey-api/shared` pins
+  7.0.6. CI's two audit steps pass again.
 
 ## [2.5.2] - 2026-11-15
 
