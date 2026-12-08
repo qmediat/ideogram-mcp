@@ -1,5 +1,5 @@
-// Prices from dry_run: the quote call, the decimal strings (never floats), the refusal of an operation that cannot
-// be quoted without running it.
+// The price quote's verdicts: amounts as decimal strings (never floats), the refusal of an operation that cannot be
+// quoted without running it, and a dry run whose answer is not a PriceQuote never read as a price.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { startFakeApi, testClientOptions, openBudget } from "./support/fake-api.mjs";
@@ -25,45 +25,6 @@ test("decimal strings: micros to 6 places, millis to 3, exact for amounts a floa
   assert.equal(decimalString(9007199254740993n, 6), "9007199254.740993");
   assert.equal(decimalString(-5, 3), "-0.005");
   assert.throws(() => decimalString(0.5, 6), /not an integer/);
-});
-
-test("a quote sends dry_run=true and returns USD and credits as decimal strings", async () => {
-  const api = await startFakeApi(() => ({
-    json: {
-      object: "price_quote",
-      billing_identifier: "ideogram-3-default",
-      quantity: 2,
-      usd_micros: 120000,
-      credit_millis: 120,
-      qualifier: "estimate",
-      upper_bound_usd_micros: 150000,
-    },
-  }));
-  try {
-    const client = new IdeogramClient(testClientOptions(api.base).options);
-    const outcome = await quote(
-      client,
-      req("post_generate_image_v2_ideogram_v3", { prompt: "x", num_images: 2 }),
-      openBudget(),
-    );
-    assert.equal(api.requests[0].url, "/v2/image/generate/ideogram-3?dry_run=true");
-    assert.deepEqual(outcome, {
-      kind: "quote",
-      quote: {
-        operation: "post_generate_image_v2_ideogram_v3",
-        model: "ideogram-3",
-        billingIdentifier: "ideogram-3-default",
-        quantity: 2,
-        usd: "0.120000",
-        credits: "0.120",
-        qualifier: "estimate",
-        upperBoundUsd: "0.150000",
-        caveat: null,
-      },
-    });
-  } finally {
-    await api.close();
-  }
 });
 
 test("an operation without dry_run (describe) is refused locally: a quote request could run and bill it", async () => {

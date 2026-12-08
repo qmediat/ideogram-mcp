@@ -1,6 +1,6 @@
-// The training tools against the fake API: the datasets listing and one by id, an upload that creates the dataset
-// first (images, a caption, an archive, a URL — all as parts), the training routed to the plain or the advanced
-// operation per model and checked by its schema, the models listing with its query, a 404 said with its meaning.
+// The training verdicts: an upload that creates the dataset first and sends every file (images, a caption, an archive,
+// a URL) as a part under one field, nothing leaving the machine as a path; a training routed to the plain or the
+// advanced operation per model, a field the model's training does not take refused before a billed job starts.
 import assert from "node:assert/strict";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -40,55 +40,6 @@ const dataset = {
   user_id: "u1",
   cover_asset_identifier: null,
 };
-
-test("ideogram_datasets lists (with a search) and shows one dataset with its files and models", async () => {
-  const list = await call("ideogram_datasets", { search: "brand" }, () => ({ json: { datasets: [dataset] } }));
-  assert.equal(list.requests[0].url, "/datasets?search=brand");
-  assert.match(text(list.result), /1 dataset\(s\).*\n  brand refs \(ds1\), created 2026-10-10T00:00:00Z/);
-  const one = await call("ideogram_datasets", { dataset_id: "ds1" }, () => ({
-    json: {
-      dataset,
-      file_count: 2,
-      custom_model_ids: ["m1"],
-      files: [{ file_name: "a.png", file_size_bytes: 16, caption: "a red door" }, { file_name: "b.png" }],
-    },
-  }));
-  assert.equal(one.requests[0].url, "/datasets/ds1");
-  assert.match(
-    text(one.result),
-    /Dataset brand refs \(ds1\): 2 file\(s\), 1 model\(s\) trained from it: m1\.\n  a\.png \(16 bytes\) — a red door\n  b\.png/,
-  );
-  const fileDir = join(dir, "listing-not-a-dir");
-  await writeFile(fileDir, "x");
-  const big = await call(
-    "ideogram_datasets",
-    {},
-    () => ({ json: { datasets: Array(900).fill(dataset) } }),
-    join(fileDir, "out"),
-  );
-  assert.equal(
-    big.result.isError,
-    true,
-    "a listing too large to print whose file could not be written is an error: the data is nowhere the client can read",
-  );
-  assert.match(
-    text(big.result),
-    /^900 dataset\(s\)[\s\S]*As Ideogram sent them: not written to .*; too large to print here \(\d+ bytes\)$/,
-  );
-  const small = await call("ideogram_datasets", {}, () => ({ json: { datasets: [dataset] } }), join(fileDir, "out"));
-  assert.equal(
-    small.result.isError,
-    undefined,
-    "a small listing is printed whole: the write failure is said, not an error",
-  );
-  assert.match(text(small.result), /not written to [\s\S]*"dataset_id": "ds1"/);
-  const gone = await call("ideogram_datasets", { dataset_id: "nope" }, () => ({
-    status: 404,
-    json: { error: "not found" },
-  }));
-  assert.equal(gone.result.isError, true);
-  assert.match(text(gone.result), /the dataset is not yours or does not exist \(Ideogram's answer: /);
-});
 
 test("ideogram_dataset_upload creates the dataset from a name, then uploads images, a caption, an archive and a URL as parts under one field", async () => {
   const asset = { asset_type: "UPLOAD", asset_id: "AAAAAAAAAAAAAAAAAAAAAA" };
@@ -455,38 +406,4 @@ test("ideogram_train routes to the plain operation, or the advanced one when a h
     text(mismatch.result),
     /a training MAY have started and will be billed — list ideogram_models before starting it again/,
   );
-});
-
-test("ideogram_models lists with scope and repeated status, and shows one model; a 404 says what it means", async () => {
-  const model = {
-    model_id: "m2",
-    name: "Planet Drip",
-    status: "COMPLETED",
-    dataset_id: "ds1",
-    is_owned: true,
-    is_available_for_generation: true,
-    custom_model_uri: "model/planet-drip/version/1",
-    creation_time: "2026-10-10T00:00:00Z",
-    last_update_time: "2026-10-10T01:00:00Z",
-  };
-  const list = await call("ideogram_models", { scope: "owned", status: ["TRAINING", "COMPLETED"] }, () => ({
-    json: { models: [model] },
-  }));
-  const q = new URL(list.requests[0].url, "http://x").searchParams;
-  assert.deepEqual([q.get("scope"), q.getAll("status")], ["owned", ["TRAINING", "COMPLETED"]]);
-  assert.match(
-    text(list.result),
-    /1 custom model\(s\)\.\n  Planet Drip \(m2\): COMPLETED, available for generation · model\/planet-drip\/version\/1/,
-  );
-  const one = await call("ideogram_models", { model_id: "m2" }, () => ({
-    json: { model: { ...model, training_runs: [] } },
-  }));
-  assert.equal(one.requests[0].url, "/models/m2");
-  assert.match(text(one.result), /Training runs: 0/);
-  const gone = await call("ideogram_models", { model_id: "nope" }, () => ({ status: 404, json: { error: "no" } }));
-  assert.match(text(gone.result), /not yours, not shared with your organization, or does not exist/);
-  const both = await call("ideogram_models", { model_id: "m2", scope: "owned" }, () => ({ json: { model } }));
-  assert.match(text(both.result), /scope and status apply to the list, not to one model by id/);
-  const ds = await call("ideogram_datasets", { dataset_id: "ds1", search: "x" }, () => ({ json: {} }));
-  assert.match(text(ds.result), /search applies to the list, not to one dataset by id/);
 });

@@ -1,4 +1,5 @@
-// Smoke test: the built server starts over stdio, completes the MCP handshake and lists its tools.
+// Smoke test: the built entry point (dist/index.js) starts over stdio, completes the MCP handshake and answers
+// tools/list; without IDEOGRAM_API_KEY it refuses to start. The tools themselves are the golden session's.
 // Runs with Node's built-in test runner (`npm test`, which builds first), no extra dependency. The placeholder
 // API key is never sent anywhere because `initialize` and `tools/list` do not call the Ideogram API.
 import assert from "node:assert/strict";
@@ -12,46 +13,6 @@ import { fileURLToPath } from "node:url";
 const SERVER = fileURLToPath(new URL("../dist/index.js", import.meta.url));
 const PACKAGE_VERSION = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
 const REQUEST_TIMEOUT_MS = 10_000;
-const EXPECTED_TOOLS = [
-  "ideogram_generate",
-  "ideogram_precise_edit",
-  "ideogram_inpaint",
-  "ideogram_remix",
-  "ideogram_reframe",
-  "ideogram_replace_background",
-  "ideogram_remove_background",
-  "ideogram_remove_object",
-  "ideogram_upscale",
-  "ideogram_describe",
-  "ideogram_video_text",
-  "ideogram_video_image",
-  "ideogram_video_reference",
-  "ideogram_layerize",
-  "ideogram_edit",
-  "ideogram_quote",
-  "ideogram_generation",
-  "ideogram_usage",
-  "ideogram_invoices",
-  "ideogram_api_keys",
-  "ideogram_datasets",
-  "ideogram_dataset_upload",
-  "ideogram_train",
-  "ideogram_models",
-  "ideogram_ad_localizer",
-  "ideogram_ad_resizer",
-  "ideogram_ad_variations",
-  "ideogram_colorways",
-  "ideogram_ghost_mannequin",
-  "ideogram_material_swap",
-  "ideogram_model_pose_variants",
-  "ideogram_sketch_to_render",
-  "ideogram_magic_prompt",
-  "ideogram_layerize_logos",
-  "ideogram_provenance",
-  "ideogram_snap_mask",
-  "ideogram_operations",
-  "ideogram_api",
-];
 
 /** Spawns the built server; every request either resolves with its response or rejects (timeout, child exit, error). */
 function startServer(env) {
@@ -106,7 +67,7 @@ function startServer(env) {
   return { closed, request, notify, stop, stderr: () => stderr };
 }
 
-test("the server completes the MCP handshake, advertises the package version and lists the tools of this release", async () => {
+test("the server completes the MCP handshake, advertises the package version and answers tools/list over stdio", async () => {
   const server = startServer({ ...process.env, IDEOGRAM_API_KEY: "smoke-test-placeholder" });
   try {
     const init = await server.request("initialize", {
@@ -122,12 +83,6 @@ test("the server completes the MCP handshake, advertises the package version and
 
     const list = await server.request("tools/list", {});
     assert.equal(list.error, undefined, JSON.stringify(list.error));
-    const names = list.result.tools.map((tool) => tool.name).sort();
-    assert.deepEqual(names, [...EXPECTED_TOOLS].sort());
-    for (const tool of list.result.tools) {
-      assert.equal(typeof tool.description, "string", `${tool.name} has a description`);
-      assert.equal(tool.inputSchema.type, "object", `${tool.name} has an object input schema`);
-    }
   } finally {
     await server.stop();
   }

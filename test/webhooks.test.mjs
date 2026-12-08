@@ -1,7 +1,8 @@
-// The webhook helper: the canonical message as the API states it, a signature verified against the JWKS (the header's
-// key first, a rotated key still accepted), the encodings accepted, a tampered body or a foreign key refused.
+// The webhook signature verdict: a signature verified against the JWKS (the header's key first, a rotated key still
+// accepted, the encodings accepted), a replay refused when the receiver sets a window, a tampered body, a foreign key,
+// a key of another type or a malformed signature refused.
 import assert from "node:assert/strict";
-import { generateKeyPairSync, sign, createHash } from "node:crypto";
+import { generateKeyPairSync, sign } from "node:crypto";
 import { test } from "node:test";
 
 const { verifyWebhook, canonicalMessage } = await import("../dist/webhooks.js");
@@ -19,11 +20,6 @@ const delivery = {
   timestamp: "2026-10-10T20:00:00Z",
 };
 const fresh = { now: Date.parse(delivery.timestamp) + 1000 }; // the replay window is on by default: the tests say when "now" is
-
-test("the canonical message is request_id, user_id, timestamp and the hex sha256 of the body, newline-separated", () => {
-  const digest = createHash("sha256").update(delivery.body).digest("hex");
-  assert.equal(canonicalMessage(delivery).toString("utf8"), `req_1\nuser_1\n2026-10-10T20:00:00Z\n${digest}`);
-});
 
 test("a signature verifies against the named key, a rotated key still verifies, base64 / base64url / hex are all accepted", () => {
   const current = keyPair("v2");

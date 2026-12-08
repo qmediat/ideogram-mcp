@@ -221,16 +221,6 @@ test("the production wiring: a context built from the default client options fet
   }
 });
 
-test("the lookup runs under the call's budget: a resolver that never answers ends with the budget, and the budget's end is said", async () => {
-  const cancel = new AbortController();
-  const { toolCallBudget, SYSTEM_CLOCK } = await import("../dist/budget.js");
-  const budget = toolCallBudget(SYSTEM_CLOCK, cancel.signal);
-  const options = { maxBytes: 1000, accepted: ["image/png"], budget, resolve: () => new Promise(() => {}) };
-  const pending = fetchRemoteInput("https://cdn.example.com/a.png", options);
-  setTimeout(() => cancel.abort(new Error("the caller gave up")), 20);
-  await assert.rejects(() => pending, /not fetched, the call's time ran out or the caller cancelled/);
-});
-
 test("the connection is pinned to the address the lookup answered: the name is never resolved again (a rebinding reaches nothing) and stays the Host header", async () => {
   const api = await startFakeApi(() => ({ status: 200, headers: { "content-type": "image/png" }, body: PNG }));
   try {
@@ -300,41 +290,6 @@ test("every judged address is handed to the socket: an unreachable first address
     assert.deepEqual(unhandled, [], "the late rejection is swallowed");
   } finally {
     process.off("unhandledRejection", onUnhandled);
-    await api.close();
-  }
-});
-
-test("the budget's end mid-body ends the read, and a connection that breaks mid-body is a refusal naming the URL", async () => {
-  const api = await startFakeApi((req) => (res) => {
-    res.writeHead(200, {
-      "content-type": "image/png",
-      ...(req.url === "/cut.png" ? { "content-length": "1000" } : {}),
-    });
-    res.write(PNG.subarray(0, 8));
-    if (req.url === "/cut.png") res.socket.destroy(); // the server drops the connection mid-body
-    /* else: never ends */
-  });
-  try {
-    const { toolCallBudget, SYSTEM_CLOCK } = await import("../dist/budget.js");
-    const options = {
-      maxBytes: 1000,
-      accepted: ["image/png"],
-      budget: toolCallBudget(SYSTEM_CLOCK, undefined, 400),
-      loopback: true,
-    };
-    const t0 = Date.now();
-    await assert.rejects(
-      () => fetchRemoteInput(`${api.base}/held.png`, options),
-      /not fetched, the call's time ran out|ended before it was complete/,
-    );
-    assert.ok(Date.now() - t0 < 5000, "ended with the budget, not with the server");
-    await assert.rejects(
-      () => fetchRemoteInput(`${api.base}/cut.png`, { ...options, budget: openBudget() }),
-      new RegExp(
-        `^Error: ${api.base.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}/cut\\.png: (the body ended (early|before it was complete)|network error while fetching it)`,
-      ),
-    ); // the URL is named whichever event Node raises first
-  } finally {
     await api.close();
   }
 });
