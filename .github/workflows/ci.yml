@@ -1,10 +1,19 @@
+# What each event runs:
+# - a pull request: Node 22 (the lowest version `engines` allows, >=22.18) and only what the change reaches
+#   (scripts/ci-scope.mjs decides it from the files changed since the pull request's base);
+# - a push to main: the same, against the commit before the push;
+# - weekly and by hand: Node 22 and 24, everything.
+# Lint, typecheck and the release checks (check:supports, check:addresses) run on every event.
 name: CI
 
 on:
-  push:
-    branches: [main]
   pull_request:
     branches: [main]
+  push:
+    branches: [main]
+  schedule:
+    - cron: "29 4 * * 1"
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -13,30 +22,62 @@ jobs:
   build:
     name: Node ${{ matrix.node }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     strategy:
       matrix:
-        node: [22, 24]
+        node: ${{ fromJSON((github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '[22, 24]' || '[22]') }}
       fail-fast: false
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          fetch-depth: 0 # the baseline ratchet of `npm run lint` compares with the base branch
+          fetch-depth: 0 # the baseline ratchet of `npm run lint` and the scope compare with the base
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: ${{ matrix.node }}
           cache: npm
       - run: npm ci
+      - name: What the change reaches (scripts/ci-scope.mjs)
+        id: scope
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: |
+          case "$EVENT" in
+            pull_request) base="$PR_BASE" ;;
+            push) base="$PUSH_BEFORE" ;;
+            *) base="" ;;
+          esac
+          if [ -n "$base" ]; then
+            node scripts/ci-scope.mjs --base "$base" >> "$GITHUB_OUTPUT"
+          else
+            node scripts/ci-scope.mjs >> "$GITHUB_OUTPUT"
+          fi
       - name: Lint — formatting, structure, repeats, the baseline ratchet (docs/SYSTEMIC.md §1)
         run: npm run lint
       - name: The generated code is what the committed snapshot generates
+        if: steps.scope.outputs.spec == 'true'
         run: npm ci --prefix scripts/spec-gen && npm run spec:check
       - run: npm run typecheck
       - name: README "Supports", server.json and package-lock.json name the package version
         run: npm run check:supports
       - name: Every email address in a tracked text file is in qmediat.io
         run: npm run check:addresses
-      - run: npm test
-      - run: npm audit --omit=dev --audit-level=high
+      - name: Tests — the whole suite, or the test files the change reaches
+        if: steps.scope.outputs.tests != ''
+        env:
+          TESTS: ${{ steps.scope.outputs.tests }}
+        run: |
+          npm run build
+          if [ "$TESTS" = all ]; then
+            node --test
+          else
+            # shellcheck disable=SC2086 # a space-separated list of test files, split on purpose
+            node --test $TESTS
+          fi
+      - if: steps.scope.outputs.audit == 'true'
+        run: npm audit --omit=dev --audit-level=high
       - name: The generator toolchain's lockfile carries no high advisory (the js-yaml override of #38 holds)
+        if: steps.scope.outputs.audit == 'true'
         run: npm audit --prefix scripts/spec-gen --audit-level=high
