@@ -20,7 +20,8 @@ npm run build
 npm run typecheck
 npm run lint        # structure rules, repeated blocks, the baseline ratchet (docs/SYSTEMIC.md §1)
 npm run format      # Prettier (npm run lint checks it)
-npm test            # builds, then every test against a fake API (no key, no network); with IDEOGRAM_API_KEY set, the live dry-run suite runs too (below)
+node --test test/golden.test.mjs  # after the build: the golden scenario, one MCP session against a fake API (no key, no network)
+npm test            # builds, then the whole suite (CI runs it on every pull request); with IDEOGRAM_API_KEY set, the live dry-run suite runs too (below)
 npm run check:supports  # README "Supports", server.json and package-lock.json name the package version
 npm run check:addresses # every address-shaped text in an allowed domain, or on the per-file allowlist
 ```
@@ -62,17 +63,22 @@ The specification decides the fields; the code decides the behaviour (`docs/adr/
 2. Mark the family's operations `curated` in `src/spec/support.ts`; a rule the specification states only in prose goes
    to `src/spec/overlay.ts` with the phrase that states it.
 3. Anything else: a `ToolDefinition` in `src/tools/`, registered in `toolDefinitions()` in `src/server.ts`.
-4. Tests in `test/` against the fake API (`test/support/fake-api.mjs`): the wire body, the refusals, the outcome. Keep
-   `test/budget.test.mjs` green — tools/list stays within 64 KB.
+4. The new tool's step in the golden scenario (`test/golden/scenario.json`): its call, the provider's example it is
+   answered with; approve it with `npm run build && node --test --test-update-snapshots test/golden.test.mjs` after
+   reading the new lines of `test/golden/session.approved.txt` (the golden also holds tools/list within the 136 KB
+   schema budget). A test function only for a verdict — money, stored data, publication, auth and security
+   ([docs/SYSTEMIC.md §2](./docs/SYSTEMIC.md)).
 5. `npm run docs:api` regenerates `docs/API-REFERENCE.md`.
 
 A snapshot update: `node scripts/spec-pull.mjs --write`, `npm ci --prefix scripts/spec-gen && npm run spec:generate`,
-read the diff of `src/generated/`, then `npm test` (the class counts, the registry and the anchored rules say what
-needs a decision).
+read the diff of `src/generated/`, then `npm test` (the golden's transcript, the class counts, the registry and the
+anchored rules say what needs a decision).
 
 ## Pull Requests
 
 - One feature/fix per PR
+- No net test lines: a fixed bug is one more step of the golden scenario; a changed approved transcript or verdict
+  test is named in the description with its reason ([docs/SYSTEMIC.md §2](./docs/SYSTEMIC.md))
 - Include a clear description of what changed and why
 - All PRs go through code review before merge
 - Ensure `npm run build` passes with zero errors

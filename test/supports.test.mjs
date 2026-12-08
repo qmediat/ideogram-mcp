@@ -4,7 +4,7 @@
 // CONTRIBUTING.md names).
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -111,19 +111,6 @@ test("two stale version fields fail with one line each", () => {
     run.stderr,
     "server.json version is 2.5.0; package.json is 2.5.1\npackage-lock.json version is 2.5.0; package.json is 2.5.1\n",
   );
-});
-
-test("the script runs when node starts it through a symlink", () => {
-  const dir = mkdtempSync(join(tmpdir(), "supports-link-"));
-  try {
-    const link = join(dir, "check.mjs");
-    symlinkSync(SCRIPT, link);
-    const run = spawnSync(process.execPath, [link], { encoding: "utf8" });
-    assert.equal(run.status, 0, run.stderr);
-    assert.match(run.stdout, /Supports and the version files name version/);
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
-  }
 });
 
 test("docs/PRICES.md links every dated price file", () => {

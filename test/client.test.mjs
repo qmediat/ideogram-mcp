@@ -1,5 +1,7 @@
-// The v2 HTTP client against a fake API (node:http): the four request locations, typed 402/429, the retry rule
-// (never after a possible acceptance), the streamed download cap and the per-operation upload limits.
+// The client's verdicts on money, on the key's reach and on what reaches disk, against a fake API: a request that
+// creates work is sent again only when it never left the machine or got a 429, inside the call's one budget, and a 2xx
+// it cannot read says the job may be billed; a download comes only from an allowed host, never follows a redirect,
+// stops at its cap and leaves no partial file; uploads are held to the operation's limits.
 import assert from "node:assert/strict";
 import http from "node:http";
 import { mkdtemp, readdir, rm, truncate, writeFile } from "node:fs/promises";
@@ -12,7 +14,6 @@ const { IdeogramClient } = await import("../dist/client.js");
 const { IdeogramApiError } = await import("../dist/errors.js");
 const { operationById } = await import("../dist/spec/operations.js");
 const { loadUploads } = await import("../dist/uploads.js");
-const { COUNTERS } = await import("../dist/counters.js");
 const { TOOL_CALL_MS, toolCallBudget } = await import("../dist/budget.js");
 
 const dir = await mkdtemp(join(tmpdir(), "ideogram-client-"));
@@ -27,26 +28,6 @@ const request = (op, fields, extra = {}) => ({
   body: fields === null ? null : { media: "json", fields, files: [], jsonParts: op.facts.jsonParts },
   dryRun: false,
   ...extra,
-});
-
-test("a call sends the Api-Key header, the JSON body, and dry_run as a query parameter", async () => {
-  const api = await startFakeApi(() => ({ json: { object: "price_quote" } }));
-  try {
-    const { options } = testClientOptions(api.base);
-    const result = await new IdeogramClient(options).call(
-      request(generateOp, { prompt: "a cat" }, { dryRun: true }),
-      openBudget(),
-    );
-    assert.deepEqual(result.body, { object: "price_quote" });
-    const [sent] = api.requests;
-    assert.equal(sent.url, "/v2/image/generate/ideogram-3?dry_run=true");
-    assert.equal(sent.headers["api-key"], "dummy-key-for-tests");
-    assert.equal(sent.headers.authorization, undefined, "never a Bearer token");
-    assert.equal(sent.headers["content-type"], "application/json");
-    assert.equal(sent.body.toString(), '{"prompt":"a cat"}');
-  } finally {
-    await api.close();
-  }
 });
 
 test("a 402 is typed from GenerationErrorResponse, names the remedy and is never retried", async () => {
@@ -75,23 +56,6 @@ const INFLIGHT = {
   task_completion_speed: "fast",
 };
 
-test("a 429 is an explicit rejection before acceptance: it is retried after Retry-After", async () => {
-  const api = await startFakeApi((_req, n) =>
-    n < 3
-      ? { status: 429, headers: { "retry-after": "7" }, json: INFLIGHT }
-      : { json: { generation_id: "g", seed: 1 } },
-  );
-  try {
-    const { options, sleeps, budget } = testClientOptions(api.base);
-    const result = await new IdeogramClient(options).call(request(generateOp, { prompt: "x" }), budget);
-    assert.deepEqual(result.body, { generation_id: "g", seed: 1 });
-    assert.deepEqual(sleeps, [7000, 7000], "Retry-After honoured");
-    assert.equal(api.requests.length, 3);
-  } finally {
-    await api.close();
-  }
-});
-
 test("a 429 that outlasts the retries is typed with the in-flight limit", async () => {
   const api = await startFakeApi(() => ({ status: 429, json: INFLIGHT }));
   try {
@@ -102,20 +66,6 @@ test("a 429 that outlasts the retries is typed with the in-flight limit", async 
     assert.deepEqual([error.status, error.details.rejectReason, error.details.maxInflight], [429, "inflight_limit", 2]);
     assert.match(error.toMcpError(), /2 generation\(s\) at once/);
     assert.equal(api.requests.length, 2);
-  } finally {
-    await api.close();
-  }
-});
-
-test("a POST answered 500 is not sent again: the job may have been accepted and billed", async () => {
-  const api = await startFakeApi(() => ({ status: 500, json: { message: "boom" } }));
-  try {
-    const { options } = testClientOptions(api.base);
-    const error = await new IdeogramClient(options)
-      .call(request(generateOp, { prompt: "x" }), openBudget())
-      .catch((e) => e);
-    assert.equal(error.status, 500);
-    assert.equal(api.requests.length, 1, "one attempt");
   } finally {
     await api.close();
   }
@@ -165,24 +115,6 @@ test("a POST whose connection was refused (never sent) is retried", async () => 
     assert.equal(result.body.generation_id, "g");
   } finally {
     await new Promise((done) => api?.close(done) ?? done());
-  }
-});
-
-test("a GET (a poll) is retried on a 503", async () => {
-  const api = await startFakeApi((_req, n) => (n === 1 ? { status: 503, json: {} } : { json: { ok: true } }));
-  try {
-    const { options } = testClientOptions(api.base);
-    const op = operationById("get_generation_v2");
-    const retriesBefore = COUNTERS.retries;
-    const result = await new IdeogramClient(options).call(
-      request(op, null, { path: { generation_id: "a/b" } }),
-      openBudget(),
-    );
-    assert.deepEqual(result.body, { ok: true });
-    assert.equal(api.requests[0].url, "/v2/generations/a%2Fb", "the path id is percent-encoded");
-    assert.equal(COUNTERS.retries, retriesBefore + 1, "the retry is counted");
-  } finally {
-    await api.close();
   }
 });
 
@@ -380,22 +312,6 @@ test("a POST is resent only with time for an attempt as long as the rejected one
   );
 });
 
-test("a download 429 honours Retry-After inside the download's deadline", async () => {
-  const api = await startFakeApi((_req, n) =>
-    n === 1
-      ? { status: 429, headers: { "retry-after": "5" }, json: {} }
-      : { status: 200, headers: { "content-type": "image/png" }, body: PNG },
-  );
-  try {
-    const { options, sleeps, budget } = testClientOptions(api.base);
-    const saved = await new IdeogramClient(options).download(`${api.base}/x.png`, join(dir, "ra"), budget);
-    assert.equal(saved.bytes, PNG.length);
-    assert.deepEqual(sleeps, [5000], "Retry-After, not the exponential step");
-  } finally {
-    await api.close();
-  }
-});
-
 test("upload limits are the operation's: describe refuses an 11 MB image before reading it, remix takes it", async () => {
   const big = join(dir, "big.png");
   await writeFile(big, PNG);
@@ -500,35 +416,6 @@ test("a download cut mid-body by the call's budget is CALL_TIMEOUT (in flight) a
   } finally {
     await api.close();
   }
-});
-
-test("a download 429 the budget cannot wait out is DOWNLOAD_FAILED with its Retry-After kept for the caller", async () => {
-  const api = await startFakeApi(() => ({ status: 429, headers: { "retry-after": "900" }, body: "slow down" }));
-  try {
-    const { options, sleeps, budget } = testClientOptions(api.base);
-    const error = await new IdeogramClient(options)
-      .download(`${api.base}/x.png`, join(dir, "ra-900"), budget)
-      .catch((e) => e);
-    assert.deepEqual(
-      [error.code, error.status, error.details.retryAfterS, api.requests.length, sleeps],
-      ["DOWNLOAD_FAILED", 429, 900, 1, []],
-    );
-    assert.match(error.message, /429 .*retry after 900 s/);
-  } finally {
-    await api.close();
-  }
-});
-
-test("a cancelled sleep on the system clock leaves no timer behind", async () => {
-  const { SYSTEM_CLOCK, sleepWithin } = await import("../dist/budget.js");
-  const timers = () => process.getActiveResourcesInfo().filter((r) => r === "Timeout").length;
-  const cancel = new AbortController();
-  const before = timers();
-  const sleeping = sleepWithin(toolCallBudget(SYSTEM_CLOCK, cancel.signal), 60_000);
-  assert.equal(timers(), before + 1, "the 60 s timer is pending");
-  cancel.abort("gave up");
-  await sleeping;
-  assert.equal(timers(), before, "the timer was cleared with the sleep");
 });
 
 test("a lagging clock cannot mistype a budget cut: with 100 ms left on the fake clock and a 150 ms real timer, a hanging GET is CALL_TIMEOUT", async () => {

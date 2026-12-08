@@ -1,5 +1,5 @@
 /**
- * The four request locations and their serialization, as pure functions (the bytes are what test/wire.test.mjs pins):
+ * The four request locations and their serialization, as pure functions (the golden scenario's transcript shows the bytes):
  *
  * - path: `{name}` segments, percent-encoded;
  * - query: scalars as `name=value`, arrays as repeated `name=value` pairs (OpenAPI form style, explode — the only

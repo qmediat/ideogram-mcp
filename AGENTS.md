@@ -6,11 +6,12 @@
 |---|---|
 | Install | `npm install` |
 | Build | `npm run build` |
-| Check before a commit | `npm run typecheck && npm run lint && npm test && npm run check:supports && npm run check:addresses` |
+| Check before a commit | `npm run typecheck && npm run lint && npm run check:supports && npm run check:addresses`, then the golden: `npm run build && node --test test/golden.test.mjs` (the whole suite, `npm test`, runs in CI) |
 | README "Supports", `server.json` and `package-lock.json` against the package version | `npm run check:supports` |
 | Every address-shaped text in a tracked file in an allowed domain or its subdomain, else in `REPOSITORY_ADDRESSES` | `npm run check:addresses` |
 | Format | `npm run format` (Prettier; `npm run lint` checks it) |
-| Tests | `test/`, against a fake API (`test/support/fake-api.mjs`): no key, no network — run them with `IDEOGRAM_API_KEY` unset, or the live dry-run suite runs too |
+| Tests | One golden scenario (`test/golden.test.mjs`, its steps in `test/golden/scenario.json`, its approved transcript `test/golden/session.approved.txt`) and the verdict tests, against a fake API (`test/support/fake-api.mjs`): no key, no network — run them with `IDEOGRAM_API_KEY` unset, or the live dry-run suite runs too ([docs/SYSTEMIC.md §2](./docs/SYSTEMIC.md)) |
+| Approve a changed golden | `npm run build && node --test --test-update-snapshots test/golden.test.mjs`, then read the approved file's diff |
 | Run the local build | `IDEOGRAM_API_KEY=your-key node dist/index.js` |
 | Node.js | 22.18 or newer (`engines`; the scripts and `npm run lint` need it) |
 
@@ -48,6 +49,7 @@
 | `private` | Sent as `true` by a curated tool whose model takes it, unless the caller sets it |
 | Runtime dependencies | Two (`@modelcontextprotocol/sdk`, `zod`); a new one is discussed first |
 | A user-visible change | One CHANGELOG.md entry under `[Unreleased]` |
+| A test | A pull request adds no net test lines; a fixed P0/P1 is one more step of the golden scenario; a test only for a verdict (money, stored data, publication, auth and security); a changed approved transcript or verdict test is named in the pull request body with its reason ([docs/SYSTEMIC.md §2](./docs/SYSTEMIC.md)) |
 | Addresses | The addresses this repository publishes for the project are in `qmediat.io` (`contact@`, `security@`, `dev@`); the qmediat team's commits are authored as `dev@qmediat.io`, a contributor's with their own address; no personal or account address in any file; a file that must show other address-shaped text (a git remote with a user, an image name with a scale suffix) adds an exact (file, address) entry to `REPOSITORY_ADDRESSES` in `scripts/check-addresses.mjs` (`npm run check:addresses` enforces it) |
 | A live dry run | The new `docs/PRICES-<date>.md` linked from `docs/PRICES.md` |
 | A release | README "Supports", `server.json` and `package-lock.json` name the new version; the release check fails when one differs |

@@ -210,6 +210,8 @@ major version with a deprecation note, `ideogram_remix`, `ideogram_reframe`, `id
 
 ## 6. Test plan
 
+The plan of 2026-10-07; the suite today is one golden scenario and the verdict tests (`docs/SYSTEMIC.md` §2).
+
 - `tests/registry.test.mjs` — every /v2 model id in the spec is in the registry and the reverse; `newest` ids exist.
 - `tests/classify.test.mjs` — the 200 operations fall into the six classes with the counts above (66/20/58/15/9/32);
   a documented path is never `spec_only`; a Bearer-only path is never exposed.

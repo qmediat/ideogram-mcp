@@ -1,0 +1,158 @@
+{
+  "about": "One MCP session in the order a client uses the server. Each call step lists the API answers in the order its requests arrive: `example` is the provider's own response example from spec/openapi.json (components.schemas.<name>.example), `recorded` an answer below (the operation has no example in the specification), `bytes` a downloaded file. `<in>` in an argument is the scenario's input directory. A fixed defect becomes one more step here, its lines in session.approved.txt.",
+  "inputs": { "photo.png": "png" },
+  "bytes": {
+    "mp4": { "hex": "0000001c667479706973366d", "type": "video/mp4" }
+  },
+  "recorded": {
+    "priceQuote": {
+      "object": "price_quote",
+      "billing_identifier": "ideogram-3-turbo",
+      "quantity": 1,
+      "usd_micros": 30000,
+      "credit_millis": 30,
+      "qualifier": "exact"
+    },
+    "pendingVideo": { "generation_id": "generation_id", "status": "pending", "created": "2026-10-07T00:00:00Z" },
+    "completedVideo": {
+      "generation_id": "generation_id",
+      "status": "completed",
+      "created": "2026-10-07T00:00:00Z",
+      "data": [
+        {
+          "object_type": "video.generation",
+          "url": "https://ideogram.ai/v/a.mp4",
+          "prompt": "a sunrise",
+          "resolution": "720p",
+          "aspect_ratio": "16:9",
+          "duration": 5
+        }
+      ]
+    }
+  },
+  "steps": [
+    { "step": "initialize", "title": "the handshake" },
+    { "step": "tools/list", "title": "every tool of this release" },
+    {
+      "step": "call",
+      "title": "a curated family tool answered synchronously: private sent as true, both images saved",
+      "tool": "ideogram_generate",
+      "arguments": { "prompt": "a red door", "num_images": 2 },
+      "answers": [{ "example": "GenerateImageIdeogramV3Response" }, { "bytes": "png" }, { "bytes": "png" }]
+    },
+    {
+      "step": "call",
+      "title": "a price quote: the tool's own request with dry_run, nothing generated",
+      "tool": "ideogram_quote",
+      "arguments": { "tool": "ideogram_generate", "arguments": { "prompt": "a red door", "rendering_speed": "TURBO" } },
+      "answers": [{ "recorded": "priceQuote" }]
+    },
+    {
+      "step": "call",
+      "title": "an async video job: submitted, its id returned at acceptance",
+      "tool": "ideogram_video_text",
+      "arguments": { "prompt": "a sunrise", "duration": 5, "wait_s": 0 },
+      "answers": [{ "example": "GenerateVideoSeedDance25Response" }]
+    },
+    {
+      "step": "call",
+      "title": "the job looked up with wait_s 0: its status read once, still pending",
+      "tool": "ideogram_generation",
+      "arguments": { "generation_id": "generation_id", "wait_s": 0 },
+      "answers": [{ "recorded": "pendingVideo" }]
+    },
+    {
+      "step": "call",
+      "title": "the job collected: pending once, then complete, the video saved",
+      "tool": "ideogram_generation",
+      "arguments": { "generation_id": "generation_id" },
+      "answers": [{ "recorded": "pendingVideo" }, { "recorded": "completedVideo" }, { "bytes": "mp4" }]
+    },
+    {
+      "step": "call",
+      "title": "an account read: the range and a query array, the answer written and shown",
+      "tool": "ideogram_usage",
+      "arguments": {
+        "start_time": "2026-10-01T00:00:00Z",
+        "end_time": "2026-10-08T00:00:00Z",
+        "sources": ["api", "app"]
+      },
+      "answers": [{ "example": "GetAccountUsageResponse" }]
+    },
+    {
+      "step": "call",
+      "title": "a training-class read: the custom models",
+      "tool": "ideogram_models",
+      "arguments": {},
+      "answers": [{ "example": "ListModelsResponse" }]
+    },
+    {
+      "step": "call",
+      "title": "a commercial tool with a file input: multipart, then the job polled and its image saved",
+      "tool": "ideogram_ghost_mannequin",
+      "arguments": { "front_image": "<in>/photo.png", "view": "front" },
+      "answers": [{ "example": "GhostMannequinResponse" }, { "example": "GenerationResponse" }, { "bytes": "png" }]
+    },
+    {
+      "step": "call",
+      "title": "a v1 utility: the magic prompt's JSON prompt",
+      "tool": "ideogram_magic_prompt",
+      "arguments": { "text_prompt": "a ginger cat by a window" },
+      "answers": [{ "example": "MagicPromptV4Response" }]
+    },
+    {
+      "step": "call",
+      "title": "discovery: every family, what this release serves",
+      "tool": "ideogram_operations",
+      "arguments": {},
+      "answers": []
+    },
+    {
+      "step": "call",
+      "title": "discovery: one operation's fields, file limits and rules",
+      "tool": "ideogram_operations",
+      "arguments": { "operation": "post_generate_image_v2_ideogram45" },
+      "answers": []
+    },
+    {
+      "step": "call",
+      "title": "the raw call: a served read, validated and run",
+      "tool": "ideogram_api",
+      "arguments": { "operation": "get_webhook_signing_jwks" },
+      "answers": [{ "example": "WebhookSigningJwks" }]
+    },
+    {
+      "step": "call",
+      "title": "the raw call refused: a legacy path, nothing sent",
+      "tool": "ideogram_api",
+      "arguments": { "operation": "post_generate_image" },
+      "answers": []
+    },
+    {
+      "step": "call",
+      "title": "a semantic refusal: size source without source images, nothing sent",
+      "tool": "ideogram_generate",
+      "arguments": { "model": "ideogram-4-5", "prompt": "a red door", "size": "source" },
+      "answers": []
+    },
+    {
+      "step": "call",
+      "title": "a 429 before acceptance: the same request sent again after Retry-After, then answered",
+      "tool": "ideogram_inpaint",
+      "arguments": { "image": "<in>/photo.png", "mask": "<in>/photo.png", "prompt": "a blue door" },
+      "answers": [
+        { "status": 429, "headers": { "retry-after": "1" }, "example": "GenerationErrorResponse" },
+        { "example": "InpaintImageIdeogramV3Response" },
+        { "bytes": "png" },
+        { "bytes": "png" }
+      ]
+    },
+    {
+      "step": "call",
+      "title": "a 500 on a request that creates work: never sent again (the job may exist and be billed)",
+      "tool": "ideogram_generate",
+      "arguments": { "prompt": "a red door" },
+      "answers": [{ "status": 500 }]
+    }
+  ]
+}
