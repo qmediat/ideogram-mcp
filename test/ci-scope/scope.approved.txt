@@ -23,7 +23,7 @@ spec=false
 audit=false
 AGENTS.md: tests= spec=false audit=false (a document: the test files naming it)
 CHANGELOG.md: tests= spec=false audit=false (a document: the test files naming it)
-CONTRIBUTING.md: tests=test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
+CONTRIBUTING.md: tests=test/classify.test.mjs test/registry.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
 scripts/check-addresses.mjs: tests=all spec=false audit=false (the suite tests one program: the build)
 test/addresses.test.mjs: tests=test/addresses.test.mjs spec=false audit=false (a test file: itself, nothing when deleted)
 test/fixtures/address-corpus.json: tests=test/addresses.test.mjs spec=false audit=false (a test helper or data: the test files naming it, else all)
@@ -37,8 +37,8 @@ audit=true
 .github/workflows/publish.yml: tests= spec=false audit=false (its own workflow)
 AGENTS.md: tests= spec=false audit=false (a document: the test files naming it)
 CHANGELOG.md: tests= spec=false audit=false (a document: the test files naming it)
-CONTRIBUTING.md: tests=test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
-docs/FOLLOW-UP-PRS.md: tests=test/api-reference.test.mjs test/budget.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
+CONTRIBUTING.md: tests=test/classify.test.mjs test/registry.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
+docs/FOLLOW-UP-PRS.md: tests=test/api-reference.test.mjs test/golden.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
 package.json: tests=all spec=true audit=true (the suite tests one program: the build)
 scripts/api-reference.mjs: tests=all spec=false audit=false (the suite tests one program: the build)
 scripts/check-addresses.mjs: tests=all spec=false audit=false (the suite tests one program: the build)
@@ -49,11 +49,11 @@ test/supports.test.mjs: tests=test/supports.test.mjs spec=false audit=false (a t
 
 #71
 exit 0
-tests=test/api-reference.test.mjs test/budget.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs
+tests=test/api-reference.test.mjs test/golden.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs
 spec=false
 audit=false
 AGENTS.md: tests= spec=false audit=false (a document: the test files naming it)
-docs/FOLLOW-UP-PRS.md: tests=test/api-reference.test.mjs test/budget.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
+docs/FOLLOW-UP-PRS.md: tests=test/api-reference.test.mjs test/golden.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
 
 #70
 exit 0
@@ -76,14 +76,14 @@ audit=true
 AGENTS.md: tests= spec=false audit=false (a document: the test files naming it)
 CHANGELOG.md: tests= spec=false audit=false (a document: the test files naming it)
 CLAUDE.md: tests= spec=false audit=false (a document: the test files naming it)
-CONTRIBUTING.md: tests=test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
+CONTRIBUTING.md: tests=test/classify.test.mjs test/registry.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
 README.md: tests=test/addresses.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
 SECURITY.md: tests= spec=false audit=false (a document: the test files naming it)
-docs/CONFIGURATION.md: tests=test/api-reference.test.mjs test/budget.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
-docs/FOLLOW-UP-PRS.md: tests=test/api-reference.test.mjs test/budget.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
-docs/PRICES.md: tests=test/api-reference.test.mjs test/budget.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
-docs/TOOLS.md: tests=test/api-reference.test.mjs test/budget.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
-docs/TRADEMARKS.md: tests=test/api-reference.test.mjs test/budget.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
+docs/CONFIGURATION.md: tests=test/api-reference.test.mjs test/golden.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
+docs/FOLLOW-UP-PRS.md: tests=test/api-reference.test.mjs test/golden.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
+docs/PRICES.md: tests=test/api-reference.test.mjs test/golden.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
+docs/TOOLS.md: tests=test/api-reference.test.mjs test/golden.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
+docs/TRADEMARKS.md: tests=test/api-reference.test.mjs test/golden.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
 package-lock.json: tests=all spec=false audit=true (the suite tests one program: the build)
 package.json: tests=all spec=true audit=true (the suite tests one program: the build)
 scripts/check-supports.mjs: tests=all spec=false audit=false (the suite tests one program: the build)
@@ -104,42 +104,42 @@ server.json: tests=test/supports.test.mjs spec=false audit=false (a document: th
 
 #54
 exit 0
-tests=test/api-reference.test.mjs test/budget.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs
+tests=test/api-reference.test.mjs test/golden.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs
 spec=false
 audit=false
 .git-blame-ignore-revs: tests= spec=false audit=false (lint runs on every change)
 CHANGELOG.md: tests= spec=false audit=false (a document: the test files naming it)
-docs/SYSTEMIC.md: tests=test/api-reference.test.mjs test/budget.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
+docs/SYSTEMIC.md: tests=test/api-reference.test.mjs test/golden.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
 
 #53
 exit 0
-tests=test/account.test.mjs test/api-reference.test.mjs test/budget.test.mjs test/cancel.test.mjs test/classify.test.mjs test/client.test.mjs test/commercial.test.mjs test/contract.test.mjs test/cost.test.mjs test/lifecycle.test.mjs test/live-dry-run.test.mjs test/overlay.test.mjs test/registry.test.mjs test/remote-input.test.mjs test/spec-pull.test.mjs test/supports.test.mjs test/tools.test.mjs test/training.test.mjs test/webhooks.test.mjs test/wire.test.mjs
+tests=test/account.test.mjs test/api-reference.test.mjs test/classify.test.mjs test/client.test.mjs test/commercial.test.mjs test/cost.test.mjs test/golden.test.mjs test/lifecycle.test.mjs test/live-dry-run.test.mjs test/overlay.test.mjs test/registry.test.mjs test/remote-input.test.mjs test/supports.test.mjs test/tools.test.mjs test/training.test.mjs test/webhooks.test.mjs
 spec=false
 audit=false
 .git-blame-ignore-revs: tests= spec=false audit=false (lint runs on every change)
 .prettierignore: tests= spec=false audit=false (lint runs on every change)
 CHANGELOG.md: tests= spec=false audit=false (a document: the test files naming it)
-docs/SYSTEMIC.md: tests=test/api-reference.test.mjs test/budget.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
+docs/SYSTEMIC.md: tests=test/api-reference.test.mjs test/golden.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
 test/account.test.mjs: tests=test/account.test.mjs spec=false audit=false (a test file: itself, nothing when deleted)
 test/api-reference.test.mjs: tests=test/api-reference.test.mjs spec=false audit=false (a test file: itself, nothing when deleted)
-test/budget.test.mjs: tests=test/budget.test.mjs spec=false audit=false (a test file: itself, nothing when deleted)
-test/cancel.test.mjs: tests=test/cancel.test.mjs spec=false audit=false (a test file: itself, nothing when deleted)
+test/budget.test.mjs: tests= spec=false audit=false (a test file: itself, nothing when deleted)
+test/cancel.test.mjs: tests= spec=false audit=false (a test file: itself, nothing when deleted)
 test/classify.test.mjs: tests=test/classify.test.mjs spec=false audit=false (a test file: itself, nothing when deleted)
 test/client.test.mjs: tests=test/client.test.mjs spec=false audit=false (a test file: itself, nothing when deleted)
 test/commercial.test.mjs: tests=test/commercial.test.mjs spec=false audit=false (a test file: itself, nothing when deleted)
-test/contract.test.mjs: tests=test/contract.test.mjs spec=false audit=false (a test file: itself, nothing when deleted)
+test/contract.test.mjs: tests= spec=false audit=false (a test file: itself, nothing when deleted)
 test/cost.test.mjs: tests=test/cost.test.mjs spec=false audit=false (a test file: itself, nothing when deleted)
 test/lifecycle.test.mjs: tests=test/lifecycle.test.mjs spec=false audit=false (a test file: itself, nothing when deleted)
 test/live-dry-run.test.mjs: tests=test/live-dry-run.test.mjs spec=false audit=false (a test file: itself, nothing when deleted)
 test/overlay.test.mjs: tests=test/overlay.test.mjs spec=false audit=false (a test file: itself, nothing when deleted)
 test/registry.test.mjs: tests=test/registry.test.mjs spec=false audit=false (a test file: itself, nothing when deleted)
 test/remote-input.test.mjs: tests=test/remote-input.test.mjs spec=false audit=false (a test file: itself, nothing when deleted)
-test/spec-pull.test.mjs: tests=test/spec-pull.test.mjs spec=false audit=false (a test file: itself, nothing when deleted)
-test/support/fake-api.mjs: tests=test/account.test.mjs test/cancel.test.mjs test/client.test.mjs test/commercial.test.mjs test/cost.test.mjs test/lifecycle.test.mjs test/live-dry-run.test.mjs test/remote-input.test.mjs test/tools.test.mjs test/training.test.mjs test/wire.test.mjs spec=false audit=false (a test helper or data: the test files naming it, else all)
+test/spec-pull.test.mjs: tests= spec=false audit=false (a test file: itself, nothing when deleted)
+test/support/fake-api.mjs: tests=test/account.test.mjs test/client.test.mjs test/commercial.test.mjs test/cost.test.mjs test/golden.test.mjs test/lifecycle.test.mjs test/live-dry-run.test.mjs test/remote-input.test.mjs test/tools.test.mjs test/training.test.mjs spec=false audit=false (a test helper or data: the test files naming it, else all)
 test/tools.test.mjs: tests=test/tools.test.mjs spec=false audit=false (a test file: itself, nothing when deleted)
 test/training.test.mjs: tests=test/training.test.mjs spec=false audit=false (a test file: itself, nothing when deleted)
 test/webhooks.test.mjs: tests=test/webhooks.test.mjs spec=false audit=false (a test file: itself, nothing when deleted)
-test/wire.test.mjs: tests=test/wire.test.mjs spec=false audit=false (a test file: itself, nothing when deleted)
+test/wire.test.mjs: tests= spec=false audit=false (a test file: itself, nothing when deleted)
 
 #52
 exit 0
@@ -149,9 +149,9 @@ audit=true
 .github/workflows/ci.yml: tests=all spec=true audit=true (it decides how CI runs)
 .prettierignore: tests= spec=false audit=false (lint runs on every change)
 CHANGELOG.md: tests= spec=false audit=false (a document: the test files naming it)
-CONTRIBUTING.md: tests=test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
+CONTRIBUTING.md: tests=test/classify.test.mjs test/registry.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
 README.md: tests=test/addresses.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
-docs/SYSTEMIC.md: tests=test/api-reference.test.mjs test/budget.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
+docs/SYSTEMIC.md: tests=test/api-reference.test.mjs test/golden.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
 package.json: tests=all spec=true audit=true (the suite tests one program: the build)
 src/budget.ts: tests=all spec=false audit=false (the suite tests one program: the build)
 src/client.ts: tests=all spec=false audit=false (the suite tests one program: the build)
@@ -193,9 +193,9 @@ audit=true
 .prettierignore: tests= spec=false audit=false (lint runs on every change)
 .prettierrc.json: tests= spec=false audit=false (lint runs on every change)
 CHANGELOG.md: tests= spec=false audit=false (a document: the test files naming it)
-CONTRIBUTING.md: tests=test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
+CONTRIBUTING.md: tests=test/classify.test.mjs test/registry.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
 README.md: tests=test/addresses.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
-docs/SYSTEMIC.md: tests=test/api-reference.test.mjs test/budget.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
+docs/SYSTEMIC.md: tests=test/api-reference.test.mjs test/golden.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
 package-lock.json: tests=all spec=false audit=true (the suite tests one program: the build)
 package.json: tests=all spec=true audit=true (the suite tests one program: the build)
 scripts/api-reference.mjs: tests=all spec=false audit=false (the suite tests one program: the build)
@@ -248,9 +248,9 @@ audit=true
 .gitignore: tests= spec=false audit=false (lint runs on every change)
 .jscpd.json: tests= spec=false audit=false (lint runs on every change)
 CHANGELOG.md: tests= spec=false audit=false (a document: the test files naming it)
-CONTRIBUTING.md: tests=test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
+CONTRIBUTING.md: tests=test/classify.test.mjs test/registry.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
 README.md: tests=test/addresses.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
-docs/SYSTEMIC.md: tests=test/api-reference.test.mjs test/budget.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
+docs/SYSTEMIC.md: tests=test/api-reference.test.mjs test/golden.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
 eslint-suppressions.json: tests= spec=false audit=false (lint runs on every change)
 eslint.config.mjs: tests= spec=false audit=false (lint runs on every change)
 jscpd-baseline.json: tests= spec=false audit=false (lint runs on every change)
@@ -278,9 +278,9 @@ audit=true
 CHANGELOG.md: tests= spec=false audit=false (a document: the test files naming it)
 README.md: tests=test/addresses.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
 SECURITY.md: tests= spec=false audit=false (a document: the test files naming it)
-docs/API-REFERENCE.md: tests=test/api-reference.test.mjs test/budget.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
-docs/DESIGN-ideogram-v2.md: tests=test/api-reference.test.mjs test/budget.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
-docs/PRICES-2026-10-11.md: tests=test/api-reference.test.mjs test/budget.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
+docs/API-REFERENCE.md: tests=test/api-reference.test.mjs test/golden.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
+docs/DESIGN-ideogram-v2.md: tests=test/api-reference.test.mjs test/golden.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
+docs/PRICES-2026-10-11.md: tests=test/api-reference.test.mjs test/golden.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
 package.json: tests=all spec=true audit=true (the suite tests one program: the build)
 scripts/spec-generate.mjs: tests=all spec=true audit=false (the suite tests one program: the build)
 server.json: tests=test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
@@ -299,9 +299,9 @@ src/tools/raw.ts: tests=all spec=false audit=false (the suite tests one program:
 src/tools/reads.ts: tests=all spec=false audit=false (the suite tests one program: the build)
 src/tools/results.ts: tests=all spec=false audit=false (the suite tests one program: the build)
 test/api-reference.test.mjs: tests=test/api-reference.test.mjs spec=false audit=false (a test file: itself, nothing when deleted)
-test/budget.test.mjs: tests=test/budget.test.mjs spec=false audit=false (a test file: itself, nothing when deleted)
+test/budget.test.mjs: tests= spec=false audit=false (a test file: itself, nothing when deleted)
 test/commercial.test.mjs: tests=test/commercial.test.mjs spec=false audit=false (a test file: itself, nothing when deleted)
-test/contract.test.mjs: tests=test/contract.test.mjs spec=false audit=false (a test file: itself, nothing when deleted)
+test/contract.test.mjs: tests= spec=false audit=false (a test file: itself, nothing when deleted)
 test/lifecycle.test.mjs: tests=test/lifecycle.test.mjs spec=false audit=false (a test file: itself, nothing when deleted)
 test/live-dry-run.test.mjs: tests=test/live-dry-run.test.mjs spec=false audit=false (a test file: itself, nothing when deleted)
 test/overlay.test.mjs: tests=test/overlay.test.mjs spec=false audit=false (a test file: itself, nothing when deleted)
@@ -315,10 +315,10 @@ spec=true
 audit=true
 CHANGELOG.md: tests= spec=false audit=false (a document: the test files naming it)
 README.md: tests=test/addresses.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
-docs/API-REFERENCE.md: tests=test/api-reference.test.mjs test/budget.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
-docs/DESIGN-ideogram-v2.md: tests=test/api-reference.test.mjs test/budget.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
-docs/PRICES-2026-10-10.md: tests=test/api-reference.test.mjs test/budget.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
-docs/PRICES-2026-10-11.md: tests=test/api-reference.test.mjs test/budget.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
+docs/API-REFERENCE.md: tests=test/api-reference.test.mjs test/golden.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
+docs/DESIGN-ideogram-v2.md: tests=test/api-reference.test.mjs test/golden.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
+docs/PRICES-2026-10-10.md: tests=test/api-reference.test.mjs test/golden.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
+docs/PRICES-2026-10-11.md: tests=test/api-reference.test.mjs test/golden.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
 package.json: tests=all spec=true audit=true (the suite tests one program: the build)
 server.json: tests=test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
 src/client.ts: tests=all spec=false audit=false (the suite tests one program: the build)
@@ -335,7 +335,7 @@ src/tools/quote.ts: tests=all spec=false audit=false (the suite tests one progra
 src/tools/results.ts: tests=all spec=false audit=false (the suite tests one program: the build)
 src/uploads.ts: tests=all spec=false audit=false (the suite tests one program: the build)
 test/api-reference.test.mjs: tests=test/api-reference.test.mjs spec=false audit=false (a test file: itself, nothing when deleted)
-test/budget.test.mjs: tests=test/budget.test.mjs spec=false audit=false (a test file: itself, nothing when deleted)
+test/budget.test.mjs: tests= spec=false audit=false (a test file: itself, nothing when deleted)
 test/cost.test.mjs: tests=test/cost.test.mjs spec=false audit=false (a test file: itself, nothing when deleted)
 test/live-dry-run.test.mjs: tests=test/live-dry-run.test.mjs spec=false audit=false (a test file: itself, nothing when deleted)
 test/overlay.test.mjs: tests=test/overlay.test.mjs spec=false audit=false (a test file: itself, nothing when deleted)
@@ -350,8 +350,8 @@ audit=false
 CHANGELOG.md: tests= spec=false audit=false (a document: the test files naming it)
 README.md: tests=test/addresses.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
 SECURITY.md: tests= spec=false audit=false (a document: the test files naming it)
-docs/API-REFERENCE.md: tests=test/api-reference.test.mjs test/budget.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
-docs/DESIGN-ideogram-v2.md: tests=test/api-reference.test.mjs test/budget.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
+docs/API-REFERENCE.md: tests=test/api-reference.test.mjs test/golden.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
+docs/DESIGN-ideogram-v2.md: tests=test/api-reference.test.mjs test/golden.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
 src/client.ts: tests=all spec=false audit=false (the suite tests one program: the build)
 src/counters.ts: tests=all spec=false audit=false (the suite tests one program: the build)
 src/errors.ts: tests=all spec=false audit=false (the suite tests one program: the build)
@@ -365,9 +365,9 @@ src/tools/reads.ts: tests=all spec=false audit=false (the suite tests one progra
 src/tools/training.ts: tests=all spec=false audit=false (the suite tests one program: the build)
 src/uploads.ts: tests=all spec=false audit=false (the suite tests one program: the build)
 test/account.test.mjs: tests=test/account.test.mjs spec=false audit=false (a test file: itself, nothing when deleted)
-test/budget.test.mjs: tests=test/budget.test.mjs spec=false audit=false (a test file: itself, nothing when deleted)
+test/budget.test.mjs: tests= spec=false audit=false (a test file: itself, nothing when deleted)
 test/client.test.mjs: tests=test/client.test.mjs spec=false audit=false (a test file: itself, nothing when deleted)
-test/contract.test.mjs: tests=test/contract.test.mjs spec=false audit=false (a test file: itself, nothing when deleted)
+test/contract.test.mjs: tests= spec=false audit=false (a test file: itself, nothing when deleted)
 test/overlay.test.mjs: tests=test/overlay.test.mjs spec=false audit=false (a test file: itself, nothing when deleted)
 test/smoke.test.mjs: tests=test/smoke.test.mjs spec=false audit=false (a test file: itself, nothing when deleted)
 test/tools.test.mjs: tests=test/tools.test.mjs spec=false audit=false (a test file: itself, nothing when deleted)
@@ -380,8 +380,8 @@ spec=true
 audit=false
 CHANGELOG.md: tests= spec=false audit=false (a document: the test files naming it)
 README.md: tests=test/addresses.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
-docs/API-REFERENCE.md: tests=test/api-reference.test.mjs test/budget.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
-docs/DESIGN-ideogram-v2.md: tests=test/api-reference.test.mjs test/budget.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
+docs/API-REFERENCE.md: tests=test/api-reference.test.mjs test/golden.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
+docs/DESIGN-ideogram-v2.md: tests=test/api-reference.test.mjs test/golden.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
 scripts/api-reference.mjs: tests=all spec=false audit=false (the suite tests one program: the build)
 src/server.ts: tests=all spec=false audit=false (the suite tests one program: the build)
 src/spec/fields.ts: tests=all spec=true audit=false (the suite tests one program: the build)
@@ -390,7 +390,7 @@ src/tools/account.ts: tests=all spec=false audit=false (the suite tests one prog
 src/tools/discovery.ts: tests=all spec=false audit=false (the suite tests one program: the build)
 src/webhooks.ts: tests=all spec=false audit=false (the suite tests one program: the build)
 test/account.test.mjs: tests=test/account.test.mjs spec=false audit=false (a test file: itself, nothing when deleted)
-test/contract.test.mjs: tests=test/contract.test.mjs spec=false audit=false (a test file: itself, nothing when deleted)
+test/contract.test.mjs: tests= spec=false audit=false (a test file: itself, nothing when deleted)
 test/overlay.test.mjs: tests=test/overlay.test.mjs spec=false audit=false (a test file: itself, nothing when deleted)
 test/smoke.test.mjs: tests=test/smoke.test.mjs spec=false audit=false (a test file: itself, nothing when deleted)
 test/tools.test.mjs: tests=test/tools.test.mjs spec=false audit=false (a test file: itself, nothing when deleted)
@@ -404,8 +404,8 @@ audit=false
 CHANGELOG.md: tests= spec=false audit=false (a document: the test files naming it)
 README.md: tests=test/addresses.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
 SECURITY.md: tests= spec=false audit=false (a document: the test files naming it)
-docs/API-REFERENCE.md: tests=test/api-reference.test.mjs test/budget.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
-docs/DESIGN-ideogram-v2.md: tests=test/api-reference.test.mjs test/budget.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
+docs/API-REFERENCE.md: tests=test/api-reference.test.mjs test/golden.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
+docs/DESIGN-ideogram-v2.md: tests=test/api-reference.test.mjs test/golden.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
 src/client.ts: tests=all spec=false audit=false (the suite tests one program: the build)
 src/counters.ts: tests=all spec=false audit=false (the suite tests one program: the build)
 src/remote-input.ts: tests=all spec=false audit=false (the suite tests one program: the build)
@@ -423,7 +423,7 @@ src/uploads.ts: tests=all spec=false audit=false (the suite tests one program: t
 test/client.test.mjs: tests=test/client.test.mjs spec=false audit=false (a test file: itself, nothing when deleted)
 test/live-dry-run.test.mjs: tests=test/live-dry-run.test.mjs spec=false audit=false (a test file: itself, nothing when deleted)
 test/remote-input.test.mjs: tests=test/remote-input.test.mjs spec=false audit=false (a test file: itself, nothing when deleted)
-test/support/fake-api.mjs: tests=test/account.test.mjs test/cancel.test.mjs test/client.test.mjs test/commercial.test.mjs test/cost.test.mjs test/lifecycle.test.mjs test/live-dry-run.test.mjs test/remote-input.test.mjs test/tools.test.mjs test/training.test.mjs test/wire.test.mjs spec=false audit=false (a test helper or data: the test files naming it, else all)
+test/support/fake-api.mjs: tests=test/account.test.mjs test/client.test.mjs test/commercial.test.mjs test/cost.test.mjs test/golden.test.mjs test/lifecycle.test.mjs test/live-dry-run.test.mjs test/remote-input.test.mjs test/tools.test.mjs test/training.test.mjs spec=false audit=false (a test helper or data: the test files naming it, else all)
 test/tools.test.mjs: tests=test/tools.test.mjs spec=false audit=false (a test file: itself, nothing when deleted)
 
 #39
@@ -433,10 +433,10 @@ spec=true
 audit=false
 CHANGELOG.md: tests= spec=false audit=false (a document: the test files naming it)
 README.md: tests=test/addresses.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
-docs/API-REFERENCE.md: tests=test/api-reference.test.mjs test/budget.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
-docs/COMPETITION-2026-10-01.md: tests=test/api-reference.test.mjs test/budget.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
-docs/DESIGN-ideogram-v2.md: tests=test/api-reference.test.mjs test/budget.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
-docs/PRICES-2026-10-10.md: tests=test/api-reference.test.mjs test/budget.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
+docs/API-REFERENCE.md: tests=test/api-reference.test.mjs test/golden.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
+docs/COMPETITION-2026-10-01.md: tests=test/api-reference.test.mjs test/golden.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
+docs/DESIGN-ideogram-v2.md: tests=test/api-reference.test.mjs test/golden.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
+docs/PRICES-2026-10-10.md: tests=test/api-reference.test.mjs test/golden.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
 scripts/api-reference.mjs: tests=all spec=false audit=false (the suite tests one program: the build)
 src/lifecycle.ts: tests=all spec=false audit=false (the suite tests one program: the build)
 src/registry.ts: tests=all spec=false audit=false (the suite tests one program: the build)
@@ -449,12 +449,12 @@ src/tools/fields.ts: tests=all spec=false audit=false (the suite tests one progr
 src/tools/raw.ts: tests=all spec=false audit=false (the suite tests one program: the build)
 src/tools/results.ts: tests=all spec=false audit=false (the suite tests one program: the build)
 src/uploads.ts: tests=all spec=false audit=false (the suite tests one program: the build)
-test/budget.test.mjs: tests=test/budget.test.mjs spec=false audit=false (a test file: itself, nothing when deleted)
+test/budget.test.mjs: tests= spec=false audit=false (a test file: itself, nothing when deleted)
 test/live-dry-run.test.mjs: tests=test/live-dry-run.test.mjs spec=false audit=false (a test file: itself, nothing when deleted)
 test/overlay.test.mjs: tests=test/overlay.test.mjs spec=false audit=false (a test file: itself, nothing when deleted)
 test/smoke.test.mjs: tests=test/smoke.test.mjs spec=false audit=false (a test file: itself, nothing when deleted)
 test/tools.test.mjs: tests=test/tools.test.mjs spec=false audit=false (a test file: itself, nothing when deleted)
-test/wire.test.mjs: tests=test/wire.test.mjs spec=false audit=false (a test file: itself, nothing when deleted)
+test/wire.test.mjs: tests= spec=false audit=false (a test file: itself, nothing when deleted)
 
 #38
 exit 0
@@ -463,7 +463,7 @@ spec=true
 audit=true
 .github/workflows/ci.yml: tests=all spec=true audit=true (it decides how CI runs)
 CHANGELOG.md: tests= spec=false audit=false (a document: the test files naming it)
-docs/DESIGN-ideogram-v2.md: tests=test/api-reference.test.mjs test/budget.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
+docs/DESIGN-ideogram-v2.md: tests=test/api-reference.test.mjs test/golden.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
 scripts/spec-gen/package-lock.json: tests=all spec=true audit=true (the suite tests one program: the build)
 scripts/spec-gen/package.json: tests=all spec=true audit=true (the suite tests one program: the build)
 
@@ -483,15 +483,15 @@ audit=true
 .github/workflows/ci.yml: tests=all spec=true audit=true (it decides how CI runs)
 .github/workflows/spec-drift.yml: tests= spec=false audit=false (its own workflow)
 CHANGELOG.md: tests= spec=false audit=false (a document: the test files naming it)
-CONTRIBUTING.md: tests=test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
+CONTRIBUTING.md: tests=test/classify.test.mjs test/registry.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
 README.md: tests=test/addresses.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
 SECURITY.md: tests= spec=false audit=false (a document: the test files naming it)
-docs/API-REFERENCE.md: tests=test/api-reference.test.mjs test/budget.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
-docs/DESIGN-ideogram-v2.md: tests=test/api-reference.test.mjs test/budget.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
-docs/PRICES-2026-10-07.md: tests=test/api-reference.test.mjs test/budget.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
-docs/adr/0001-openapi-snapshot-as-the-source-of-truth.md: tests=test/api-reference.test.mjs test/budget.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
-docs/consults/2026-10-07-design-v2.codex.json: tests=test/api-reference.test.mjs test/budget.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
-docs/consults/2026-10-07-design-v2.gemini.json: tests=test/api-reference.test.mjs test/budget.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
+docs/API-REFERENCE.md: tests=test/api-reference.test.mjs test/golden.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
+docs/DESIGN-ideogram-v2.md: tests=test/api-reference.test.mjs test/golden.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
+docs/PRICES-2026-10-07.md: tests=test/api-reference.test.mjs test/golden.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
+docs/adr/0001-openapi-snapshot-as-the-source-of-truth.md: tests=test/api-reference.test.mjs test/golden.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
+docs/consults/2026-10-07-design-v2.codex.json: tests=test/api-reference.test.mjs test/golden.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
+docs/consults/2026-10-07-design-v2.gemini.json: tests=test/api-reference.test.mjs test/golden.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
 openapi-ts.config.ts: tests=all spec=true audit=false (the suite tests one program: the build)
 package.json: tests=all spec=true audit=true (the suite tests one program: the build)
 scripts/api-reference.mjs: tests=all spec=false audit=false (the suite tests one program: the build)
@@ -546,11 +546,11 @@ src/types.ts: tests=all spec=false audit=false (the suite tests one program: the
 src/uploads.ts: tests=all spec=false audit=false (the suite tests one program: the build)
 src/wire.ts: tests=all spec=false audit=false (the suite tests one program: the build)
 test/api-reference.test.mjs: tests=test/api-reference.test.mjs spec=false audit=false (a test file: itself, nothing when deleted)
-test/budget.test.mjs: tests=test/budget.test.mjs spec=false audit=false (a test file: itself, nothing when deleted)
-test/cancel.test.mjs: tests=test/cancel.test.mjs spec=false audit=false (a test file: itself, nothing when deleted)
+test/budget.test.mjs: tests= spec=false audit=false (a test file: itself, nothing when deleted)
+test/cancel.test.mjs: tests= spec=false audit=false (a test file: itself, nothing when deleted)
 test/classify.test.mjs: tests=test/classify.test.mjs spec=false audit=false (a test file: itself, nothing when deleted)
 test/client.test.mjs: tests=test/client.test.mjs spec=false audit=false (a test file: itself, nothing when deleted)
-test/contract.test.mjs: tests=test/contract.test.mjs spec=false audit=false (a test file: itself, nothing when deleted)
+test/contract.test.mjs: tests= spec=false audit=false (a test file: itself, nothing when deleted)
 test/cost.test.mjs: tests=test/cost.test.mjs spec=false audit=false (a test file: itself, nothing when deleted)
 test/endpoints.test.mjs: tests= spec=false audit=false (a test file: itself, nothing when deleted)
 test/lifecycle.test.mjs: tests=test/lifecycle.test.mjs spec=false audit=false (a test file: itself, nothing when deleted)
@@ -558,10 +558,10 @@ test/live-dry-run.test.mjs: tests=test/live-dry-run.test.mjs spec=false audit=fa
 test/overlay.test.mjs: tests=test/overlay.test.mjs spec=false audit=false (a test file: itself, nothing when deleted)
 test/registry.test.mjs: tests=test/registry.test.mjs spec=false audit=false (a test file: itself, nothing when deleted)
 test/smoke.test.mjs: tests=test/smoke.test.mjs spec=false audit=false (a test file: itself, nothing when deleted)
-test/spec-pull.test.mjs: tests=test/spec-pull.test.mjs spec=false audit=false (a test file: itself, nothing when deleted)
-test/support/fake-api.mjs: tests=test/account.test.mjs test/cancel.test.mjs test/client.test.mjs test/commercial.test.mjs test/cost.test.mjs test/lifecycle.test.mjs test/live-dry-run.test.mjs test/remote-input.test.mjs test/tools.test.mjs test/training.test.mjs test/wire.test.mjs spec=false audit=false (a test helper or data: the test files naming it, else all)
+test/spec-pull.test.mjs: tests= spec=false audit=false (a test file: itself, nothing when deleted)
+test/support/fake-api.mjs: tests=test/account.test.mjs test/client.test.mjs test/commercial.test.mjs test/cost.test.mjs test/golden.test.mjs test/lifecycle.test.mjs test/live-dry-run.test.mjs test/remote-input.test.mjs test/tools.test.mjs test/training.test.mjs spec=false audit=false (a test helper or data: the test files naming it, else all)
 test/tools.test.mjs: tests=test/tools.test.mjs spec=false audit=false (a test file: itself, nothing when deleted)
-test/wire.test.mjs: tests=test/wire.test.mjs spec=false audit=false (a test file: itself, nothing when deleted)
+test/wire.test.mjs: tests= spec=false audit=false (a test file: itself, nothing when deleted)
 
 #35
 exit 0
@@ -582,12 +582,12 @@ audit=false
 
 #33
 exit 0
-tests=test/api-reference.test.mjs test/budget.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs
+tests=test/api-reference.test.mjs test/golden.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs
 spec=false
 audit=false
 .github/workflows/mcp-registry.yml: tests= spec=false audit=false (its own workflow)
 CHANGELOG.md: tests= spec=false audit=false (a document: the test files naming it)
-docs/internal/PUBLISHING-STRATEGY.md: tests=test/api-reference.test.mjs test/budget.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
+docs/internal/PUBLISHING-STRATEGY.md: tests=test/api-reference.test.mjs test/golden.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
 server.json: tests=test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
 
 #32
@@ -606,8 +606,8 @@ spec=true
 audit=true
 CHANGELOG.md: tests= spec=false audit=false (a document: the test files naming it)
 README.md: tests=test/addresses.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
-docs/API-REFERENCE.md: tests=test/api-reference.test.mjs test/budget.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
-docs/COMPETITION-2026-10-01.md: tests=test/api-reference.test.mjs test/budget.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
+docs/API-REFERENCE.md: tests=test/api-reference.test.mjs test/golden.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
+docs/COMPETITION-2026-10-01.md: tests=test/api-reference.test.mjs test/golden.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
 package-lock.json: tests=all spec=false audit=true (the suite tests one program: the build)
 package.json: tests=all spec=true audit=true (the suite tests one program: the build)
 server.json: tests=test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
@@ -626,10 +626,10 @@ tests=all
 spec=true
 audit=true
 CHANGELOG.md: tests= spec=false audit=false (a document: the test files naming it)
-CONTRIBUTING.md: tests=test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
+CONTRIBUTING.md: tests=test/classify.test.mjs test/registry.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
 README.md: tests=test/addresses.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
 SECURITY.md: tests= spec=false audit=false (a document: the test files naming it)
-docs/API-REFERENCE.md: tests=test/api-reference.test.mjs test/budget.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
+docs/API-REFERENCE.md: tests=test/api-reference.test.mjs test/golden.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
 package.json: tests=all spec=true audit=true (the suite tests one program: the build)
 server.json: tests=test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
 src/client.ts: tests=all spec=false audit=false (the suite tests one program: the build)
@@ -663,8 +663,8 @@ tests=all
 spec=true
 audit=true
 CHANGELOG.md: tests= spec=false audit=false (a document: the test files naming it)
-CONTRIBUTING.md: tests=test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
-docs/internal/PLAN.md: tests=test/api-reference.test.mjs test/budget.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
+CONTRIBUTING.md: tests=test/classify.test.mjs test/registry.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
+docs/internal/PLAN.md: tests=test/api-reference.test.mjs test/golden.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
 package-lock.json: tests=all spec=false audit=true (the suite tests one program: the build)
 package.json: tests=all spec=true audit=true (the suite tests one program: the build)
 server.json: tests=test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
@@ -723,10 +723,10 @@ test/gone.test.mjs: tests= spec=false audit=false (a test file: itself, nothing 
 
 #synthetic-docs-only
 exit 0
-tests=test/api-reference.test.mjs test/budget.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs
+tests=test/api-reference.test.mjs test/golden.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs
 spec=false
 audit=false
-docs/TOOLS.md: tests=test/api-reference.test.mjs test/budget.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
+docs/TOOLS.md: tests=test/api-reference.test.mjs test/golden.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
 
 #case-generator-input
 exit 0
@@ -737,10 +737,10 @@ src/spec/classify.ts: tests=all spec=true audit=false (the suite tests one progr
 
 #case-dated-prices
 exit 0
-tests=test/api-reference.test.mjs test/budget.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs
+tests=test/api-reference.test.mjs test/golden.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs
 spec=false
 audit=false
-docs/PRICES-2026-12-01.md: tests=test/api-reference.test.mjs test/budget.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
+docs/PRICES-2026-12-01.md: tests=test/api-reference.test.mjs test/golden.test.mjs test/live-dry-run.test.mjs test/supports.test.mjs spec=false audit=false (a document: the test files naming it)
 
 # no base
 exit 0

@@ -46,7 +46,8 @@ passes while another is fixed in the same PR — the count is the only guard the
 touched functions. `eslint-suppressions.json` is marked `linguist-generated` (a review packet carries it as data,
 last): the ratchet holds it after adoption, and the adoption PR names its counts.
 
-**Enforcement.** The CI job runs `npm run lint` (`npm run format:check` first) on Node 22 and 24.
+**Enforcement.** The CI job runs `npm run lint` (`npm run format:check` first) on every event: a pull request and a
+push to main on Node 22, the weekly and the manual run on Node 22 and 24 (§2).
 
 ## §2 — Tests: one golden scenario contains the rest (2026-12-08)
 
@@ -71,7 +72,14 @@ expectation to make a test green is a defect. A test that breaks on a right chan
 golden, a recorded case or a verdict, which is repaired and named.
 
 **Where they run.** Before a commit: `npm run typecheck`, `npm run lint` and the golden (`npm run build && node --test
-test/golden.test.mjs`), plus the reproduction of a P0/P1 the change fixes. The suite runs in CI.
+test/golden.test.mjs`), plus the reproduction of a P0/P1 the change fixes. The suite runs in CI (`.github/workflows/ci.yml`): a pull request
+and a push to main on Node 22 — the lowest version `engines` allows — and only what the change reaches, by
+`scripts/ci-scope.mjs` (a test file → itself; a helper or data under `test/` → the test files naming it, else all; a
+document → the test files naming it or its folder; a lint-only file or another workflow → none; code and any path no
+rule names → the whole suite; the generator's inputs ask the generated-code check, the lockfiles and their manifests
+the two audits); lint, typecheck, `check:supports` and `check:addresses` on every event; weekly and by hand
+(`workflow_dispatch`) Node 22 and 24, everything. `test/ci-scope.test.mjs` is the script's golden: its real command on
+the changed files of the repository's merged pull requests.
 
 **Approving.** `node --test --test-update-snapshots test/golden.test.mjs` (after `npm run build`) rewrites the approved
 file; its diff is read line by line before it is committed — it is the approved behaviour.

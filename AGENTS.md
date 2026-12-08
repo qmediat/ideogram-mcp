@@ -9,6 +9,7 @@
 | Check before a commit | `npm run typecheck && npm run lint && npm run check:supports && npm run check:addresses`, then the golden: `npm run build && node --test test/golden.test.mjs` (the whole suite, `npm test`, runs in CI) |
 | README "Supports", `server.json` and `package-lock.json` against the package version | `npm run check:supports` |
 | Every address-shaped text in a tracked file in an allowed domain or its subdomain, else in `REPOSITORY_ADDRESSES` | `npm run check:addresses` |
+| What CI runs | A pull request: Node 22 and what the change reaches (`node scripts/ci-scope.mjs --base <commit>` prints it); weekly and by hand: Node 22 and 24, everything ([docs/SYSTEMIC.md §2](./docs/SYSTEMIC.md)) |
 | Format | `npm run format` (Prettier; `npm run lint` checks it) |
 | Tests | One golden scenario (`test/golden.test.mjs`, its steps in `test/golden/scenario.json`, its approved transcript `test/golden/session.approved.txt`) and the verdict tests, against a fake API (`test/support/fake-api.mjs`): no key, no network — run them with `IDEOGRAM_API_KEY` unset, or the live dry-run suite runs too ([docs/SYSTEMIC.md §2](./docs/SYSTEMIC.md)) |
 | Approve a changed golden | `npm run build && node --test --test-update-snapshots test/golden.test.mjs`, then read the approved file's diff |

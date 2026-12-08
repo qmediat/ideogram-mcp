@@ -23,6 +23,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `npm audit fix` (the SDK's range takes it, so a fresh install of the package already resolves a fixed version), the
   generator's (`scripts/spec-gen/`) through an exact `overrides` entry beside js-yaml's, because `@hey-api/shared` pins
   7.0.6. CI's two audit steps pass again.
+- Development only: CI runs a pull request (and a push to main) on Node 22 — the lowest version `engines` allows —
+  and only what the change reaches: `scripts/ci-scope.mjs` maps the changed files to the test files, the
+  generated-code check and the two audits they ask for; lint, typecheck, `check:supports` and `check:addresses` run on
+  every event, and the scope step fails when the script prints no scope. A weekly run and a manual one
+  (`workflow_dispatch`) run everything on Node 22 and 24. The required status check is "Node 22".
 
 ## [2.5.2] - 2026-11-15
 
