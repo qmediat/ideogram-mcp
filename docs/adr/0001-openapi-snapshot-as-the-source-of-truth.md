@@ -17,7 +17,7 @@ OpenAPI 3.0 specification (`https://api.ideogram.ai/openapi.json`: 200 operation
 2. Everything a fact of the specification can tell is generated from it, never written by hand: the TypeScript types
    and zod schemas (`src/generated/`, `@hey-api/openapi-ts` with the typescript and zod plugins, no client plugin), the
    operation facts table, the model registry, the curated tools' per-model fields, `docs/API-REFERENCE.md`. The
-   generated code is committed (reviewers read its diff); CI regenerates it and fails when it differs.
+   generated code is committed (reviewers read its diff); CI regenerates it — on a change that reaches the generator, and weekly — and fails when it differs.
 3. What the specification states only in prose, or not at all, lives in one reviewed place each: the classification
    lists (`src/spec/classify.ts`), the overlay (`src/spec/overlay.ts`: the quote allow-list, PriceQuote for a dry run,
    the semantic constraints anchored to the phrases that state them), the support table (`src/spec/support.ts`), our

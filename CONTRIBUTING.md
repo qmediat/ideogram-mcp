@@ -21,13 +21,13 @@ npm run typecheck
 npm run lint        # structure rules, repeated blocks, the baseline ratchet (docs/SYSTEMIC.md §1)
 npm run format      # Prettier (npm run lint checks it)
 node --test test/golden.test.mjs  # after the build: the golden scenario, one MCP session against a fake API (no key, no network)
-npm test            # builds, then the whole suite (CI runs it on every pull request); with IDEOGRAM_API_KEY set, the live dry-run suite runs too (below)
+npm test            # builds, then the whole suite (CI runs what a pull request's change reaches, everything weekly); with IDEOGRAM_API_KEY set, the live dry-run suite runs too (below)
 npm run check:supports  # README "Supports", server.json and package-lock.json name the package version
 npm run check:addresses # every address-shaped text in an allowed domain, or on the per-file allowlist
 ```
 
 The specification snapshot drives the code: `npm ci --prefix scripts/spec-gen && npm run spec:generate` regenerates
-`src/generated/` (CI checks it with `npm run spec:check`), `npm run docs:api` the API reference, `npm run spec:pull`
+`src/generated/` (CI checks it with `npm run spec:check` on a change that reaches the generator, and weekly), `npm run docs:api` the API reference, `npm run spec:pull`
 compares the live specification with the snapshot. These scripts need Node.js 22.18 or newer (type stripping), and so
 does `npm run lint` (its Babel 8 parser: 22.18+ or 24.11+).
 With `IDEOGRAM_API_KEY` set, `test/live-dry-run.test.mjs` quotes every curated model at no cost and writes the prices

@@ -25,7 +25,7 @@ We will acknowledge your report within 48 hours and aim to release a fix within 
 | **Pinned exact versions** | No `^` or `~` ranges in `package.json` |
 | **No eval/exec** | Zero usage of `eval()`, `child_process`, `exec`, or `Function()` in the server (`src/`); the smoke test in `test/` spawns the built server to talk to it over stdio |
 | **No telemetry** | No analytics, no phoning home, no tracking |
-| **Audit gate** | CI and the publish workflow refuse a build with a known high-severity advisory in the shipped dependency tree (`npm audit --omit=dev --audit-level=high`); Dependabot security updates are enabled |
+| **Audit gate** | CI (a change of a lockfile or its manifest, and the weekly run) and the publish workflow refuse a build with a known high-severity advisory in the shipped dependency tree (`npm audit --omit=dev --audit-level=high`); Dependabot security updates are enabled |
 | **Provenance** | Staged from GitHub Actions with `npm stage publish --provenance` and public only after a maintainer approves the version with two-factor authentication; the npm page of every version links the workflow run that built it |
 
 ### Network Security
