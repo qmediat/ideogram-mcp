@@ -52,6 +52,12 @@ export interface LayeredItem {
   /** The detected blocks as the API lists them: the text blocks of a layerized design, the matched layers of layerize logos. */
   readonly textBlocks: readonly unknown[];
   readonly blocksKind: "text blocks" | "layers";
+  /** The editable document of a design layerizer (`document`: its canvas and layers), as the API lists it. */
+  readonly document: unknown;
+  /** The id `GET /v2/design/html/{layerize_id}` downloads the design's HTML by. */
+  readonly layerizeId: string | null;
+  /** The layered SVG the model drew, on a model that draws one. */
+  readonly svgUrl: string | null;
 }
 
 /** One generated video (the specification's `VideoObject`): the link expires like an image's; saved as mp4. */
@@ -123,8 +129,13 @@ const VideoItemShape = z.looseObject({
   duration: z.number().optional(),
 });
 
+/** A layered design names its kind, or — the design layerizers' immediate answer names none — carries a document or
+ * a layerize id no image has. */
 const LayeredItemShape = z.looseObject({
-  object_type: z.enum(["layerized_image", "layerized_design.generation"]),
+  object_type: z.enum(["layerized_image", "layerized_design.generation"]).optional(),
+  document: z.unknown().optional(),
+  layerize_id: z.string().nullish(),
+  svg_url: z.string().nullish(),
   base_image_url: z.string().nullish(),
   url: z.string().nullish(),
   html_url: z.string().nullish(),
@@ -164,12 +175,15 @@ export function contractMismatch(status: number, body: unknown, error: ZodError)
   };
 }
 
+/** An image entry names an `image…` object type, the SVG one (`svg.generation`: saved as .svg), or none. */
+const IMAGE_OBJECT = (type: string | undefined): boolean =>
+  type === undefined || type.startsWith("image") || type === "svg.generation";
+
 function imageItems(data: readonly unknown[]): ImageItem[] | null {
   const items: ImageItem[] = [];
   for (const raw of data) {
     const item = ImageItemShape.safeParse(raw);
-    if (!item.success || (item.data.object_type !== undefined && !item.data.object_type.startsWith("image")))
-      return null;
+    if (!item.success || !IMAGE_OBJECT(item.data.object_type)) return null;
     const d = item.data;
     items.push({
       url: d.url ?? null,
@@ -200,11 +214,15 @@ function videoItems(data: readonly unknown[]): VideoItem[] | null {
   return items;
 }
 
+function isLayered(d: z.infer<typeof LayeredItemShape>): boolean {
+  return d.object_type !== undefined || d.document !== undefined || typeof d.layerize_id === "string";
+}
+
 function layeredItems(data: readonly unknown[]): LayeredItem[] | null {
   const items: LayeredItem[] = [];
   for (const raw of data) {
     const item = LayeredItemShape.safeParse(raw);
-    if (!item.success) return null;
+    if (!item.success || !isLayered(item.data)) return null;
     const d = item.data;
     items.push({
       baseImageUrl: d.base_image_url ?? null,
@@ -217,9 +235,34 @@ function layeredItems(data: readonly unknown[]): LayeredItem[] | null {
         (d.base_image_url != null || d.url != null || d.html_url != null || (d.text_blocks ?? []).length > 0), // the flag is required by the schema; absent, anything listed counts as safe
       textBlocks: d.text_blocks ?? [],
       blocksKind: "text blocks",
+      document: d.document ?? null,
+      layerizeId: d.layerize_id ?? null,
+      svgUrl: d.svg_url ?? null,
     });
   }
   return items;
+}
+
+/** Layerize logos (v1): one design — the text-free base image and the detected layers, each naming the reference it matched. */
+function logosPayload(layers: readonly unknown[], baseImageUrl: unknown): Payload {
+  return {
+    kind: "layered",
+    items: [
+      {
+        baseImageUrl: typeof baseImageUrl === "string" ? baseImageUrl : null,
+        url: null,
+        htmlUrl: null,
+        resolution: null,
+        seed: null,
+        isImageSafe: true,
+        textBlocks: layers,
+        blocksKind: "layers",
+        document: null,
+        layerizeId: null,
+        svgUrl: null,
+      },
+    ],
+  };
 }
 
 /** The payload of a body that carries one (data, descriptions, a JSON prompt); null for an acknowledgement. */
@@ -237,31 +280,14 @@ export function payloadOf(body: unknown): Payload | null {
       aspectRatio: typeof b.aspect_ratio === "string" ? b.aspect_ratio : null,
     }; // a magic prompt names the ratio the model picked
   }
-  if (Array.isArray(b.layers)) {
-    // layerize logos (v1): one design — the text-free base image and the detected layers, each naming the reference it matched
-    return {
-      kind: "layered",
-      items: [
-        {
-          baseImageUrl: typeof b.base_image_url === "string" ? b.base_image_url : null,
-          url: null,
-          htmlUrl: null,
-          resolution: null,
-          seed: null,
-          isImageSafe: true,
-          textBlocks: b.layers,
-          blocksKind: "layers",
-        },
-      ],
-    };
-  }
+  if (Array.isArray(b.layers)) return logosPayload(b.layers, b.base_image_url);
   if (b.data === undefined) return b.generation_id === undefined ? { kind: "record", body } : null;
+  const layered = layeredItems(b.data); // first: a design layerizer's item names no object type an image would not
+  if (layered !== null) return { kind: "layered", items: layered };
   const items = imageItems(b.data);
   if (items !== null) return { kind: "images", items };
   const videos = videoItems(b.data);
-  if (videos !== null) return { kind: "videos", items: videos };
-  const layered = layeredItems(b.data);
-  return layered === null ? { kind: "record", body } : { kind: "layered", items: layered };
+  return videos === null ? { kind: "record", body } : { kind: "videos", items: videos };
 }
 
 /** The request with `async: true` when the operation takes it, so the API answers at acceptance; a caller who set `async`

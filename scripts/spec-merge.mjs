@@ -2,7 +2,8 @@
 // that no published file lists any more, kept and marked unlisted (docs/adr/0002-two-published-files-and-the-unlisted-operations.md):
 //
 // - united: paths and components of every published file; one `METHOD /path` in two files, or one component name with
-//   two contents, is a SpecMergeError (the caller exits 2 naming both files);
+//   two contents, is a SpecMergeError (the caller exits 2 naming both files); `openapi`, `servers` and the document's
+//   `security` must be the same in every file;
 // - ids: an operation keeps the id the earlier snapshot gave its `METHOD /path` (the id is the name `ideogram_api` and
 //   the overlay know it by); a new operation takes the published id;
 // - kept: an operation of the earlier snapshot no published file lists, whole (its effective security written on it, so
@@ -25,7 +26,7 @@ import { operationMap, referencedComponents, refTarget } from "./spec-lib.mjs";
 /** The fields of a request body that only the earlier snapshot describes: field name → the date it was first kept. */
 export const UNLISTED_PROPERTIES_MARK = "x-unlisted-properties";
 const RENAMED_SUFFIX = "Unlisted";
-const TOP_LEVEL = new Set(["openapi", "info", "servers", "tags", "paths", "components"]);
+const TOP_LEVEL = new Set(["openapi", "info", "servers", "security", "tags", "paths", "components"]);
 const MEDIA_SUFFIX = { "multipart/form-data": "Multipart", "application/json": "Json" };
 /** Values that are data, not schemas: an example or a default is never rewritten into OpenAPI 3.1. */
 const DATA_KEYS = new Set(["example", "examples", "default", "enum", "const"]);
@@ -70,6 +71,8 @@ function unite(sources) {
     version: [...new Set(sources.map((s) => s.spec.info?.version))].join(" + "),
   };
   const doc = { openapi: sameValue(sources, "openapi"), info, servers: sameValue(sources, "servers"), paths: {} };
+  const security = sameValue(sources, "security"); // the default of every operation that states none: one for both files
+  if (security !== undefined) doc.security = security;
   const owners = new Map();
   const tags = {};
   doc.components = {};

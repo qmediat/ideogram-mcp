@@ -20,7 +20,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   layerized design's HTML, video upscale (Topaz Starlight 2.7, auto) and the one-operation video models
   (`video_generate`: Kling 3 Standard, 4 and 4.5 Preview, Seedance 2, 2.5, 2.5 Flash and 2.6, MiniMax H3, Muse Video
   2, Happy Wan, Gemini Omni Flash 1.2, P-Video 2 Pro, auto — one operation takes the prompt, the frames and the
-  references together, so it is not a model of the three video tools).
+  references together, so it is not a model of the three video tools). A prompt alone is enough where the
+  specification allows it (the one-operation video models, Seedance from references only, SVG generation, 3D from a
+  prompt or a front view — not both); an SVG generation is polled and the SVG saved; the layerized design's HTML is
+  saved as a file, never opened; a design layerizer's result keeps its editable document, its layerize id and its
+  layered SVG beside the base image.
 - Four more reasons a 402 or 429 can name (`app_user_limit`, `guest_limit`, `ip_limit`, `guest_capacity`), each said
   with what to do.
 

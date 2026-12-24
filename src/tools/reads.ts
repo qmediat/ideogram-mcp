@@ -17,6 +17,7 @@ import type { Outcome } from "../lifecycle.js";
 import { IdeogramApiError } from "../errors.js";
 import { operationById } from "../spec/operations.js";
 import type { Operation } from "../spec/operations.js";
+import type { SpecOperationFacts } from "../spec/facts.js";
 import type { ToolContext } from "./context.js";
 import { inlineContent, outcomeResult, textResult } from "./results.js";
 import { issueText } from "../issues.js";
@@ -142,6 +143,12 @@ export async function sendOperation<T extends z.ZodType>(
   }
 }
 
+const FILE_KINDS: Readonly<Partial<Record<SpecOperationFacts["responseMedia"], MediaKind>>> = {
+  image: "image",
+  video: "video",
+  html: "html",
+};
+
 /** An operation whose 200 is a file (snap mask's image/png): the body saved as the result — the one path of the curated
  * tool and `ideogram_api` alike; a failure that may have run says so (the request is never resent). */
 export async function fileAnswer(
@@ -151,7 +158,7 @@ export async function fileAnswer(
   inlineImages: boolean,
   notes: readonly string[] = [],
 ): Promise<CallToolResult> {
-  const kind: MediaKind = req.op.facts.responseMedia === "video" ? "video" : "image";
+  const kind: MediaKind = FILE_KINDS[req.op.facts.responseMedia] ?? "image";
   try {
     const saved = await ctx.client.callToFile(req, ctx.outputDir, ctx.budget, kind);
     const inline = inlineImages && kind === "image" ? await inlineContent([saved]) : { items: [], lines: [] };

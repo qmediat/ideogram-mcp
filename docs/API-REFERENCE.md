@@ -2638,7 +2638,6 @@ Generate a video with automatic model selection
 File limits: `end_image` 50 MB; `image` 50 MB; `reference_audios` 15 MB; `reference_images` 50 MB.
 
 Rules:
-- needs a source image: image (a local file or a public https URL) or image_asset_identifier (an Ideogram asset)
 - reference_audios needs at least one reference image or video beside it: reference_images, reference_image_asset_identifiers or reference_video_asset_identifiers
 - reference_images and reference_image_asset_identifiers cannot be combined; give one
 - image and image_asset_identifier are alternatives; give one
@@ -2686,7 +2685,6 @@ Generate a video with Happy Wan
 File limits: `end_image` 30 MB; `image` 30 MB; `reference_audios` 15 MB; `reference_images` 30 MB.
 
 Rules:
-- needs a source image: image (a local file or a public https URL) or image_asset_identifier (an Ideogram asset)
 - reference_images and reference_image_asset_identifiers cannot be combined; give one
 - image and image_asset_identifier are alternatives; give one
 
@@ -2712,7 +2710,6 @@ Generate a video with Kling v3 Standard
 File limits: `end_image` 50 MB; `image` 50 MB.
 
 Rules:
-- needs a source image: image (a local file or a public https URL) or image_asset_identifier (an Ideogram asset)
 - image and image_asset_identifier are alternatives; give one
 - end_image and end_image_asset_identifier are alternatives; give one
 
@@ -2751,7 +2748,6 @@ Generate a video with Kling 4.5 Preview
 File limits: `end_image` 50 MB (not stated; this server's cap); `image` 50 MB (not stated; this server's cap).
 
 Rules:
-- needs a source image: image (a local file or a public https URL) or image_asset_identifier (an Ideogram asset)
 - image and image_asset_identifier are alternatives; give one
 
 #### minimax-h3 — `POST /v2/video/generate/minimax-h3`
@@ -2778,7 +2774,6 @@ Generate a video with MiniMax H3
 File limits: `end_image` 50 MB; `image` 50 MB; `reference_audios` 15 MB; `reference_images` 50 MB.
 
 Rules:
-- needs a source image: image (a local file or a public https URL) or image_asset_identifier (an Ideogram asset)
 - reference_audios needs at least one reference image or video beside it: reference_images, reference_image_asset_identifiers or reference_video_asset_identifiers
 - reference_images and reference_image_asset_identifiers cannot be combined; give one
 - MiniMax takes at most 12 references across reference_images (or reference_image_asset_identifiers), reference_video_asset_identifiers and reference_audios
@@ -2807,7 +2802,6 @@ Generate, edit, or extend a video with Muse Video 2
 File limits: `image` 50 MB (not stated; this server's cap); `reference_audios` 50 MB (not stated; this server's cap); `reference_images` 50 MB (not stated; this server's cap).
 
 Rules:
-- needs a source image: image (a local file or a public https URL) or image_asset_identifier (an Ideogram asset)
 - image and image_asset_identifier are alternatives; give one
 
 #### p-video-2-pro — `POST /v2/video/generate/p-video-2-pro`
@@ -2856,7 +2850,6 @@ Generate a video with Seedance 2.0
 File limits: `end_image` 50 MB; `image` 50 MB; `reference_audios` 15 MB; `reference_images` 50 MB.
 
 Rules:
-- needs a source image: image (a local file or a public https URL) or image_asset_identifier (an Ideogram asset)
 - reference_audios needs at least one reference image or video beside it: reference_images, reference_image_asset_identifiers or reference_video_asset_identifiers
 - reference_images and reference_image_asset_identifiers cannot be combined; give one
 - image and image_asset_identifier are alternatives; give one
@@ -2886,7 +2879,6 @@ Generate a video with Seedance 2.5
 File limits: `end_image` 50 MB; `image` 50 MB; `reference_audios` 15 MB; `reference_images` 50 MB.
 
 Rules:
-- needs a source image: image (a local file or a public https URL) or image_asset_identifier (an Ideogram asset)
 - reference_audios needs at least one reference image or video beside it: reference_images, reference_image_asset_identifiers or reference_video_asset_identifiers
 - reference_images and reference_image_asset_identifiers cannot be combined; give one
 - image and image_asset_identifier are alternatives; give one
@@ -2989,9 +2981,9 @@ Upscale a video with Topaz Starlight 2.7
 
 | model | operation | path | class | support | quotable | async | body |
 |---|---|---|---|---|---|---|---|
-| gpt-image-2-6-flare | `svgGenerate_post_generate_svg_gpt_image26_flare` | `POST /v2/svg/generate/gpt-image-2-6-flare` | documented | raw | yes | none | json |
-| gpt-image-2-6-sunburst | `svgGenerate_post_generate_svg_gpt_image26_sunburst` | `POST /v2/svg/generate/gpt-image-2-6-sunburst` | documented | raw | yes | none | json |
-| ideogram-vector-1 | `svgGenerate_post_generate_svg` | `POST /v2/svg/generate/ideogram-vector-1` | documented | raw | yes | none | multipart |
+| gpt-image-2-6-flare | `svgGenerate_post_generate_svg_gpt_image26_flare` | `POST /v2/svg/generate/gpt-image-2-6-flare` | documented | raw | yes | only | json |
+| gpt-image-2-6-sunburst | `svgGenerate_post_generate_svg_gpt_image26_sunburst` | `POST /v2/svg/generate/gpt-image-2-6-sunburst` | documented | raw | yes | only | json |
+| ideogram-vector-1 | `svgGenerate_post_generate_svg` | `POST /v2/svg/generate/ideogram-vector-1` | documented | raw | yes | only | multipart |
 | ideogram-vector-1 | `svgGenerate_post_vectorizer` | `POST /v2/svg/vectorize/ideogram-vector-1` | documented | raw | yes | only | multipart |
 
 #### gpt-image-2-6-flare — `POST /v2/svg/generate/gpt-image-2-6-flare`
@@ -3046,9 +3038,6 @@ Generate SVG
 
 File limits: `images` 50 MB (not stated; this server's cap).
 
-Rules:
-- needs a source image: images (local files or public https URLs) or image_asset_identifiers (Ideogram assets)
-
 #### ideogram-vector-1 — `POST /v2/svg/vectorize/ideogram-vector-1`
 
 Vectorizer
@@ -3068,7 +3057,7 @@ Vectorizer
 File limits: `image` 50 MB.
 
 Rules:
-- needs a source image: image (a local file or a public https URL) or image_asset_identifier (an Ideogram asset)
+- needs the image to vectorize: image (a local file or a public https URL) or image_asset_identifier (an Ideogram asset)
 
 ### three_d
 
@@ -3096,7 +3085,7 @@ Generate a 3D model
 File limits: `image` 50 MB.
 
 Rules:
-- needs a source image: image (a local file or a public https URL)
+- exactly one of prompt and the front view (image or front_image): give one of them
 
 #### hunyuan-3d-3-1-pro — `POST /v2/3d/generate/hunyuan-3d-3-1-pro`
 
@@ -3120,6 +3109,9 @@ Generate a 3D model with Hunyuan 3D 3.1 Pro
 
 File limits: `back_image` 50 MB (not stated; this server's cap); `bottom_image` 50 MB (not stated; this server's cap); `front_image` 50 MB; `left_front_image` 50 MB (not stated; this server's cap); `left_image` 50 MB (not stated; this server's cap); `right_front_image` 50 MB (not stated; this server's cap); `right_image` 50 MB (not stated; this server's cap); `top_image` 50 MB (not stated; this server's cap).
 
+Rules:
+- exactly one of prompt and the front view (image or front_image): give one of them
+
 #### hunyuan-3d-3-1-rapid — `POST /v2/3d/generate/hunyuan-3d-3-1-rapid`
 
 Generate a 3D model with Hunyuan 3D 3.1 Rapid
@@ -3135,7 +3127,7 @@ Generate a 3D model with Hunyuan 3D 3.1 Rapid
 File limits: `image` 50 MB.
 
 Rules:
-- needs a source image: image (a local file or a public https URL)
+- exactly one of prompt and the front view (image or front_image): give one of them
 
 #### meshy-7-5 — `POST /v2/3d/generate/meshy-7-5`
 
@@ -3165,7 +3157,7 @@ Generate a 3D model with Meshy 7.5
 File limits: `additional_views` 50 MB (not stated; this server's cap); `image` 50 MB; `texture_image` 50 MB (not stated; this server's cap).
 
 Rules:
-- needs a source image: image (a local file or a public https URL)
+- exactly one of prompt and the front view (image or front_image): give one of them
 
 #### seed3d-3 — `POST /v2/3d/generate/seed3d-3`
 
@@ -3187,6 +3179,9 @@ Generate a 3D model with Seed3D 3.0
 | `webhook_url` | string |  |
 
 File limits: `back_image` 50 MB (not stated; this server's cap); `bottom_image` 50 MB (not stated; this server's cap); `front_image` 50 MB (not stated; this server's cap); `left_image` 50 MB (not stated; this server's cap); `right_image` 50 MB (not stated; this server's cap); `top_image` 50 MB (not stated; this server's cap).
+
+Rules:
+- needs the front view: front_image (a local file or a public https URL), the main reference
 
 #### tripo-3-1 — `POST /v2/3d/generate/tripo-3-1`
 
@@ -3217,6 +3212,9 @@ Generate a 3D model with Tripo 3.1
 | `webhook_url` | string |  |
 
 File limits: `back_image` 50 MB (not stated; this server's cap); `front_image` 50 MB; `left_image` 50 MB (not stated; this server's cap); `right_image` 50 MB (not stated; this server's cap).
+
+Rules:
+- exactly one of prompt and the front view (image or front_image): give one of them
 
 ### tool
 

@@ -9141,3 +9141,205 @@ MCP text:
     Ideogram API error HTTP_500 (500): Internal Server Error
     The request had left this machine: post_generate_image_v2_ideogram_v3 MAY have run and be billed — check before sending it again (ideogram_generation for a generation, ideogram_models for a training, ideogram_datasets for a dataset).
 MCP isError: true
+
+## 19. the raw call: a one-operation video model from a prompt alone (Seedance 2.5), its id at acceptance
+MCP tools/call ideogram_api
+  {
+    "operation": "videoGenerate_post_generate_video_seed_dance25",
+    "params": {
+      "body": {
+        "duration": 5,
+        "prompt": "a sunrise"
+      }
+    },
+    "wait_s": 0
+  }
+API POST /v2/video/generate/seedance-2-5
+  api-key: sent
+  content-type: multipart/form-data; boundary=test-boundary
+  part prompt: a sunrise
+  part duration: 5
+  answer: recorded acceptedJob
+MCP text:
+    Accepted: generation generation_id is still running.
+    Collect it with ideogram_generation {"generation_id": "generation_id"} — do not send the request again (it would be billed again).
+MCP isError: false
+
+## 20. the raw call: Seedance 2.5 from a reference image alone, no first frame
+MCP tools/call ideogram_api
+  {
+    "files": [
+      {
+        "field": "reference_images",
+        "path": "<in>/photo.png"
+      }
+    ],
+    "operation": "videoGenerate_post_generate_video_seed_dance25",
+    "params": {
+      "body": {
+        "prompt": "the cat of Image 1 walks"
+      }
+    },
+    "wait_s": 0
+  }
+API POST /v2/video/generate/seedance-2-5
+  api-key: sent
+  content-type: multipart/form-data; boundary=test-boundary
+  part prompt: the cat of Image 1 walks
+  part reference_images (file reference_images.png) image/png: <16 bytes sha256:02a3e298f1533f62>
+  answer: recorded acceptedJob
+MCP text:
+    Accepted: generation generation_id is still running.
+    Collect it with ideogram_generation {"generation_id": "generation_id"} — do not send the request again (it would be billed again).
+MCP isError: false
+
+## 21. the raw call: a 3D model from a prompt alone (auto), its id at acceptance
+MCP tools/call ideogram_api
+  {
+    "operation": "threeDGenerate_post_generate_three_d_auto",
+    "params": {
+      "body": {
+        "prompt": "a wooden chair"
+      }
+    },
+    "wait_s": 0
+  }
+API POST /v2/3d/generate/auto
+  api-key: sent
+  content-type: multipart/form-data; boundary=test-boundary
+  part prompt: a wooden chair
+  answer: recorded acceptedJob
+MCP text:
+    Accepted: generation generation_id is still running.
+    Collect it with ideogram_generation {"generation_id": "generation_id"} — do not send the request again (it would be billed again).
+MCP isError: false
+
+## 22. a 3D model from a prompt and a front image refused: one of the two, nothing sent
+MCP tools/call ideogram_api
+  {
+    "files": [
+      {
+        "field": "image",
+        "path": "<in>/photo.png"
+      }
+    ],
+    "operation": "threeDGenerate_post_generate_three_d_auto",
+    "params": {
+      "body": {
+        "prompt": "a wooden chair"
+      }
+    }
+  }
+MCP text:
+    exactly one of prompt and the front view (image or front_image): give one of them
+MCP isError: true
+
+## 23. an SVG from a prompt alone (Ideogram Vector 1): acknowledged, polled, the SVG saved
+MCP tools/call ideogram_api
+  {
+    "operation": "svgGenerate_post_generate_svg",
+    "params": {
+      "body": {
+        "prompt": "a fox logo"
+      }
+    }
+  }
+API POST /v2/svg/generate/ideogram-vector-1
+  api-key: sent
+  content-type: multipart/form-data; boundary=test-boundary
+  part prompt: a fox logo
+  answer: recorded acceptedSvg
+API GET /v2/generations/generation_id
+  api-key: sent
+  answer: recorded completedSvg
+API GET /s/a.svg
+  api-key: absent
+  answer: bytes svg
+MCP text:
+    Generation generation_id completed.
+    1 of 1 image(s) saved.
+    Saved: <tmp>/out/ideogram-<ms>-<random>.svg
+      Resolution: unknown
+      Asset: {"asset_type":"RESPONSE","asset_id":"svg-asset"} (an *_asset_identifier input of a later call)
+MCP isError: false
+FILE ideogram-<ms>-<random>.svg <62 bytes sha256:a5a035f4bdc412ba>
+
+## 24. a layerized design's HTML downloaded: saved as a file, never parsed
+MCP tools/call ideogram_api
+  {
+    "operation": "editWorkflow_get_layerize_html",
+    "params": {
+      "path": {
+        "layerize_id": "layerize-id"
+      }
+    }
+  }
+API GET /v2/design/html/layerize-id
+  api-key: sent
+  answer: bytes html
+MCP text:
+    Saved: <tmp>/out/ideogram-<ms>-<random>.html (0.00 MB, text/html)
+MCP isError: false
+FILE ideogram-<ms>-<random>.html <47 bytes sha256:182de5dac7db2de7>
+
+## 25. a design layerized by Ideogram 4.6: its document, layerize id and SVG kept beside the base image
+MCP tools/call ideogram_layerize
+  {
+    "image": "<in>/photo.png",
+    "model": "ideogram-4-6"
+  }
+API POST /v2/design/layerize/ideogram-4-6
+  api-key: sent
+  content-type: multipart/form-data; boundary=test-boundary
+  part private: true
+  part async: true
+  part image (file image.png) image/png: <16 bytes sha256:02a3e298f1533f62>
+  answer: recorded acceptedJob
+API GET /v2/generations/generation_id
+  api-key: sent
+  answer: recorded completedLayerize
+API GET /l/base.png
+  api-key: absent
+  answer: bytes png
+MCP text:
+    Generation generation_id completed.
+    1 of 1 base image(s) saved (1 design(s)).
+    Saved: <tmp>/out/ideogram-<ms>-<random>.png
+      Resolution: unknown
+      Seed: 7
+    Text blocks of design 1 (0):
+    []
+    Layered SVG of design 1: <api>/l/design.svg (expires as well)
+    Layerize id of design 1: layerize-id (ideogram_api get its HTML: editWorkflow_get_layerize_html with path layerize_id)
+    Document of design 1:
+    {
+      "canvas": {
+        "height": 1024,
+        "width": 1024
+      },
+      "layers": [
+        {
+          "box": {
+            "height": 1024,
+            "width": 1024,
+            "x": 0,
+            "y": 0
+          },
+          "id": "layer-1",
+          "image": {
+            "asset_identifier": {
+              "asset_id": "layer-asset",
+              "asset_type": "RESPONSE"
+            }
+          },
+          "type": "image"
+        }
+      ],
+      "schema_version": "1"
+    }
+MCP isError: false
+FILE ideogram-<ms>-<random>.png <16 bytes sha256:02a3e298f1533f62>
+
+## 26. the merge: two published files that rely on the document's security keep it
+MERGE GET /v1/a: security [{"ApiKeyAuth":[]}]
+MERGE GET /v2/b: security [{"ApiKeyAuth":[]}]

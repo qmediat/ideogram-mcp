@@ -13,7 +13,7 @@ import { z } from "zod/v4";
 import type { ZodType } from "zod/v4";
 import type { FileFieldFacts } from "./facts.js";
 import { isExposable } from "./operations.js";
-import type { Operation } from "./operations.js";
+import type { Family, Operation } from "./operations.js";
 
 /** A request body's fields as the caller gave them, after the operation's generated schema accepted them. */
 export type BodyFields = Readonly<Record<string, unknown>>;
@@ -634,6 +634,21 @@ export const CONSTRAINTS: readonly Constraint[] = [
     violated: (f) => given(f, "end_image") && given(f, "end_image_asset_identifier"),
   },
   {
+    // A 3D model is built from a prompt or from a front view, never both and never neither.
+    id: "prompt-or-front-image",
+    coversSource: true,
+    operations: new Set([
+      "threeDGenerate_post_generate_three_d_auto",
+      "threeDGenerate_post_generate_three_d_hunyuan3_d31_pro",
+      "threeDGenerate_post_generate_three_d_hunyuan3_d31_rapid",
+      "threeDGenerate_post_generate_three_d_meshy75",
+      "threeDGenerate_post_generate_three_d_tripo31",
+    ]),
+    anchor: { field: "prompt", phrase: /Send either `prompt` or a front image, not both/ },
+    text: "exactly one of prompt and the front view (image or front_image): give one of them",
+    violated: (f) => given(f, "prompt") === anyGiven(f, ["image", "front_image"]),
+  },
+  {
     id: "source-size-needs-images",
     operations: new Set(["imagesGenerate_post_generate_image_v2_ideogram46", "post_generate_image_v2_ideogram45"]),
     anchor: { field: "size", phrase: /"source" is rejected/ },
@@ -712,6 +727,14 @@ const SOURCE_BY_OPERATION: Readonly<Record<string, { readonly fields: readonly s
     fields: ["sketch_image", "sketch_asset_identifier"],
     text: "needs the sketch: sketch_image (a local file or a public https URL) or sketch_asset_identifier (an Ideogram asset)",
   },
+  svgGenerate_post_vectorizer: {
+    fields: ["image", "image_asset_identifier"],
+    text: "needs the image to vectorize: image (a local file or a public https URL) or image_asset_identifier (an Ideogram asset)",
+  },
+  threeDGenerate_post_generate_three_d_seed3_d3: {
+    fields: ["front_image"],
+    text: "needs the front view: front_image (a local file or a public https URL), the main reference",
+  },
   post_ghost_mannequin: {
     fields: GHOST_MANNEQUIN_PHOTOS,
     text: "needs at least one garment photo: a view (front_image, back_image, left_image, right_image, top_image, bottom_image — files or URLs — or its *_asset_identifier) or garment_images / garment_asset_identifiers",
@@ -724,11 +747,17 @@ function sourceOf(op: Operation): { readonly fields: readonly string[]; readonly
   return needsImageSource(op) ? { fields: SOURCE_FIELDS, text: imageSourceText(op) } : null;
 }
 
-/** Every operation that works on a source image — one of a family other than generate with an `image` / `images`
+/** The families that make something new from a prompt: an `image` / `images` / reference field of theirs is optional
+ * input, never the source (a prompt-only generation, a reference-only video, a 3D model from a prompt — its prompt-or-
+ * image choice is the constraint prompt-or-front-image). An operation of these families that does need its source
+ * (the SVG vectorizer, Seed3D) names it in SOURCE_BY_OPERATION. */
+const PROMPT_FAMILIES: ReadonlySet<Family> = new Set<Family>(["generate", "video_generate", "svg", "three_d"]);
+
+/** Every operation that works on a source image — one of a family outside PROMPT_FAMILIES with an `image` / `images`
  * file field — needs one: the schemas leave the file optional because the asset is the alternative. The rule is
  * listed with the constraints (discovery, the API reference) and enforced for the curated tools and `ideogram_api` alike. */
 function needsImageSource(op: Operation): boolean {
-  if (op.family === null || op.family === "generate") return false;
+  if (op.family === null || PROMPT_FAMILIES.has(op.family)) return false;
   return op.facts.fileFields.some((f) => f.name === "image" || f.name === "images");
 }
 

@@ -43,8 +43,8 @@ export interface SpecOperationFacts {
   readonly requestSchemas: { readonly multipart: string | null; readonly json: string | null };
   readonly responseSchema: string | null;
   /** What the 200 carries: a JSON body (the rule), an image (`image/*` — snap mask answers the mask as a PNG), a video
-   * (`video/*`; none in the snapshot), or nothing declared. */
-  readonly responseMedia: "json" | "image" | "video" | "none";
+   * (`video/*`; none in the snapshot), an HTML document (the layerized design's page), or nothing declared. */
+  readonly responseMedia: "json" | "image" | "video" | "html" | "none";
   /** The top-level property names of the 200 response schema. */
   readonly responseProperties: readonly string[];
   /** The operation declares the `dry_run` query parameter. */

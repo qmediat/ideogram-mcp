@@ -58,7 +58,40 @@ const SAVE_REFUSALS: ReadonlySet<string> = new Set(["DOWNLOAD_INVALID_TYPE", "DO
 
 /** What a download is expected to be: the result's kind decides the accepted media types and the cap — a video link
  * that answers an image (a placeholder behind a 200) is refused, never saved as the promised mp4. */
-export type MediaKind = "image" | "video";
+export type MediaKind = "image" | "video" | "html";
+
+/** What each kind of file answer accepts: the Accept header, the media types it is saved as (prefix → extension) and
+ * the words a refusal names it by. An HTML document (the layerized design's page) is saved as a file, never opened,
+ * parsed or run here; the specification declares its body `application/octet-stream`. */
+interface KindRule {
+  readonly accept: string;
+  readonly types: readonly (readonly [string, string])[];
+  readonly expected: string;
+}
+
+const KINDS: Readonly<Record<MediaKind, KindRule>> = {
+  image: {
+    accept: "image/*",
+    types: [
+      ["image/png", "png"],
+      ["image/jpeg", "jpg"],
+      ["image/jpg", "jpg"],
+      ["image/webp", "webp"],
+      ["image/svg+xml", "svg"],
+      ["image/gif", "gif"],
+    ],
+    expected: "an image",
+  },
+  video: { accept: "video/mp4", types: [["video/mp4", "mp4"]], expected: "a video (video/mp4)" },
+  html: {
+    accept: "text/html, application/octet-stream",
+    types: [
+      ["text/html", "html"],
+      ["application/octet-stream", "html"],
+    ],
+    expected: "an HTML document (text/html)",
+  },
+};
 
 export function defaultClientOptions(apiKey: string): ClientOptions {
   return {
@@ -235,7 +268,7 @@ export class IdeogramClient {
    * the save's own code (DOWNLOAD_INVALID_TYPE, DOWNLOAD_TOO_LARGE) with the status it came with; a 200 whose file cannot
    * be written is ANSWER_NOT_SAVED: the operation ran, its answer is lost here (never "may have run"). */
   async callToFile(req: ApiRequest, outputDir: string, budget: CallBudget, kind: MediaKind): Promise<SavedFile> {
-    const response = await this.send(req, budget, kind === "video" ? "video/mp4" : "image/*");
+    const response = await this.send(req, budget, KINDS[kind].accept);
     try {
       return await this.saveResponse(response, outputDir, budget, kind);
     } catch (error) {
@@ -303,15 +336,13 @@ export class IdeogramClient {
   ): Promise<SavedFile> {
     const maxBytes = kind === "video" ? MAX_VIDEO_DOWNLOAD_BYTES : this.options.maxDownloadBytes;
     const contentType = (response.headers.get("Content-Type") ?? "").toLowerCase();
-    const extension = MEDIA_EXTENSIONS.find(
-      ([prefix]) => contentType.startsWith(prefix) && prefix.startsWith(kind),
-    )?.[1];
+    const extension = KINDS[kind].types.find(([prefix]) => contentType.startsWith(prefix))?.[1];
     if (extension === undefined) {
       await response.body?.cancel();
       throw new IdeogramApiError(
         response.status,
         "DOWNLOAD_INVALID_TYPE",
-        `Expected ${kind === "video" ? "a video (video/mp4)" : "an image"}, got: ${contentType || "(missing)"}`,
+        `Expected ${KINDS[kind].expected}, got: ${contentType || "(missing)"}`,
       );
     }
     const declared = Number.parseInt(response.headers.get("Content-Length") ?? "", 10);
@@ -464,16 +495,6 @@ async function parseJson(response: Response, req: ApiRequest): Promise<unknown> 
     );
   }
 }
-
-const MEDIA_EXTENSIONS: readonly (readonly [string, string])[] = [
-  ["image/png", "png"],
-  ["image/jpeg", "jpg"],
-  ["image/jpg", "jpg"],
-  ["image/webp", "webp"],
-  ["image/svg+xml", "svg"],
-  ["image/gif", "gif"],
-  ["video/mp4", "mp4"],
-];
 
 function tooLarge(bytes: number, cap: number): IdeogramApiError {
   const mb = (n: number): string => (n / 1024 / 1024).toFixed(1);

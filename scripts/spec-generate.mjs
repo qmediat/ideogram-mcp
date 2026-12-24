@@ -136,21 +136,23 @@ function parameterFacts(spec, op) {
   return { parameters, dryRun };
 }
 
+/** What a 200 that is no JSON carries: an image, a video, an HTML document (`text/html`, or a binary body its
+ * description calls one: the layerized design's page), or nothing declared. */
+function fileMedia(response) {
+  const types = Object.keys(response?.content ?? {});
+  if (types.some((t) => t.startsWith("image/"))) return "image";
+  if (types.some((t) => t.startsWith("video/"))) return "video";
+  const binary = types.includes("application/octet-stream") && /\bHTML document\b/.test(response?.description ?? "");
+  return types.includes("text/html") || binary ? "html" : "none";
+}
+
 function operationFacts(spec, method, path, op) {
   const body = bodyFacts(spec, op);
   const request = resolveSchema(spec, body.schemaRef);
   const content200 = op.responses?.["200"]?.content ?? {};
   const responseRef = content200["application/json"]?.schema;
   const response = resolveSchema(spec, responseRef);
-  const types200 = Object.keys(content200);
-  const responseMedia =
-    responseRef !== undefined
-      ? "json"
-      : types200.some((t) => t.startsWith("image/"))
-        ? "image"
-        : types200.some((t) => t.startsWith("video/"))
-          ? "video"
-          : "none";
+  const responseMedia = responseRef !== undefined ? "json" : fileMedia(op.responses?.["200"]);
   const { parameters, dryRun } = parameterFacts(spec, op);
   return {
     id: op.operationId,

@@ -184,6 +184,7 @@ const ACKNOWLEDGEMENT_PROPERTIES: ReadonlySet<string> = new Set([
   "seed",
   "width",
   "height",
+  "generation_kind", // the kind of job to poll (sampling, workflow): the SVG generations answer it at acceptance
 ]);
 
 /** The generated schemas by lower-cased export name (the generator's names are a case transform of operationId). */
@@ -263,9 +264,9 @@ export function operationById(id: string): Operation | null {
   return BY_ID.get(id) ?? null;
 }
 
-/** The operation's 200 is a file (an image or a video), not JSON: the answer is saved, never parsed. */
+/** The operation's 200 is a file (an image, a video, an HTML document), not JSON: the answer is saved, never parsed. */
 export function answersWithFile(op: Operation): boolean {
-  return op.facts.responseMedia === "image" || op.facts.responseMedia === "video";
+  return ["image", "video", "html"].includes(op.facts.responseMedia);
 }
 
 export function isExposable(op: Operation): boolean {
