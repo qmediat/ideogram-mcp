@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.6.0] - 2026-12-24
+
 ### Added
 
 - The models Ideogram published by 2026-12-24, in the curated tools: Ideogram 4.6 in `ideogram_generate`,
@@ -69,6 +71,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   generated-code check and the two audits they ask for; lint, typecheck, `check:supports` and `check:addresses` run on
   every event, and the scope step fails when the script prints no scope. A weekly run and a manual one
   (`workflow_dispatch`) run everything on Node 22 and 24. The required status check is "Node 22".
+
+### Dependencies
+
+- Runtime: `@modelcontextprotocol/sdk` 1.32.3 (was 1.32.1). The repository's lockfile takes `hono` 4.13.28
+  ([GHSA-fchq-xxfc-3c5m](https://github.com/advisories/GHSA-fchq-xxfc-3c5m), low: the AWS Lambda adapters, which this
+  server does not use).
+- Development: `@babel/core` and `@babel/eslint-parser` 8.1.8, `eslint` 10.17.0 (with `minimatch` 11.0.18), `jscpd`
+  5.4.4 (the duplication baseline lowered to what it measures), `prettier` 3.10.3, `typescript` 7.1.2, `@types/node`
+  22.20.8; the specification generator's `semver` 7.8.6 through an exact override
+  ([GHSA-rfgr-cjwv-66j6](https://github.com/advisories/GHSA-rfgr-cjwv-66j6), moderate); CI's GitHub Actions pins.
+  `npm audit` on both lockfiles reports none.
 
 ## [2.5.2] - 2026-11-15
 
