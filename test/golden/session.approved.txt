@@ -17,7 +17,7 @@ MCP tools/list
     {
       "name": "ideogram_generate",
       "title": "Generate images",
-      "description": "Create images from a text prompt with any image model Ideogram's API sells: Ideogram 4.5, 4.0 and 3.0 (with transparent, character and custom-model variants), 2a and 2.0, GPT Image, Nano Banana, P-Image, Z-Image, or auto. Each model takes its own fields (one variant per model in this schema). Default model: ideogram-3. Results are saved to the output directory; ideogram_quote prices a call first (nothing is generated).",
+      "description": "Create images from a text prompt with any image model Ideogram's API sells: Ideogram 4.6, 4.5, 4.0 and 3.0 (with transparent, character and custom-model variants), 2a and 2.0, GPT Image, Nano Banana, Seedream, P-Image, Z-Image, or auto. Each model takes its own fields (one variant per model in this schema). Default model: ideogram-3. Results are saved to the output directory; ideogram_quote prices a call first (nothing is generated).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -27,6 +27,8 @@ MCP tools/list
               "gpt-image-2",
               "gpt-image-2-5-flare",
               "gpt-image-2-5-sunburst",
+              "gpt-image-2-6-flare",
+              "gpt-image-2-6-sunburst",
               "ideogram-2",
               "ideogram-2a",
               "ideogram-3",
@@ -35,11 +37,15 @@ MCP tools/list
               "ideogram-3-transparent",
               "ideogram-4",
               "ideogram-4-5",
+              "ideogram-4-6",
               "ideogram-4-custom-model",
               "ideogram-4-transparent",
               "nano-banana-2",
+              "nano-banana-2-1",
+              "nano-banana-3",
               "nano-banana-pro",
               "p-image-ideogram",
+              "seedream-5-5",
               "z-image"
             ],
             "description": "The model (default ideogram-3); each takes the fields of its variant below",
@@ -164,30 +170,29 @@ MCP tools/list
                 "maxLength": 22,
                 "pattern": "^[A-Za-z0-9_-]{22}$"
               },
+              "color_palette": {
+                "$ref": "#/definitions/__schema0"
+              },
               "image_asset_identifiers": {
                 "$ref": "#/definitions/shared0"
               },
               "images": {
-                "maxItems": 10,
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
-              },
-              "magic_prompt": {
-                "$ref": "#/definitions/__schema2"
-              },
-              "negative_prompt": {
                 "$ref": "#/definitions/shared1"
               },
-              "num_images": {
+              "magic_prompt": {
                 "$ref": "#/definitions/shared2"
+              },
+              "negative_prompt": {
+                "$ref": "#/definitions/shared3"
+              },
+              "num_images": {
+                "$ref": "#/definitions/shared4"
               },
               "private": {
                 "type": "boolean"
               },
               "prompt": {
-                "$ref": "#/definitions/shared3"
+                "$ref": "#/definitions/shared5"
               },
               "resolution": {
                 "type": "string",
@@ -202,10 +207,13 @@ MCP tools/list
                 ]
               },
               "seed": {
-                "$ref": "#/definitions/shared4"
+                "$ref": "#/definitions/shared6"
               },
               "style_reference_asset_identifiers": {
                 "$ref": "#/definitions/shared0"
+              },
+              "style_type": {
+                "$ref": "#/definitions/__schema3"
               }
             },
             "required": [
@@ -221,20 +229,20 @@ MCP tools/list
                 "const": "gpt-image-2"
               },
               "aspect_ratio": {
+                "default": "auto",
                 "type": "string"
               },
               "image_asset_identifiers": {
-                "$ref": "#/definitions/shared5"
+                "$ref": "#/definitions/shared8"
               },
               "images": {
-                "maxItems": 16,
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
+                "$ref": "#/definitions/shared1"
+              },
+              "mask": {
+                "type": "string"
               },
               "num_images": {
-                "$ref": "#/definitions/shared2"
+                "$ref": "#/definitions/shared4"
               },
               "private": {
                 "type": [
@@ -243,13 +251,13 @@ MCP tools/list
                 ]
               },
               "prompt": {
-                "$ref": "#/definitions/shared3"
+                "$ref": "#/definitions/shared5"
               },
               "resolution": {
                 "type": "string"
               },
               "seed": {
-                "$ref": "#/definitions/shared4"
+                "$ref": "#/definitions/shared6"
               }
             },
             "required": [
@@ -265,26 +273,23 @@ MCP tools/list
                 "const": "gpt-image-2-5-flare"
               },
               "aspect_ratio": {
+                "default": "auto",
                 "type": "string"
               },
               "background": {
-                "$ref": "#/definitions/shared7"
+                "$ref": "#/definitions/shared10"
               },
               "image_asset_identifiers": {
-                "$ref": "#/definitions/shared5"
+                "$ref": "#/definitions/shared8"
               },
               "images": {
-                "maxItems": 16,
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
+                "$ref": "#/definitions/shared1"
               },
               "mask": {
                 "type": "string"
               },
               "num_images": {
-                "$ref": "#/definitions/shared2"
+                "$ref": "#/definitions/shared4"
               },
               "private": {
                 "type": [
@@ -293,16 +298,16 @@ MCP tools/list
                 ]
               },
               "prompt": {
-                "$ref": "#/definitions/shared3"
+                "$ref": "#/definitions/shared5"
               },
               "quality": {
-                "$ref": "#/definitions/shared8"
+                "$ref": "#/definitions/shared11"
               },
               "resolution": {
                 "type": "string"
               },
               "seed": {
-                "$ref": "#/definitions/shared4"
+                "$ref": "#/definitions/shared6"
               }
             },
             "required": [
@@ -318,26 +323,23 @@ MCP tools/list
                 "const": "gpt-image-2-5-sunburst"
               },
               "aspect_ratio": {
+                "default": "auto",
                 "type": "string"
               },
               "background": {
-                "$ref": "#/definitions/shared7"
+                "$ref": "#/definitions/shared10"
               },
               "image_asset_identifiers": {
-                "$ref": "#/definitions/shared5"
+                "$ref": "#/definitions/shared8"
               },
               "images": {
-                "maxItems": 16,
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
+                "$ref": "#/definitions/shared1"
               },
               "mask": {
                 "type": "string"
               },
               "num_images": {
-                "$ref": "#/definitions/shared2"
+                "$ref": "#/definitions/shared4"
               },
               "private": {
                 "type": [
@@ -346,16 +348,98 @@ MCP tools/list
                 ]
               },
               "prompt": {
-                "$ref": "#/definitions/shared3"
+                "$ref": "#/definitions/shared5"
               },
               "quality": {
-                "$ref": "#/definitions/shared8"
+                "$ref": "#/definitions/shared11"
               },
               "resolution": {
                 "type": "string"
               },
               "seed": {
+                "$ref": "#/definitions/shared6"
+              }
+            },
+            "required": [
+              "model",
+              "prompt"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "model": {
+                "type": "string",
+                "const": "gpt-image-2-6-flare"
+              },
+              "aspect_ratio": {
+                "default": "auto",
+                "type": "string"
+              },
+              "background": {
+                "$ref": "#/definitions/shared10"
+              },
+              "images": {
+                "$ref": "#/definitions/shared1"
+              },
+              "mask": {
+                "type": "string"
+              },
+              "num_images": {
                 "$ref": "#/definitions/shared4"
+              },
+              "prompt": {
+                "$ref": "#/definitions/shared5"
+              },
+              "quality": {
+                "$ref": "#/definitions/shared12"
+              },
+              "resolution": {
+                "type": "string"
+              },
+              "thinking_level": {
+                "$ref": "#/definitions/shared13"
+              }
+            },
+            "required": [
+              "model",
+              "prompt"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "model": {
+                "type": "string",
+                "const": "gpt-image-2-6-sunburst"
+              },
+              "aspect_ratio": {
+                "default": "auto",
+                "type": "string"
+              },
+              "background": {
+                "$ref": "#/definitions/shared10"
+              },
+              "images": {
+                "$ref": "#/definitions/shared1"
+              },
+              "mask": {
+                "type": "string"
+              },
+              "num_images": {
+                "$ref": "#/definitions/shared4"
+              },
+              "prompt": {
+                "$ref": "#/definitions/shared5"
+              },
+              "quality": {
+                "$ref": "#/definitions/shared12"
+              },
+              "resolution": {
+                "type": "string"
+              },
+              "thinking_level": {
+                "$ref": "#/definitions/shared13"
               }
             },
             "required": [
@@ -371,7 +455,7 @@ MCP tools/list
                 "const": "ideogram-2"
               },
               "aspect_ratio": {
-                "$ref": "#/definitions/__schema6"
+                "$ref": "#/definitions/__schema4"
               },
               "enable_copyright_detection": {
                 "type": [
@@ -380,13 +464,13 @@ MCP tools/list
                 ]
               },
               "magic_prompt": {
-                "$ref": "#/definitions/__schema2"
+                "$ref": "#/definitions/shared2"
               },
               "negative_prompt": {
-                "$ref": "#/definitions/shared1"
+                "$ref": "#/definitions/shared3"
               },
               "num_images": {
-                "$ref": "#/definitions/shared2"
+                "$ref": "#/definitions/shared4"
               },
               "private": {
                 "type": [
@@ -395,16 +479,16 @@ MCP tools/list
                 ]
               },
               "prompt": {
-                "$ref": "#/definitions/shared3"
+                "$ref": "#/definitions/shared5"
               },
               "rendering_speed": {
-                "$ref": "#/definitions/shared9"
+                "$ref": "#/definitions/shared14"
               },
               "seed": {
-                "$ref": "#/definitions/shared4"
+                "$ref": "#/definitions/shared6"
               },
               "style_type": {
-                "$ref": "#/definitions/__schema7"
+                "$ref": "#/definitions/__schema5"
               }
             },
             "required": [
@@ -420,7 +504,7 @@ MCP tools/list
                 "const": "ideogram-2a"
               },
               "aspect_ratio": {
-                "$ref": "#/definitions/__schema6"
+                "$ref": "#/definitions/__schema4"
               },
               "enable_copyright_detection": {
                 "type": [
@@ -429,10 +513,10 @@ MCP tools/list
                 ]
               },
               "magic_prompt": {
-                "$ref": "#/definitions/__schema2"
+                "$ref": "#/definitions/shared2"
               },
               "num_images": {
-                "$ref": "#/definitions/shared2"
+                "$ref": "#/definitions/shared4"
               },
               "private": {
                 "type": [
@@ -441,16 +525,16 @@ MCP tools/list
                 ]
               },
               "prompt": {
-                "$ref": "#/definitions/shared3"
+                "$ref": "#/definitions/shared5"
               },
               "rendering_speed": {
-                "$ref": "#/definitions/shared9"
+                "$ref": "#/definitions/shared14"
               },
               "seed": {
-                "$ref": "#/definitions/shared4"
+                "$ref": "#/definitions/shared6"
               },
               "style_type": {
-                "$ref": "#/definitions/__schema7"
+                "$ref": "#/definitions/__schema5"
               }
             },
             "required": [
@@ -466,10 +550,10 @@ MCP tools/list
                 "const": "ideogram-3"
               },
               "aspect_ratio": {
-                "$ref": "#/definitions/__schema6"
+                "$ref": "#/definitions/__schema4"
               },
               "color_palette": {
-                "$ref": "#/definitions/__schema8"
+                "$ref": "#/definitions/__schema0"
               },
               "enable_copyright_detection": {
                 "type": [
@@ -478,13 +562,13 @@ MCP tools/list
                 ]
               },
               "magic_prompt": {
-                "$ref": "#/definitions/__schema2"
+                "$ref": "#/definitions/shared2"
               },
               "negative_prompt": {
-                "$ref": "#/definitions/shared1"
+                "$ref": "#/definitions/shared3"
               },
               "num_images": {
-                "$ref": "#/definitions/shared2"
+                "$ref": "#/definitions/shared4"
               },
               "private": {
                 "type": [
@@ -493,22 +577,22 @@ MCP tools/list
                 ]
               },
               "prompt": {
-                "$ref": "#/definitions/shared3"
+                "$ref": "#/definitions/shared5"
               },
               "rendering_speed": {
-                "$ref": "#/definitions/shared9"
+                "$ref": "#/definitions/shared14"
               },
               "resolution": {
-                "$ref": "#/definitions/__schema10"
+                "$ref": "#/definitions/__schema6"
               },
               "seed": {
-                "$ref": "#/definitions/shared4"
+                "$ref": "#/definitions/shared6"
               },
               "style_codes": {
-                "$ref": "#/definitions/shared10"
+                "$ref": "#/definitions/shared15"
               },
               "style_preset": {
-                "$ref": "#/definitions/__schema12"
+                "$ref": "#/definitions/__schema8"
               },
               "style_reference_asset_identifiers": {
                 "$ref": "#/definitions/shared0"
@@ -520,23 +604,14 @@ MCP tools/list
                 "type": "string"
               },
               "style_reference_images": {
-                "maxItems": 10,
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
+                "$ref": "#/definitions/shared1"
               },
               "style_type": {
                 "default": "general",
-                "type": "string",
-                "enum": [
-                  "auto",
-                  "general",
-                  "realistic",
-                  "design",
-                  "custom",
-                  "fiction",
-                  "stylized"
+                "allOf": [
+                  {
+                    "$ref": "#/definitions/__schema3"
+                  }
                 ]
               }
             },
@@ -552,13 +627,13 @@ MCP tools/list
                 "const": "ideogram-3-character"
               },
               "aspect_ratio": {
-                "$ref": "#/definitions/__schema6"
+                "$ref": "#/definitions/__schema4"
               },
               "character_reference_asset_identifiers": {
                 "type": "array",
                 "items": [
                   {
-                    "$ref": "#/definitions/__schema0"
+                    "$ref": "#/definitions/__schema1"
                   }
                 ],
                 "additionalItems": false,
@@ -572,11 +647,7 @@ MCP tools/list
                 "type": "string"
               },
               "character_reference_images": {
-                "maxItems": 1,
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
+                "$ref": "#/definitions/shared1"
               },
               "character_reference_mask": {
                 "type": "string"
@@ -588,13 +659,13 @@ MCP tools/list
                 ]
               },
               "magic_prompt": {
-                "$ref": "#/definitions/__schema2"
+                "$ref": "#/definitions/shared2"
               },
               "negative_prompt": {
-                "$ref": "#/definitions/shared1"
+                "$ref": "#/definitions/shared3"
               },
               "num_images": {
-                "$ref": "#/definitions/shared2"
+                "$ref": "#/definitions/shared4"
               },
               "private": {
                 "type": [
@@ -603,16 +674,16 @@ MCP tools/list
                 ]
               },
               "prompt": {
-                "$ref": "#/definitions/shared3"
+                "$ref": "#/definitions/shared5"
               },
               "rendering_speed": {
-                "$ref": "#/definitions/shared9"
+                "$ref": "#/definitions/shared14"
               },
               "resolution": {
-                "$ref": "#/definitions/__schema10"
+                "$ref": "#/definitions/__schema6"
               },
               "seed": {
-                "$ref": "#/definitions/shared4"
+                "$ref": "#/definitions/shared6"
               },
               "style_reference_asset_identifiers": {
                 "$ref": "#/definitions/shared0"
@@ -624,11 +695,7 @@ MCP tools/list
                 "type": "string"
               },
               "style_reference_images": {
-                "maxItems": 10,
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
+                "$ref": "#/definitions/shared1"
               },
               "style_type": {
                 "default": "auto",
@@ -653,13 +720,13 @@ MCP tools/list
                 "const": "ideogram-3-custom-model"
               },
               "aspect_ratio": {
-                "$ref": "#/definitions/__schema6"
+                "$ref": "#/definitions/__schema4"
               },
               "color_palette": {
-                "$ref": "#/definitions/__schema8"
+                "$ref": "#/definitions/__schema0"
               },
               "custom_model_uri": {
-                "$ref": "#/definitions/shared11"
+                "$ref": "#/definitions/shared16"
               },
               "enable_copyright_detection": {
                 "type": [
@@ -668,13 +735,13 @@ MCP tools/list
                 ]
               },
               "magic_prompt": {
-                "$ref": "#/definitions/__schema2"
+                "$ref": "#/definitions/shared2"
               },
               "negative_prompt": {
-                "$ref": "#/definitions/shared1"
+                "$ref": "#/definitions/shared3"
               },
               "num_images": {
-                "$ref": "#/definitions/shared2"
+                "$ref": "#/definitions/shared4"
               },
               "private": {
                 "type": [
@@ -683,32 +750,32 @@ MCP tools/list
                 ]
               },
               "prompt": {
-                "$ref": "#/definitions/shared3"
+                "$ref": "#/definitions/shared5"
               },
               "rendering_speed": {
-                "$ref": "#/definitions/shared12"
+                "$ref": "#/definitions/shared17"
               },
               "resolution": {
-                "$ref": "#/definitions/__schema10"
+                "$ref": "#/definitions/__schema6"
               },
               "seed": {
-                "$ref": "#/definitions/shared4"
+                "$ref": "#/definitions/shared6"
               },
               "style_codes": {
-                "$ref": "#/definitions/shared10"
+                "$ref": "#/definitions/shared15"
               },
               "style_preset": {
-                "$ref": "#/definitions/__schema12"
+                "$ref": "#/definitions/__schema8"
               },
               "style_reference_asset_identifiers": {
                 "$ref": "#/definitions/shared0"
               },
               "style_reference_images": {
-                "maxItems": 10,
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
+                "$ref": "#/definitions/shared1"
+              },
+              "transparent_background": {
+                "default": false,
+                "type": "boolean"
               }
             },
             "required": [
@@ -725,7 +792,7 @@ MCP tools/list
                 "const": "ideogram-3-transparent"
               },
               "aspect_ratio": {
-                "$ref": "#/definitions/__schema6"
+                "$ref": "#/definitions/__schema4"
               },
               "enable_copyright_detection": {
                 "type": [
@@ -734,13 +801,13 @@ MCP tools/list
                 ]
               },
               "magic_prompt": {
-                "$ref": "#/definitions/__schema2"
+                "$ref": "#/definitions/shared2"
               },
               "negative_prompt": {
-                "$ref": "#/definitions/shared1"
+                "$ref": "#/definitions/shared3"
               },
               "num_images": {
-                "$ref": "#/definitions/shared2"
+                "$ref": "#/definitions/shared4"
               },
               "private": {
                 "type": [
@@ -749,13 +816,13 @@ MCP tools/list
                 ]
               },
               "prompt": {
-                "$ref": "#/definitions/shared3"
+                "$ref": "#/definitions/shared5"
               },
               "rendering_speed": {
-                "$ref": "#/definitions/shared9"
+                "$ref": "#/definitions/shared14"
               },
               "seed": {
-                "$ref": "#/definitions/shared4"
+                "$ref": "#/definitions/shared6"
               },
               "upscale_factor": {
                 "default": "x1",
@@ -786,10 +853,10 @@ MCP tools/list
                 ]
               },
               "magic_prompt": {
-                "$ref": "#/definitions/__schema2"
+                "$ref": "#/definitions/shared2"
               },
               "num_images": {
-                "$ref": "#/definitions/shared2"
+                "$ref": "#/definitions/shared4"
               },
               "private": {
                 "type": [
@@ -798,16 +865,16 @@ MCP tools/list
                 ]
               },
               "prompt": {
-                "$ref": "#/definitions/shared3"
+                "$ref": "#/definitions/shared5"
               },
               "rendering_speed": {
-                "$ref": "#/definitions/shared9"
+                "$ref": "#/definitions/shared14"
               },
               "resolution": {
-                "$ref": "#/definitions/__schema17"
+                "$ref": "#/definitions/__schema9"
               },
               "seed": {
-                "$ref": "#/definitions/shared4"
+                "$ref": "#/definitions/shared6"
               }
             },
             "required": [
@@ -822,6 +889,9 @@ MCP tools/list
                 "type": "string",
                 "const": "ideogram-4-5"
               },
+              "background": {
+                "$ref": "#/definitions/shared10"
+              },
               "enable_copyright_detection": {
                 "type": [
                   "boolean",
@@ -833,24 +903,20 @@ MCP tools/list
                 "maxItems": 5,
                 "type": "array",
                 "items": {
-                  "$ref": "#/definitions/__schema0"
+                  "$ref": "#/definitions/__schema1"
                 }
               },
               "images": {
-                "maxItems": 5,
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
+                "$ref": "#/definitions/shared1"
               },
               "magic_prompt": {
-                "$ref": "#/definitions/__schema2"
+                "$ref": "#/definitions/shared2"
               },
               "mask": {
                 "type": "string"
               },
               "num_images": {
-                "$ref": "#/definitions/shared2"
+                "$ref": "#/definitions/shared4"
               },
               "private": {
                 "type": [
@@ -859,26 +925,62 @@ MCP tools/list
                 ]
               },
               "prompt": {
-                "$ref": "#/definitions/shared3"
+                "$ref": "#/definitions/shared5"
               },
               "quality": {
-                "type": "string",
-                "enum": [
-                  "very_low",
-                  "low",
-                  "medium",
-                  "high"
-                ]
+                "$ref": "#/definitions/shared19"
               },
               "seed": {
-                "$ref": "#/definitions/shared4"
+                "$ref": "#/definitions/shared6"
               },
               "size": {
-                "default": "auto",
+                "$ref": "#/definitions/shared20"
+              }
+            },
+            "required": [
+              "model",
+              "prompt"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "model": {
+                "type": "string",
+                "const": "ideogram-4-6"
+              },
+              "background": {
+                "$ref": "#/definitions/shared10"
+              },
+              "enable_copyright_detection": {
                 "type": [
-                  "string",
+                  "boolean",
                   "null"
                 ]
+              },
+              "images": {
+                "$ref": "#/definitions/shared1"
+              },
+              "magic_prompt": {
+                "$ref": "#/definitions/shared2"
+              },
+              "mask": {
+                "type": "string"
+              },
+              "num_images": {
+                "$ref": "#/definitions/shared4"
+              },
+              "prompt": {
+                "$ref": "#/definitions/shared5"
+              },
+              "quality": {
+                "$ref": "#/definitions/shared19"
+              },
+              "seed": {
+                "$ref": "#/definitions/shared6"
+              },
+              "size": {
+                "$ref": "#/definitions/shared20"
               }
             },
             "required": [
@@ -894,7 +996,7 @@ MCP tools/list
                 "const": "ideogram-4-custom-model"
               },
               "custom_model_uri": {
-                "$ref": "#/definitions/shared11"
+                "$ref": "#/definitions/shared16"
               },
               "enable_copyright_detection": {
                 "type": [
@@ -903,10 +1005,10 @@ MCP tools/list
                 ]
               },
               "magic_prompt": {
-                "$ref": "#/definitions/__schema2"
+                "$ref": "#/definitions/shared2"
               },
               "num_images": {
-                "$ref": "#/definitions/shared2"
+                "$ref": "#/definitions/shared4"
               },
               "private": {
                 "type": [
@@ -915,24 +1017,28 @@ MCP tools/list
                 ]
               },
               "prompt": {
-                "$ref": "#/definitions/shared3"
+                "$ref": "#/definitions/shared5"
               },
               "rendering_speed": {
-                "$ref": "#/definitions/shared12"
+                "$ref": "#/definitions/shared17"
               },
               "resolution": {
-                "$ref": "#/definitions/__schema17"
+                "$ref": "#/definitions/__schema9"
               },
               "seed": {
-                "$ref": "#/definitions/shared4"
+                "$ref": "#/definitions/shared6"
               },
               "stacked_custom_models": {
                 "minItems": 1,
                 "maxItems": 4,
                 "type": "array",
                 "items": {
-                  "$ref": "#/definitions/__schema19"
+                  "$ref": "#/definitions/__schema10"
                 }
+              },
+              "transparent_background": {
+                "default": false,
+                "type": "boolean"
               }
             },
             "required": [
@@ -979,10 +1085,10 @@ MCP tools/list
                 ]
               },
               "magic_prompt": {
-                "$ref": "#/definitions/__schema2"
+                "$ref": "#/definitions/shared2"
               },
               "num_images": {
-                "$ref": "#/definitions/shared2"
+                "$ref": "#/definitions/shared4"
               },
               "output_resolution": {
                 "default": "1k",
@@ -1001,13 +1107,13 @@ MCP tools/list
                 ]
               },
               "prompt": {
-                "$ref": "#/definitions/shared3"
+                "$ref": "#/definitions/shared5"
               },
               "rendering_speed": {
-                "$ref": "#/definitions/shared9"
+                "$ref": "#/definitions/shared14"
               },
               "seed": {
-                "$ref": "#/definitions/shared4"
+                "$ref": "#/definitions/shared6"
               }
             },
             "required": [
@@ -1023,38 +1129,16 @@ MCP tools/list
                 "const": "nano-banana-2"
               },
               "aspect_ratio": {
-                "default": "auto",
-                "type": "string",
-                "enum": [
-                  "auto",
-                  "1:1",
-                  "3:2",
-                  "2:3",
-                  "4:3",
-                  "3:4",
-                  "5:4",
-                  "4:5",
-                  "16:9",
-                  "9:16",
-                  "21:9",
-                  "4:1",
-                  "1:4",
-                  "8:1",
-                  "1:8"
-                ]
+                "$ref": "#/definitions/shared21"
               },
               "image_asset_identifiers": {
                 "$ref": "#/definitions/shared0"
               },
               "images": {
-                "maxItems": 10,
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
+                "$ref": "#/definitions/shared1"
               },
               "num_images": {
-                "$ref": "#/definitions/shared2"
+                "$ref": "#/definitions/shared4"
               },
               "private": {
                 "type": [
@@ -1063,13 +1147,79 @@ MCP tools/list
                 ]
               },
               "prompt": {
-                "$ref": "#/definitions/shared3"
+                "$ref": "#/definitions/shared5"
               },
               "resolution_tier": {
-                "$ref": "#/definitions/shared13"
+                "$ref": "#/definitions/shared22"
               },
               "seed": {
+                "$ref": "#/definitions/shared6"
+              }
+            },
+            "required": [
+              "model",
+              "prompt"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "model": {
+                "type": "string",
+                "const": "nano-banana-2-1"
+              },
+              "aspect_ratio": {
+                "$ref": "#/definitions/shared21"
+              },
+              "images": {
+                "$ref": "#/definitions/shared1"
+              },
+              "num_images": {
                 "$ref": "#/definitions/shared4"
+              },
+              "prompt": {
+                "$ref": "#/definitions/shared5"
+              },
+              "resolution_tier": {
+                "$ref": "#/definitions/shared22"
+              }
+            },
+            "required": [
+              "model",
+              "prompt"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "model": {
+                "type": "string",
+                "const": "nano-banana-3"
+              },
+              "aspect_ratio": {
+                "$ref": "#/definitions/shared21"
+              },
+              "background": {
+                "$ref": "#/definitions/shared10"
+              },
+              "images": {
+                "$ref": "#/definitions/shared1"
+              },
+              "num_images": {
+                "$ref": "#/definitions/shared4"
+              },
+              "prompt": {
+                "$ref": "#/definitions/shared5"
+              },
+              "resolution_tier": {
+                "default": "1K",
+                "type": "string",
+                "enum": [
+                  "1K",
+                  "2K",
+                  "4K",
+                  "8K"
+                ]
               }
             },
             "required": [
@@ -1105,14 +1255,10 @@ MCP tools/list
                 "$ref": "#/definitions/shared0"
               },
               "images": {
-                "maxItems": 10,
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
+                "$ref": "#/definitions/shared1"
               },
               "num_images": {
-                "$ref": "#/definitions/shared2"
+                "$ref": "#/definitions/shared4"
               },
               "private": {
                 "type": [
@@ -1121,13 +1267,13 @@ MCP tools/list
                 ]
               },
               "prompt": {
-                "$ref": "#/definitions/shared3"
+                "$ref": "#/definitions/shared5"
               },
               "resolution_tier": {
-                "$ref": "#/definitions/shared13"
+                "$ref": "#/definitions/shared22"
               },
               "seed": {
-                "$ref": "#/definitions/shared4"
+                "$ref": "#/definitions/shared6"
               }
             },
             "required": [
@@ -1143,6 +1289,7 @@ MCP tools/list
                 "const": "p-image-ideogram"
               },
               "aspect_ratio": {
+                "default": "1x1",
                 "type": "string",
                 "enum": [
                   "1x3",
@@ -1163,10 +1310,10 @@ MCP tools/list
                 ]
               },
               "custom_height": {
-                "$ref": "#/definitions/shared14"
+                "$ref": "#/definitions/shared23"
               },
               "custom_width": {
-                "$ref": "#/definitions/shared14"
+                "$ref": "#/definitions/shared23"
               },
               "enable_copyright_detection": {
                 "type": [
@@ -1175,10 +1322,10 @@ MCP tools/list
                 ]
               },
               "magic_prompt": {
-                "$ref": "#/definitions/__schema2"
+                "$ref": "#/definitions/shared2"
               },
               "num_images": {
-                "$ref": "#/definitions/shared2"
+                "$ref": "#/definitions/shared4"
               },
               "private": {
                 "type": [
@@ -1187,9 +1334,10 @@ MCP tools/list
                 ]
               },
               "prompt": {
-                "$ref": "#/definitions/shared3"
+                "$ref": "#/definitions/shared5"
               },
               "quality": {
+                "default": "medium",
                 "type": "string",
                 "enum": [
                   "very_low",
@@ -1200,14 +1348,65 @@ MCP tools/list
                 ]
               },
               "resolution": {
-                "type": "string",
-                "enum": [
-                  "1k",
-                  "2k"
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "1k",
+                      "2k"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
                 ]
               },
               "seed": {
-                "$ref": "#/definitions/shared4"
+                "$ref": "#/definitions/shared6"
+              }
+            },
+            "required": [
+              "model",
+              "prompt"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "model": {
+                "type": "string",
+                "const": "seedream-5-5"
+              },
+              "aspect_ratio": {
+                "type": "string"
+              },
+              "background": {
+                "$ref": "#/definitions/shared10"
+              },
+              "images": {
+                "$ref": "#/definitions/shared1"
+              },
+              "num_images": {
+                "default": 1,
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 20
+              },
+              "prompt": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 3000
+              },
+              "resolution": {
+                "type": "string"
+              },
+              "resolution_tier": {
+                "type": "string",
+                "enum": [
+                  "1K",
+                  "1.5K",
+                  "2K"
+                ]
               }
             },
             "required": [
@@ -1223,7 +1422,7 @@ MCP tools/list
                 "const": "z-image"
               },
               "num_images": {
-                "$ref": "#/definitions/shared2"
+                "$ref": "#/definitions/shared4"
               },
               "num_inference_steps": {
                 "anyOf": [
@@ -1244,7 +1443,7 @@ MCP tools/list
                 ]
               },
               "prompt": {
-                "$ref": "#/definitions/shared3"
+                "$ref": "#/definitions/shared5"
               },
               "resolution": {
                 "type": [
@@ -1253,7 +1452,7 @@ MCP tools/list
                 ]
               },
               "seed": {
-                "$ref": "#/definitions/shared4"
+                "$ref": "#/definitions/shared6"
               }
             },
             "required": [
@@ -1264,6 +1463,59 @@ MCP tools/list
         ],
         "definitions": {
           "__schema0": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "enum": [
+                      "ember",
+                      "fresh",
+                      "jungle",
+                      "magic",
+                      "melon",
+                      "mosaic",
+                      "pastel",
+                      "ultramarine"
+                    ]
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "members": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "color_hex": {
+                          "type": "string",
+                          "pattern": "^#(?:[0-9a-fA-F]{3}){1,2}$"
+                        },
+                        "color_weight": {
+                          "type": "number",
+                          "minimum": 0.05,
+                          "maximum": 1
+                        }
+                      },
+                      "required": [
+                        "color_hex"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "members"
+                ]
+              }
+            ]
+          },
+          "__schema1": {
             "type": "object",
             "properties": {
               "asset_id": {
@@ -1299,7 +1551,19 @@ MCP tools/list
               "off"
             ]
           },
-          "__schema6": {
+          "__schema3": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "general",
+              "realistic",
+              "design",
+              "custom",
+              "fiction",
+              "stylized"
+            ]
+          },
+          "__schema4": {
             "type": "string",
             "enum": [
               "auto",
@@ -1320,7 +1584,7 @@ MCP tools/list
               "1x1"
             ]
           },
-          "__schema7": {
+          "__schema5": {
             "type": "string",
             "enum": [
               "auto",
@@ -1331,65 +1595,7 @@ MCP tools/list
               "anime"
             ]
           },
-          "__schema8": {
-            "anyOf": [
-              {
-                "type": "object",
-                "properties": {
-                  "name": {
-                    "type": "string",
-                    "enum": [
-                      "ember",
-                      "fresh",
-                      "jungle",
-                      "magic",
-                      "melon",
-                      "mosaic",
-                      "pastel",
-                      "ultramarine"
-                    ]
-                  }
-                },
-                "required": [
-                  "name"
-                ]
-              },
-              {
-                "type": "object",
-                "properties": {
-                  "members": {
-                    "minItems": 1,
-                    "maxItems": 8,
-                    "type": "array",
-                    "items": {
-                      "$ref": "#/definitions/__schema9"
-                    }
-                  }
-                },
-                "required": [
-                  "members"
-                ]
-              }
-            ]
-          },
-          "__schema9": {
-            "type": "object",
-            "properties": {
-              "color_hex": {
-                "type": "string",
-                "pattern": "^#(?:[0-9a-fA-F]{3}){1,2}$"
-              },
-              "color_weight": {
-                "type": "number",
-                "minimum": 0.05,
-                "maximum": 1
-              }
-            },
-            "required": [
-              "color_hex"
-            ]
-          },
-          "__schema10": {
+          "__schema6": {
             "type": "string",
             "enum": [
               "512x1536",
@@ -1463,11 +1669,11 @@ MCP tools/list
               "1536x640"
             ]
           },
-          "__schema11": {
+          "__schema7": {
             "type": "string",
             "pattern": "^[0-9a-fA-F]{8}$"
           },
-          "__schema12": {
+          "__schema8": {
             "type": "string",
             "enum": [
               "80s_illustration",
@@ -1534,7 +1740,7 @@ MCP tools/list
               "woodblock_print"
             ]
           },
-          "__schema17": {
+          "__schema9": {
             "type": "string",
             "enum": [
               "2048x2048",
@@ -1577,7 +1783,7 @@ MCP tools/list
               "1536x512"
             ]
           },
-          "__schema19": {
+          "__schema10": {
             "type": "object",
             "properties": {
               "custom_model_uri": {
@@ -1601,38 +1807,52 @@ MCP tools/list
             "maxItems": 10,
             "type": "array",
             "items": {
-              "$ref": "#/definitions/__schema0"
+              "$ref": "#/definitions/__schema1"
             }
           },
           "shared1": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "shared2": {
+            "default": "auto",
+            "allOf": [
+              {
+                "$ref": "#/definitions/__schema2"
+              }
+            ]
+          },
+          "shared3": {
             "type": "string",
             "maxLength": 10000
           },
-          "shared2": {
+          "shared4": {
             "default": 1,
             "type": "integer",
             "minimum": 1,
             "maximum": 8
           },
-          "shared3": {
+          "shared5": {
             "type": "string",
             "minLength": 1,
             "maxLength": 10000
           },
-          "shared4": {
+          "shared6": {
             "type": "integer",
             "minimum": 0,
             "maximum": 2147483647
           },
-          "shared5": {
+          "shared8": {
             "minItems": 1,
             "maxItems": 16,
             "type": "array",
             "items": {
-              "$ref": "#/definitions/__schema0"
+              "$ref": "#/definitions/__schema1"
             }
           },
-          "shared7": {
+          "shared10": {
             "default": "auto",
             "type": "string",
             "enum": [
@@ -1641,7 +1861,7 @@ MCP tools/list
               "opaque"
             ]
           },
-          "shared8": {
+          "shared11": {
             "default": "auto",
             "type": "string",
             "enum": [
@@ -1651,7 +1871,28 @@ MCP tools/list
               "high"
             ]
           },
-          "shared9": {
+          "shared12": {
+            "default": "auto",
+            "type": "string",
+            "enum": [
+              "auto",
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max"
+            ]
+          },
+          "shared13": {
+            "default": "high",
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ]
+          },
+          "shared14": {
             "default": "default",
             "type": "string",
             "enum": [
@@ -1660,19 +1901,19 @@ MCP tools/list
               "quality"
             ]
           },
-          "shared10": {
+          "shared15": {
             "type": "array",
             "items": {
-              "$ref": "#/definitions/__schema11"
+              "$ref": "#/definitions/__schema7"
             }
           },
-          "shared11": {
+          "shared16": {
             "type": "string",
             "minLength": 1,
             "maxLength": 512,
             "pattern": "^model\\/[^\\/]+\\/version\\/[^\\/]+$"
           },
-          "shared12": {
+          "shared17": {
             "type": "string",
             "enum": [
               "turbo",
@@ -1680,7 +1921,44 @@ MCP tools/list
               "quality"
             ]
           },
-          "shared13": {
+          "shared19": {
+            "type": "string",
+            "enum": [
+              "very_low",
+              "low",
+              "medium",
+              "high"
+            ]
+          },
+          "shared20": {
+            "default": "auto",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "shared21": {
+            "default": "auto",
+            "type": "string",
+            "enum": [
+              "auto",
+              "1:1",
+              "3:2",
+              "2:3",
+              "4:3",
+              "3:4",
+              "5:4",
+              "4:5",
+              "16:9",
+              "9:16",
+              "21:9",
+              "4:1",
+              "1:4",
+              "8:1",
+              "1:8"
+            ]
+          },
+          "shared22": {
             "default": "1K",
             "type": "string",
             "enum": [
@@ -1689,7 +1967,7 @@ MCP tools/list
               "4K"
             ]
           },
-          "shared14": {
+          "shared23": {
             "anyOf": [
               {
                 "type": "integer",
@@ -1709,14 +1987,16 @@ MCP tools/list
     },
     {
       "name": "ideogram_precise_edit",
-      "title": "Precise edit (Ideogram 4.5)",
-      "description": "Edit an image with Ideogram 4.5 at its exact size: pixels the edit does not change stay as they are. Takes the image, an optional mask (black = edit), up to 4 reference images that guide the edit, and context_window to confine it. Results are saved to the output directory; ideogram_quote prices a call first (nothing is generated).",
+      "title": "Precise edit (Ideogram 4.6, 4.5)",
+      "description": "Edit an image with Ideogram 4.6 or 4.5 (or auto) at its exact size: pixels the edit does not change stay as they are. Takes the image, an optional mask (black = edit), up to 4 reference images that guide the edit, and context_window to confine it. Default model: ideogram-4-5. Results are saved to the output directory; ideogram_quote prices a call first (nothing is generated).",
       "inputSchema": {
         "type": "object",
         "properties": {
           "model": {
             "enum": [
-              "ideogram-4-5"
+              "auto",
+              "ideogram-4-5",
+              "ideogram-4-6"
             ],
             "description": "The model (default ideogram-4-5); each takes the fields of its variant below",
             "type": "string"
@@ -1776,12 +2056,54 @@ MCP tools/list
             "properties": {
               "model": {
                 "type": "string",
+                "const": "auto"
+              },
+              "context_window": {
+                "$ref": "#/definitions/shared0"
+              },
+              "enable_copyright_detection": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "image": {
+                "type": "string"
+              },
+              "mask": {
+                "type": "string"
+              },
+              "num_images": {
+                "$ref": "#/definitions/shared2"
+              },
+              "prompt": {
+                "$ref": "#/definitions/shared3"
+              },
+              "quality": {
+                "$ref": "#/definitions/shared4"
+              },
+              "reference_images": {
+                "$ref": "#/definitions/shared5"
+              },
+              "seed": {
+                "$ref": "#/definitions/shared6"
+              }
+            },
+            "required": [
+              "model",
+              "image",
+              "prompt"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "model": {
+                "type": "string",
                 "const": "ideogram-4-5"
               },
               "context_window": {
-                "default": "none",
-                "type": "string",
-                "pattern": "^(none|auto|[0-9]+,[0-9]+,[0-9]+,[0-9]+)$"
+                "$ref": "#/definitions/shared0"
               },
               "enable_copyright_detection": {
                 "type": [
@@ -1799,10 +2121,7 @@ MCP tools/list
                 "type": "string"
               },
               "num_images": {
-                "default": 1,
-                "type": "integer",
-                "minimum": 1,
-                "maximum": 8
+                "$ref": "#/definitions/shared2"
               },
               "private": {
                 "type": [
@@ -1811,19 +2130,10 @@ MCP tools/list
                 ]
               },
               "prompt": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 10000
+                "$ref": "#/definitions/shared3"
               },
               "quality": {
-                "default": "medium",
-                "type": "string",
-                "enum": [
-                  "very_low",
-                  "low",
-                  "medium",
-                  "high"
-                ]
+                "$ref": "#/definitions/shared4"
               },
               "reference_image_asset_identifiers": {
                 "minItems": 1,
@@ -1834,19 +2144,57 @@ MCP tools/list
                 }
               },
               "reference_images": {
-                "maxItems": 4,
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
+                "$ref": "#/definitions/shared5"
               },
               "seed": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 2147483647
+                "$ref": "#/definitions/shared6"
               }
             },
             "required": [
+              "prompt"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "model": {
+                "type": "string",
+                "const": "ideogram-4-6"
+              },
+              "context_window": {
+                "$ref": "#/definitions/shared0"
+              },
+              "enable_copyright_detection": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "image": {
+                "type": "string"
+              },
+              "mask": {
+                "type": "string"
+              },
+              "num_images": {
+                "$ref": "#/definitions/shared2"
+              },
+              "prompt": {
+                "$ref": "#/definitions/shared3"
+              },
+              "quality": {
+                "$ref": "#/definitions/shared4"
+              },
+              "reference_images": {
+                "$ref": "#/definitions/shared5"
+              },
+              "seed": {
+                "$ref": "#/definitions/shared6"
+              }
+            },
+            "required": [
+              "model",
+              "image",
               "prompt"
             ]
           }
@@ -1879,6 +2227,43 @@ MCP tools/list
               "asset_id",
               "asset_type"
             ]
+          },
+          "shared0": {
+            "default": "auto",
+            "type": "string",
+            "pattern": "^(none|auto|[0-9]+,[0-9]+,[0-9]+,[0-9]+)$"
+          },
+          "shared2": {
+            "default": 1,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8
+          },
+          "shared3": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 10000
+          },
+          "shared4": {
+            "default": "medium",
+            "type": "string",
+            "enum": [
+              "very_low",
+              "low",
+              "medium",
+              "high"
+            ]
+          },
+          "shared5": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "shared6": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
           }
         }
       },
@@ -2002,7 +2387,7 @@ MCP tools/list
                 "$ref": "#/definitions/__schema0"
               },
               "magic_prompt": {
-                "$ref": "#/definitions/__schema1"
+                "$ref": "#/definitions/shared1"
               },
               "mask": {
                 "type": "string"
@@ -2011,7 +2396,7 @@ MCP tools/list
                 "$ref": "#/definitions/__schema0"
               },
               "num_images": {
-                "$ref": "#/definitions/shared1"
+                "$ref": "#/definitions/shared2"
               },
               "private": {
                 "type": [
@@ -2020,22 +2405,22 @@ MCP tools/list
                 ]
               },
               "prompt": {
-                "$ref": "#/definitions/shared2"
-              },
-              "rendering_speed": {
                 "$ref": "#/definitions/shared3"
               },
-              "seed": {
+              "rendering_speed": {
                 "$ref": "#/definitions/shared4"
               },
-              "style_codes": {
+              "seed": {
                 "$ref": "#/definitions/shared5"
+              },
+              "style_codes": {
+                "$ref": "#/definitions/shared6"
               },
               "style_preset": {
                 "$ref": "#/definitions/__schema3"
               },
               "style_reference_asset_identifiers": {
-                "$ref": "#/definitions/shared6"
+                "$ref": "#/definitions/shared7"
               },
               "style_reference_collection_id": {
                 "type": "string"
@@ -2044,11 +2429,7 @@ MCP tools/list
                 "type": "string"
               },
               "style_reference_images": {
-                "maxItems": 10,
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
+                "$ref": "#/definitions/shared8"
               },
               "style_type": {
                 "default": "general",
@@ -2093,11 +2474,7 @@ MCP tools/list
                 "type": "string"
               },
               "character_reference_images": {
-                "maxItems": 1,
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
+                "$ref": "#/definitions/shared8"
               },
               "character_reference_mask": {
                 "type": "string"
@@ -2115,7 +2492,7 @@ MCP tools/list
                 "$ref": "#/definitions/__schema0"
               },
               "magic_prompt": {
-                "$ref": "#/definitions/__schema1"
+                "$ref": "#/definitions/shared1"
               },
               "mask": {
                 "type": "string"
@@ -2124,7 +2501,7 @@ MCP tools/list
                 "$ref": "#/definitions/__schema0"
               },
               "num_images": {
-                "$ref": "#/definitions/shared1"
+                "$ref": "#/definitions/shared2"
               },
               "private": {
                 "type": [
@@ -2133,19 +2510,19 @@ MCP tools/list
                 ]
               },
               "prompt": {
-                "$ref": "#/definitions/shared2"
-              },
-              "rendering_speed": {
                 "$ref": "#/definitions/shared3"
               },
-              "seed": {
+              "rendering_speed": {
                 "$ref": "#/definitions/shared4"
               },
-              "style_codes": {
+              "seed": {
                 "$ref": "#/definitions/shared5"
               },
-              "style_reference_asset_identifiers": {
+              "style_codes": {
                 "$ref": "#/definitions/shared6"
+              },
+              "style_reference_asset_identifiers": {
+                "$ref": "#/definitions/shared7"
               },
               "style_reference_collection_id": {
                 "type": "string"
@@ -2154,11 +2531,7 @@ MCP tools/list
                 "type": "string"
               },
               "style_reference_images": {
-                "maxItems": 10,
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
+                "$ref": "#/definitions/shared8"
               },
               "style_type": {
                 "default": "auto",
@@ -2201,7 +2574,7 @@ MCP tools/list
                 "$ref": "#/definitions/__schema0"
               },
               "magic_prompt": {
-                "$ref": "#/definitions/__schema1"
+                "$ref": "#/definitions/shared1"
               },
               "mask": {
                 "type": "string"
@@ -2210,7 +2583,7 @@ MCP tools/list
                 "$ref": "#/definitions/__schema0"
               },
               "num_images": {
-                "$ref": "#/definitions/shared1"
+                "$ref": "#/definitions/shared2"
               },
               "private": {
                 "type": [
@@ -2219,7 +2592,7 @@ MCP tools/list
                 ]
               },
               "prompt": {
-                "$ref": "#/definitions/shared2"
+                "$ref": "#/definitions/shared3"
               },
               "rendering_speed": {
                 "type": "string",
@@ -2230,16 +2603,16 @@ MCP tools/list
                 ]
               },
               "seed": {
-                "$ref": "#/definitions/shared4"
+                "$ref": "#/definitions/shared5"
               },
               "style_codes": {
-                "$ref": "#/definitions/shared5"
+                "$ref": "#/definitions/shared6"
               },
               "style_preset": {
                 "$ref": "#/definitions/__schema3"
               },
               "style_reference_asset_identifiers": {
-                "$ref": "#/definitions/shared6"
+                "$ref": "#/definitions/shared7"
               },
               "style_reference_collection_id": {
                 "type": "string"
@@ -2248,11 +2621,7 @@ MCP tools/list
                 "type": "string"
               },
               "style_reference_images": {
-                "maxItems": 10,
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
+                "$ref": "#/definitions/shared8"
               }
             },
             "required": [
@@ -2371,17 +2740,25 @@ MCP tools/list
             ]
           },
           "shared1": {
+            "default": "auto",
+            "allOf": [
+              {
+                "$ref": "#/definitions/__schema1"
+              }
+            ]
+          },
+          "shared2": {
             "default": 1,
             "type": "integer",
             "minimum": 1,
             "maximum": 8
           },
-          "shared2": {
+          "shared3": {
             "type": "string",
             "minLength": 1,
             "maxLength": 10000
           },
-          "shared3": {
+          "shared4": {
             "default": "default",
             "type": "string",
             "enum": [
@@ -2390,23 +2767,29 @@ MCP tools/list
               "quality"
             ]
           },
-          "shared4": {
+          "shared5": {
             "type": "integer",
             "minimum": 0,
             "maximum": 2147483647
           },
-          "shared5": {
+          "shared6": {
             "type": "array",
             "items": {
               "$ref": "#/definitions/__schema2"
             }
           },
-          "shared6": {
+          "shared7": {
             "minItems": 1,
             "maxItems": 10,
             "type": "array",
             "items": {
               "$ref": "#/definitions/__schema0"
+            }
+          },
+          "shared8": {
+            "type": "array",
+            "items": {
+              "type": "string"
             }
           }
         }
@@ -2418,17 +2801,21 @@ MCP tools/list
     {
       "name": "ideogram_remix",
       "title": "Remix an image",
-      "description": "Make new images from a source image and a prompt (Ideogram 3.0 and its variants, Ideogram 4.0, or auto); image_weight sets how closely the result follows the source. Results are saved to the output directory; ideogram_quote prices a call first (nothing is generated).",
+      "description": "Make new images from a source image and a prompt (Ideogram 4.6, 4.5, 4.0, 3.0 and its variants, 2a, 2.0, or auto); image_weight sets how closely the result follows the source. Results are saved to the output directory; ideogram_quote prices a call first (nothing is generated).",
       "inputSchema": {
         "type": "object",
         "properties": {
           "model": {
             "enum": [
               "auto",
+              "ideogram-2",
+              "ideogram-2a",
               "ideogram-3",
               "ideogram-3-character",
               "ideogram-3-custom-model",
-              "ideogram-4"
+              "ideogram-4",
+              "ideogram-4-5",
+              "ideogram-4-6"
             ],
             "description": "The model (default ideogram-3); each takes the fields of its variant below",
             "type": "string"
@@ -2461,8 +2848,14 @@ MCP tools/list
           "resolution": {
             "description": "Exact output size WIDTHxHEIGHT from the model's list; not with aspect_ratio"
           },
+          "size": {
+            "description": "Output size: \"auto\", \"source\" (needs source images) or WIDTHxHEIGHT"
+          },
           "rendering_speed": {
             "description": "turbo, default or quality: faster is cheaper"
+          },
+          "quality": {
+            "description": "very_low, low, medium or high: higher costs more"
           },
           "magic_prompt": {
             "description": "auto, on or off: let Ideogram rewrite the prompt"
@@ -2502,6 +2895,12 @@ MCP tools/list
           },
           "image": {
             "description": "Local image file to work on, or a public https URL of one"
+          },
+          "reference_images": {
+            "description": "Local image files (or public https URLs) that guide the edit (never edited themselves); at most 4, at most 3 with a mask"
+          },
+          "reference_image_asset_identifiers": {
+            "description": "Ideogram assets that guide the edit; needs the edited image by reference too, not with a mask"
           },
           "private": {
             "description": "Keep the result out of Ideogram's public feed; true unless you set false (enterprise accounts are always private)"
@@ -2569,19 +2968,19 @@ MCP tools/list
                 "type": "string"
               },
               "image_asset_identifier": {
-                "$ref": "#/definitions/__schema2"
+                "$ref": "#/definitions/__schema1"
               },
               "image_weight": {
                 "$ref": "#/definitions/shared1"
               },
               "magic_prompt": {
-                "$ref": "#/definitions/__schema3"
-              },
-              "negative_prompt": {
                 "$ref": "#/definitions/shared2"
               },
-              "num_images": {
+              "negative_prompt": {
                 "$ref": "#/definitions/shared3"
+              },
+              "num_images": {
+                "$ref": "#/definitions/shared4"
               },
               "private": {
                 "type": [
@@ -2590,7 +2989,7 @@ MCP tools/list
                 ]
               },
               "prompt": {
-                "$ref": "#/definitions/shared4"
+                "$ref": "#/definitions/shared5"
               },
               "resolution": {
                 "type": "string",
@@ -2604,16 +3003,16 @@ MCP tools/list
                 ]
               },
               "seed": {
-                "$ref": "#/definitions/shared5"
+                "$ref": "#/definitions/shared6"
               },
               "style_codes": {
-                "$ref": "#/definitions/shared6"
+                "$ref": "#/definitions/shared7"
               },
               "style_preset": {
                 "$ref": "#/definitions/__schema5"
               },
               "style_reference_asset_identifiers": {
-                "$ref": "#/definitions/shared7"
+                "$ref": "#/definitions/shared8"
               },
               "style_reference_collection_id": {
                 "type": "string"
@@ -2627,6 +3026,103 @@ MCP tools/list
             },
             "required": [
               "model",
+              "prompt"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "model": {
+                "type": "string",
+                "const": "ideogram-2"
+              },
+              "aspect_ratio": {
+                "$ref": "#/definitions/__schema7"
+              },
+              "enable_copyright_detection": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "image": {
+                "type": "string"
+              },
+              "image_weight": {
+                "$ref": "#/definitions/shared1"
+              },
+              "magic_prompt": {
+                "$ref": "#/definitions/shared2"
+              },
+              "negative_prompt": {
+                "$ref": "#/definitions/shared3"
+              },
+              "num_images": {
+                "$ref": "#/definitions/shared4"
+              },
+              "prompt": {
+                "$ref": "#/definitions/shared5"
+              },
+              "rendering_speed": {
+                "$ref": "#/definitions/shared9"
+              },
+              "seed": {
+                "$ref": "#/definitions/shared6"
+              },
+              "style_type": {
+                "$ref": "#/definitions/__schema8"
+              }
+            },
+            "required": [
+              "model",
+              "image",
+              "prompt"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "model": {
+                "type": "string",
+                "const": "ideogram-2a"
+              },
+              "aspect_ratio": {
+                "$ref": "#/definitions/__schema7"
+              },
+              "enable_copyright_detection": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "image": {
+                "type": "string"
+              },
+              "image_weight": {
+                "$ref": "#/definitions/shared1"
+              },
+              "magic_prompt": {
+                "$ref": "#/definitions/shared2"
+              },
+              "num_images": {
+                "$ref": "#/definitions/shared4"
+              },
+              "prompt": {
+                "$ref": "#/definitions/shared5"
+              },
+              "rendering_speed": {
+                "$ref": "#/definitions/shared9"
+              },
+              "seed": {
+                "$ref": "#/definitions/shared6"
+              },
+              "style_type": {
+                "$ref": "#/definitions/__schema8"
+              }
+            },
+            "required": [
+              "model",
+              "image",
               "prompt"
             ]
           },
@@ -2653,19 +3149,19 @@ MCP tools/list
                 "type": "string"
               },
               "image_asset_identifier": {
-                "$ref": "#/definitions/__schema2"
+                "$ref": "#/definitions/__schema1"
               },
               "image_weight": {
                 "$ref": "#/definitions/shared1"
               },
               "magic_prompt": {
-                "$ref": "#/definitions/__schema3"
-              },
-              "negative_prompt": {
                 "$ref": "#/definitions/shared2"
               },
-              "num_images": {
+              "negative_prompt": {
                 "$ref": "#/definitions/shared3"
+              },
+              "num_images": {
+                "$ref": "#/definitions/shared4"
               },
               "private": {
                 "type": [
@@ -2674,25 +3170,25 @@ MCP tools/list
                 ]
               },
               "prompt": {
-                "$ref": "#/definitions/shared4"
-              },
-              "rendering_speed": {
-                "$ref": "#/definitions/shared8"
-              },
-              "resolution": {
-                "$ref": "#/definitions/__schema8"
-              },
-              "seed": {
                 "$ref": "#/definitions/shared5"
               },
-              "style_codes": {
+              "rendering_speed": {
+                "$ref": "#/definitions/shared9"
+              },
+              "resolution": {
+                "$ref": "#/definitions/__schema9"
+              },
+              "seed": {
                 "$ref": "#/definitions/shared6"
+              },
+              "style_codes": {
+                "$ref": "#/definitions/shared7"
               },
               "style_preset": {
                 "$ref": "#/definitions/__schema5"
               },
               "style_reference_asset_identifiers": {
-                "$ref": "#/definitions/shared7"
+                "$ref": "#/definitions/shared8"
               },
               "style_reference_collection_id": {
                 "type": "string"
@@ -2701,14 +3197,15 @@ MCP tools/list
                 "type": "string"
               },
               "style_reference_images": {
-                "maxItems": 10,
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
+                "$ref": "#/definitions/shared10"
               },
               "style_type": {
-                "$ref": "#/definitions/__schema6"
+                "default": "general",
+                "allOf": [
+                  {
+                    "$ref": "#/definitions/__schema6"
+                  }
+                ]
               }
             },
             "required": [
@@ -2729,7 +3226,7 @@ MCP tools/list
                 "type": "array",
                 "items": [
                   {
-                    "$ref": "#/definitions/__schema2"
+                    "$ref": "#/definitions/__schema1"
                   }
                 ],
                 "additionalItems": false,
@@ -2743,11 +3240,7 @@ MCP tools/list
                 "type": "string"
               },
               "character_reference_images": {
-                "maxItems": 1,
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
+                "$ref": "#/definitions/shared10"
               },
               "character_reference_mask": {
                 "type": "string"
@@ -2762,19 +3255,19 @@ MCP tools/list
                 "type": "string"
               },
               "image_asset_identifier": {
-                "$ref": "#/definitions/__schema2"
+                "$ref": "#/definitions/__schema1"
               },
               "image_weight": {
                 "$ref": "#/definitions/shared1"
               },
               "magic_prompt": {
-                "$ref": "#/definitions/__schema3"
-              },
-              "negative_prompt": {
                 "$ref": "#/definitions/shared2"
               },
-              "num_images": {
+              "negative_prompt": {
                 "$ref": "#/definitions/shared3"
+              },
+              "num_images": {
+                "$ref": "#/definitions/shared4"
               },
               "private": {
                 "type": [
@@ -2783,19 +3276,19 @@ MCP tools/list
                 ]
               },
               "prompt": {
-                "$ref": "#/definitions/shared4"
-              },
-              "rendering_speed": {
-                "$ref": "#/definitions/shared8"
-              },
-              "resolution": {
-                "$ref": "#/definitions/__schema8"
-              },
-              "seed": {
                 "$ref": "#/definitions/shared5"
               },
+              "rendering_speed": {
+                "$ref": "#/definitions/shared9"
+              },
+              "resolution": {
+                "$ref": "#/definitions/__schema9"
+              },
+              "seed": {
+                "$ref": "#/definitions/shared6"
+              },
               "style_reference_asset_identifiers": {
-                "$ref": "#/definitions/shared7"
+                "$ref": "#/definitions/shared8"
               },
               "style_reference_collection_id": {
                 "type": "string"
@@ -2804,11 +3297,7 @@ MCP tools/list
                 "type": "string"
               },
               "style_reference_images": {
-                "maxItems": 10,
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
+                "$ref": "#/definitions/shared10"
               },
               "style_type": {
                 "default": "auto",
@@ -2854,19 +3343,19 @@ MCP tools/list
                 "type": "string"
               },
               "image_asset_identifier": {
-                "$ref": "#/definitions/__schema2"
+                "$ref": "#/definitions/__schema1"
               },
               "image_weight": {
                 "$ref": "#/definitions/shared1"
               },
               "magic_prompt": {
-                "$ref": "#/definitions/__schema3"
-              },
-              "negative_prompt": {
                 "$ref": "#/definitions/shared2"
               },
-              "num_images": {
+              "negative_prompt": {
                 "$ref": "#/definitions/shared3"
+              },
+              "num_images": {
+                "$ref": "#/definitions/shared4"
               },
               "private": {
                 "type": [
@@ -2875,7 +3364,7 @@ MCP tools/list
                 ]
               },
               "prompt": {
-                "$ref": "#/definitions/shared4"
+                "$ref": "#/definitions/shared5"
               },
               "rendering_speed": {
                 "type": "string",
@@ -2886,26 +3375,22 @@ MCP tools/list
                 ]
               },
               "resolution": {
-                "$ref": "#/definitions/__schema8"
+                "$ref": "#/definitions/__schema9"
               },
               "seed": {
-                "$ref": "#/definitions/shared5"
+                "$ref": "#/definitions/shared6"
               },
               "style_codes": {
-                "$ref": "#/definitions/shared6"
+                "$ref": "#/definitions/shared7"
               },
               "style_preset": {
                 "$ref": "#/definitions/__schema5"
               },
               "style_reference_asset_identifiers": {
-                "$ref": "#/definitions/shared7"
+                "$ref": "#/definitions/shared8"
               },
               "style_reference_images": {
-                "maxItems": 10,
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
+                "$ref": "#/definitions/shared10"
               }
             },
             "required": [
@@ -2931,13 +3416,13 @@ MCP tools/list
                 "type": "string"
               },
               "image_asset_identifier": {
-                "$ref": "#/definitions/__schema2"
+                "$ref": "#/definitions/__schema1"
               },
               "image_weight": {
                 "$ref": "#/definitions/shared1"
               },
               "num_images": {
-                "$ref": "#/definitions/shared3"
+                "$ref": "#/definitions/shared4"
               },
               "private": {
                 "type": [
@@ -2946,10 +3431,10 @@ MCP tools/list
                 ]
               },
               "prompt": {
-                "$ref": "#/definitions/shared4"
+                "$ref": "#/definitions/shared5"
               },
               "rendering_speed": {
-                "$ref": "#/definitions/shared8"
+                "$ref": "#/definitions/shared9"
               },
               "resolution": {
                 "type": "string",
@@ -2999,6 +3484,98 @@ MCP tools/list
               "model",
               "prompt"
             ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "model": {
+                "type": "string",
+                "const": "ideogram-4-5"
+              },
+              "enable_copyright_detection": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "image": {
+                "type": "string"
+              },
+              "image_asset_identifier": {
+                "$ref": "#/definitions/__schema10"
+              },
+              "image_weight": {
+                "$ref": "#/definitions/shared1"
+              },
+              "num_images": {
+                "$ref": "#/definitions/shared4"
+              },
+              "prompt": {
+                "$ref": "#/definitions/shared5"
+              },
+              "quality": {
+                "$ref": "#/definitions/shared11"
+              },
+              "reference_image_asset_identifiers": {
+                "$ref": "#/definitions/shared12"
+              },
+              "reference_images": {
+                "$ref": "#/definitions/shared10"
+              },
+              "size": {
+                "$ref": "#/definitions/shared13"
+              }
+            },
+            "required": [
+              "model",
+              "prompt"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "model": {
+                "type": "string",
+                "const": "ideogram-4-6"
+              },
+              "enable_copyright_detection": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "image": {
+                "type": "string"
+              },
+              "image_asset_identifier": {
+                "$ref": "#/definitions/__schema10"
+              },
+              "image_weight": {
+                "$ref": "#/definitions/shared1"
+              },
+              "num_images": {
+                "$ref": "#/definitions/shared4"
+              },
+              "prompt": {
+                "$ref": "#/definitions/shared5"
+              },
+              "quality": {
+                "$ref": "#/definitions/shared11"
+              },
+              "reference_image_asset_identifiers": {
+                "$ref": "#/definitions/shared12"
+              },
+              "reference_images": {
+                "$ref": "#/definitions/shared10"
+              },
+              "size": {
+                "$ref": "#/definitions/shared13"
+              }
+            },
+            "required": [
+              "model",
+              "prompt"
+            ]
           }
         ],
         "definitions": {
@@ -3029,11 +3606,23 @@ MCP tools/list
                 "type": "object",
                 "properties": {
                   "members": {
-                    "minItems": 1,
-                    "maxItems": 8,
                     "type": "array",
                     "items": {
-                      "$ref": "#/definitions/__schema1"
+                      "type": "object",
+                      "properties": {
+                        "color_hex": {
+                          "type": "string",
+                          "pattern": "^#(?:[0-9a-fA-F]{3}){1,2}$"
+                        },
+                        "color_weight": {
+                          "type": "number",
+                          "minimum": 0.05,
+                          "maximum": 1
+                        }
+                      },
+                      "required": [
+                        "color_hex"
+                      ]
                     }
                   }
                 },
@@ -3046,35 +3635,11 @@ MCP tools/list
           "__schema1": {
             "type": "object",
             "properties": {
-              "color_hex": {
-                "type": "string",
-                "pattern": "^#(?:[0-9a-fA-F]{3}){1,2}$"
-              },
-              "color_weight": {
-                "type": "number",
-                "minimum": 0.05,
-                "maximum": 1
-              }
-            },
-            "required": [
-              "color_hex"
-            ]
-          },
-          "__schema2": {
-            "type": "object",
-            "properties": {
               "asset_id": {
                 "type": "string"
               },
               "asset_type": {
-                "type": "string",
-                "enum": [
-                  "ASSET",
-                  "CANVAS_ASSET",
-                  "LAYERED_ASSET",
-                  "RESPONSE",
-                  "UPLOAD"
-                ]
+                "$ref": "#/definitions/__schema2"
               },
               "collection_id": {
                 "type": "string",
@@ -3086,6 +3651,16 @@ MCP tools/list
             "required": [
               "asset_id",
               "asset_type"
+            ]
+          },
+          "__schema2": {
+            "type": "string",
+            "enum": [
+              "ASSET",
+              "CANVAS_ASSET",
+              "LAYERED_ASSET",
+              "RESPONSE",
+              "UPLOAD"
             ]
           },
           "__schema3": {
@@ -3168,7 +3743,6 @@ MCP tools/list
             ]
           },
           "__schema6": {
-            "default": "general",
             "type": "string",
             "enum": [
               "auto",
@@ -3201,6 +3775,17 @@ MCP tools/list
             ]
           },
           "__schema8": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "general",
+              "realistic",
+              "design",
+              "render_3d",
+              "anime"
+            ]
+          },
+          "__schema9": {
             "type": "string",
             "enum": [
               "512x1536",
@@ -3274,52 +3859,109 @@ MCP tools/list
               "1536x640"
             ]
           },
+          "__schema10": {
+            "type": "object",
+            "properties": {
+              "asset_id": {
+                "type": "string"
+              },
+              "asset_type": {
+                "$ref": "#/definitions/__schema2"
+              },
+              "collection_id": {
+                "type": "string",
+                "minLength": 22,
+                "maxLength": 22,
+                "pattern": "^[A-Za-z0-9_-]{22}$"
+              }
+            },
+            "required": [
+              "asset_id",
+              "asset_type"
+            ]
+          },
           "shared1": {
             "type": "integer",
             "minimum": 1,
             "maximum": 100
           },
           "shared2": {
+            "default": "auto",
+            "allOf": [
+              {
+                "$ref": "#/definitions/__schema3"
+              }
+            ]
+          },
+          "shared3": {
             "type": "string",
             "maxLength": 10000
           },
-          "shared3": {
+          "shared4": {
             "default": 1,
             "type": "integer",
             "minimum": 1,
             "maximum": 8
           },
-          "shared4": {
+          "shared5": {
             "type": "string",
             "minLength": 1,
             "maxLength": 10000
           },
-          "shared5": {
+          "shared6": {
             "type": "integer",
             "minimum": 0,
             "maximum": 2147483647
           },
-          "shared6": {
+          "shared7": {
             "type": "array",
             "items": {
               "$ref": "#/definitions/__schema4"
             }
           },
-          "shared7": {
+          "shared8": {
             "minItems": 1,
             "maxItems": 10,
             "type": "array",
             "items": {
-              "$ref": "#/definitions/__schema2"
+              "$ref": "#/definitions/__schema1"
             }
           },
-          "shared8": {
+          "shared9": {
             "default": "default",
             "type": "string",
             "enum": [
               "turbo",
               "default",
               "quality"
+            ]
+          },
+          "shared10": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "shared11": {
+            "default": "high",
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ]
+          },
+          "shared12": {
+            "type": "array",
+            "items": {
+              "$ref": "#/definitions/__schema10"
+            }
+          },
+          "shared13": {
+            "default": "source",
+            "type": [
+              "string",
+              "null"
             ]
           }
         }
@@ -3331,12 +3973,13 @@ MCP tools/list
     {
       "name": "ideogram_reframe",
       "title": "Reframe an image",
-      "description": "Extend an image to a new size by outpainting (Ideogram 3.0 or Nano Banana 2). Results are saved to the output directory; ideogram_quote prices a call first (nothing is generated).",
+      "description": "Extend an image to a new size by outpainting (Ideogram 3.0, Nano Banana 2, or auto). Results are saved to the output directory; ideogram_quote prices a call first (nothing is generated).",
       "inputSchema": {
         "type": "object",
         "properties": {
           "model": {
             "enum": [
+              "auto",
               "ideogram-3",
               "nano-banana-2"
             ],
@@ -3401,6 +4044,40 @@ MCP tools/list
             "properties": {
               "model": {
                 "type": "string",
+                "const": "auto"
+              },
+              "aspect_ratio": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 21,
+                "pattern": "^[1-9][0-9]*:[1-9][0-9]*$"
+              },
+              "image": {
+                "type": "string"
+              },
+              "image_asset_identifier": {
+                "$ref": "#/definitions/__schema0"
+              },
+              "num_images": {
+                "$ref": "#/definitions/shared0"
+              },
+              "private": {
+                "type": "boolean"
+              },
+              "seed": {
+                "$ref": "#/definitions/shared1"
+              }
+            },
+            "required": [
+              "model",
+              "aspect_ratio"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "model": {
+                "type": "string",
                 "const": "ideogram-3"
               },
               "color_palette": {
@@ -3430,11 +4107,23 @@ MCP tools/list
                     "type": "object",
                     "properties": {
                       "members": {
-                        "minItems": 1,
-                        "maxItems": 8,
                         "type": "array",
                         "items": {
-                          "$ref": "#/definitions/__schema0"
+                          "type": "object",
+                          "properties": {
+                            "color_hex": {
+                              "type": "string",
+                              "pattern": "^#(?:[0-9a-fA-F]{3}){1,2}$"
+                            },
+                            "color_weight": {
+                              "type": "number",
+                              "minimum": 0.05,
+                              "maximum": 1
+                            }
+                          },
+                          "required": [
+                            "color_hex"
+                          ]
                         }
                       }
                     },
@@ -3448,7 +4137,7 @@ MCP tools/list
                 "type": "string"
               },
               "image_asset_identifier": {
-                "$ref": "#/definitions/__schema1"
+                "$ref": "#/definitions/__schema0"
               },
               "num_images": {
                 "default": 1,
@@ -3540,7 +4229,7 @@ MCP tools/list
                 ]
               },
               "seed": {
-                "$ref": "#/definitions/shared0"
+                "$ref": "#/definitions/shared1"
               },
               "style_codes": {
                 "type": "array",
@@ -3621,12 +4310,10 @@ MCP tools/list
                 "maxItems": 10,
                 "type": "array",
                 "items": {
-                  "$ref": "#/definitions/__schema1"
+                  "$ref": "#/definitions/__schema0"
                 }
               },
               "style_reference_images": {
-                "minItems": 1,
-                "maxItems": 10,
                 "type": "array",
                 "items": {
                   "type": "string"
@@ -3667,19 +4354,16 @@ MCP tools/list
                 "type": "string"
               },
               "image_asset_identifier": {
-                "$ref": "#/definitions/__schema1"
+                "$ref": "#/definitions/__schema0"
               },
               "num_images": {
-                "default": 1,
-                "type": "integer",
-                "minimum": 1,
-                "maximum": 4
+                "$ref": "#/definitions/shared0"
               },
               "private": {
                 "type": "boolean"
               },
               "seed": {
-                "$ref": "#/definitions/shared0"
+                "$ref": "#/definitions/shared1"
               }
             },
             "required": [
@@ -3690,23 +4374,6 @@ MCP tools/list
         ],
         "definitions": {
           "__schema0": {
-            "type": "object",
-            "properties": {
-              "color_hex": {
-                "type": "string",
-                "pattern": "^#(?:[0-9a-fA-F]{3}){1,2}$"
-              },
-              "color_weight": {
-                "type": "number",
-                "minimum": 0.05,
-                "maximum": 1
-              }
-            },
-            "required": [
-              "color_hex"
-            ]
-          },
-          "__schema1": {
             "type": "object",
             "properties": {
               "asset_id": {
@@ -3735,6 +4402,12 @@ MCP tools/list
             ]
           },
           "shared0": {
+            "default": 1,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4
+          },
+          "shared1": {
             "type": "integer",
             "minimum": 0,
             "maximum": 2147483647
@@ -3748,14 +4421,15 @@ MCP tools/list
     {
       "name": "ideogram_replace_background",
       "title": "Replace an image's background",
-      "description": "Replace the background of an image and keep its subject (Ideogram 3.0 or GPT Image 2); the prompt describes the new background. Results are saved to the output directory; ideogram_quote prices a call first (nothing is generated).",
+      "description": "Replace the background of an image and keep its subject (Ideogram 4.5, 3.0 or GPT Image 2); the prompt describes the new background. Results are saved to the output directory; ideogram_quote prices a call first (nothing is generated).",
       "inputSchema": {
         "type": "object",
         "properties": {
           "model": {
             "enum": [
               "gpt-image-2",
-              "ideogram-3"
+              "ideogram-3",
+              "ideogram-4-5"
             ],
             "description": "The model (default ideogram-3); each takes the fields of its variant below",
             "type": "string"
@@ -3818,6 +4492,7 @@ MCP tools/list
                 "$ref": "#/definitions/shared1"
               },
               "quality": {
+                "default": "high",
                 "type": "string",
                 "enum": [
                   "low",
@@ -3865,6 +4540,35 @@ MCP tools/list
             },
             "required": [
               "prompt"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "model": {
+                "type": "string",
+                "const": "ideogram-4-5"
+              },
+              "background_reference": {
+                "type": "string"
+              },
+              "image": {
+                "type": "string"
+              },
+              "num_images": {
+                "default": 1,
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 4
+              },
+              "private": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "model",
+              "background_reference",
+              "image"
             ]
           }
         ],
@@ -4117,7 +4821,7 @@ MCP tools/list
     {
       "name": "ideogram_upscale",
       "title": "Upscale an image",
-      "description": "Enlarge an image (auto, Topaz Bloom, Redefine, Standard, Text Refine and Wonder, or Nano Banana Pro); each model takes its own controls. Results are saved to the output directory; ideogram_quote prices a call first (nothing is generated).",
+      "description": "Enlarge an image (auto, Topaz Bloom, Redefine, Standard, Text Refine, Wonder 3.5 and 4, or Nano Banana Pro); each model takes its own controls. Results are saved to the output directory; ideogram_quote prices a call first (nothing is generated).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -4129,7 +4833,8 @@ MCP tools/list
               "topaz-redefine",
               "topaz-standard-2",
               "topaz-text-refine",
-              "topaz-wonder-3-5"
+              "topaz-wonder-3-5",
+              "topaz-wonder-4"
             ],
             "description": "The model (default auto); each takes the fields of its variant below",
             "type": "string"
@@ -4248,7 +4953,10 @@ MCP tools/list
                 "type": "boolean"
               },
               "creativity": {
-                "$ref": "#/definitions/shared3"
+                "default": 3,
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9
               },
               "image": {
                 "type": "string"
@@ -4263,7 +4971,7 @@ MCP tools/list
                 ]
               },
               "prompt": {
-                "$ref": "#/definitions/shared4"
+                "$ref": "#/definitions/shared3"
               },
               "seed": {
                 "$ref": "#/definitions/shared1"
@@ -4288,28 +4996,28 @@ MCP tools/list
                 "type": "boolean"
               },
               "creativity": {
-                "$ref": "#/definitions/shared3"
+                "default": 3,
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 6
               },
               "denoise": {
-                "$ref": "#/definitions/shared6"
+                "type": "number"
               },
               "detail": {
-                "default": false,
                 "type": "boolean"
               },
               "detail_strength": {
-                "type": "number",
-                "minimum": 0,
-                "maximum": 10
+                "type": "number"
               },
               "face_enhancement": {
                 "type": "boolean"
               },
               "face_enhancement_creativity": {
-                "$ref": "#/definitions/shared6"
+                "type": "number"
               },
               "face_enhancement_strength": {
-                "$ref": "#/definitions/shared6"
+                "type": "number"
               },
               "image": {
                 "type": "string"
@@ -4324,16 +5032,16 @@ MCP tools/list
                 ]
               },
               "prompt": {
-                "$ref": "#/definitions/shared4"
+                "$ref": "#/definitions/shared3"
               },
               "seed": {
                 "$ref": "#/definitions/shared1"
               },
               "sharpen": {
-                "$ref": "#/definitions/shared6"
+                "type": "number"
               },
               "subject_detection": {
-                "$ref": "#/definitions/shared7"
+                "$ref": "#/definitions/shared4"
               },
               "texture": {
                 "default": 1,
@@ -4357,19 +5065,19 @@ MCP tools/list
                 "const": "topaz-standard-2"
               },
               "denoise": {
-                "$ref": "#/definitions/shared6"
+                "type": "number"
               },
               "face_enhancement": {
                 "type": "boolean"
               },
               "face_enhancement_creativity": {
-                "$ref": "#/definitions/shared6"
+                "type": "number"
               },
               "face_enhancement_strength": {
-                "$ref": "#/definitions/shared6"
+                "type": "number"
               },
               "fix_compression": {
-                "$ref": "#/definitions/shared6"
+                "type": "number"
               },
               "image": {
                 "type": "string"
@@ -4384,13 +5092,13 @@ MCP tools/list
                 ]
               },
               "sharpen": {
-                "$ref": "#/definitions/shared6"
+                "type": "number"
               },
               "strength": {
-                "$ref": "#/definitions/shared8"
+                "type": "number"
               },
               "subject_detection": {
-                "$ref": "#/definitions/shared7"
+                "$ref": "#/definitions/shared4"
               },
               "upscale_factor": {
                 "$ref": "#/definitions/shared2"
@@ -4408,19 +5116,19 @@ MCP tools/list
                 "const": "topaz-text-refine"
               },
               "denoise": {
-                "$ref": "#/definitions/shared6"
+                "type": "number"
               },
               "face_enhancement": {
                 "type": "boolean"
               },
               "face_enhancement_creativity": {
-                "$ref": "#/definitions/shared6"
+                "type": "number"
               },
               "face_enhancement_strength": {
-                "$ref": "#/definitions/shared6"
+                "type": "number"
               },
               "fix_compression": {
-                "$ref": "#/definitions/shared6"
+                "type": "number"
               },
               "image": {
                 "type": "string"
@@ -4438,13 +5146,13 @@ MCP tools/list
                 "$ref": "#/definitions/shared1"
               },
               "sharpen": {
-                "$ref": "#/definitions/shared6"
+                "type": "number"
               },
               "strength": {
-                "$ref": "#/definitions/shared8"
+                "type": "number"
               },
               "subject_detection": {
-                "$ref": "#/definitions/shared7"
+                "$ref": "#/definitions/shared4"
               },
               "upscale_factor": {
                 "$ref": "#/definitions/shared2"
@@ -4492,6 +5200,30 @@ MCP tools/list
             "required": [
               "model"
             ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "model": {
+                "type": "string",
+                "const": "topaz-wonder-4"
+              },
+              "image": {
+                "type": "string"
+              },
+              "upscale_factor": {
+                "default": "x2",
+                "type": "string",
+                "enum": [
+                  "x2",
+                  "x4"
+                ]
+              }
+            },
+            "required": [
+              "model",
+              "image"
+            ]
           }
         ],
         "definitions": {
@@ -4538,33 +5270,17 @@ MCP tools/list
             ]
           },
           "shared3": {
-            "default": 3,
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 9
-          },
-          "shared4": {
             "default": "",
             "type": "string",
             "maxLength": 1024
           },
-          "shared6": {
-            "type": "number",
-            "minimum": 0,
-            "maximum": 1
-          },
-          "shared7": {
+          "shared4": {
             "type": "string",
             "enum": [
               "all",
               "foreground",
               "background"
             ]
-          },
-          "shared8": {
-            "type": "number",
-            "minimum": 0.01,
-            "maximum": 1
           }
         }
       },
@@ -5646,13 +6362,19 @@ MCP tools/list
     {
       "name": "ideogram_layerize",
       "title": "Layerize a design",
-      "description": "Turn a flat image into an editable design (Ideogram 3.0): the detected text comes back as positioned text blocks with matched fonts, sizes and colours, beside a text-free base image that is saved. Optional font files to match against; ideogram_quote prices a call first.",
+      "description": "Turn a flat image into an editable design (Ideogram 3.0 by default; Ideogram 4.6 Layerize, Seedream, Nano Banana 3 or auto): the detected text comes back as positioned text blocks with matched fonts, sizes and colours, beside a text-free base image that is saved, and an editable page where the model makes one. Optional font files to match against on Ideogram 3.0; ideogram_quote prices a call first.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "model": {
             "enum": [
-              "ideogram-3"
+              "auto",
+              "ideogram-3",
+              "ideogram-4-6",
+              "nano-banana-3",
+              "seedream-5-0-flash",
+              "seedream-5-0-pro",
+              "seedream-5-5"
             ],
             "description": "The model (default ideogram-3); each takes the fields of its variant below",
             "type": "string"
@@ -5673,6 +6395,9 @@ MCP tools/list
           "seed": {
             "description": "Random seed for a reproducible result"
           },
+          "aspect_ratio": {
+            "description": "Output aspect ratio such as 16x9; not with resolution"
+          },
           "image": {
             "description": "Local image file to work on, or a public https URL of one"
           },
@@ -5684,11 +6409,51 @@ MCP tools/list
           },
           "image_asset_identifier": {
             "description": "An Ideogram asset (an upload or an earlier result) instead of a local image"
+          },
+          "resolution_tier": {
+            "description": "The output resolution tier"
           }
         },
         "$schema": "http://json-schema.org/draft-07/schema#",
         "additionalProperties": {},
         "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "model": {
+                "type": "string",
+                "const": "auto"
+              },
+              "editable_text": {
+                "default": false,
+                "type": "boolean"
+              },
+              "image": {
+                "type": "string"
+              },
+              "prompt": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "maxLength": 2048
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "resolution_tier": {
+                "$ref": "#/definitions/shared1"
+              },
+              "seed": {
+                "$ref": "#/definitions/shared2"
+              }
+            },
+            "required": [
+              "model",
+              "image"
+            ]
+          },
           {
             "type": "object",
             "properties": {
@@ -5706,32 +6471,7 @@ MCP tools/list
                 "type": "string"
               },
               "image_asset_identifier": {
-                "type": "object",
-                "properties": {
-                  "asset_id": {
-                    "type": "string"
-                  },
-                  "asset_type": {
-                    "type": "string",
-                    "enum": [
-                      "ASSET",
-                      "CANVAS_ASSET",
-                      "LAYERED_ASSET",
-                      "RESPONSE",
-                      "UPLOAD"
-                    ]
-                  },
-                  "collection_id": {
-                    "type": "string",
-                    "minLength": 22,
-                    "maxLength": 22,
-                    "pattern": "^[A-Za-z0-9_-]{22}$"
-                  }
-                },
-                "required": [
-                  "asset_id",
-                  "asset_type"
-                ]
+                "$ref": "#/definitions/shared3"
               },
               "private": {
                 "type": [
@@ -5751,14 +6491,251 @@ MCP tools/list
                 ]
               },
               "seed": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 2147483647
+                "$ref": "#/definitions/shared2"
               }
             }
+          },
+          {
+            "type": "object",
+            "properties": {
+              "model": {
+                "type": "string",
+                "const": "ideogram-4-6"
+              },
+              "editable_text": {
+                "default": false,
+                "type": "boolean"
+              },
+              "image": {
+                "type": "string"
+              },
+              "image_asset_identifier": {
+                "$ref": "#/definitions/shared3"
+              },
+              "private": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "prompt": {
+                "type": "string",
+                "maxLength": 2048
+              },
+              "resolution_tier": {
+                "$ref": "#/definitions/shared1"
+              }
+            },
+            "required": [
+              "model"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "model": {
+                "type": "string",
+                "const": "nano-banana-3"
+              },
+              "aspect_ratio": {
+                "default": "auto",
+                "type": "string",
+                "enum": [
+                  "auto",
+                  "1:1",
+                  "3:2",
+                  "2:3",
+                  "4:3",
+                  "3:4",
+                  "5:4",
+                  "4:5",
+                  "16:9",
+                  "9:16",
+                  "21:9",
+                  "4:1",
+                  "1:4",
+                  "8:1",
+                  "1:8"
+                ]
+              },
+              "editable_text": {
+                "default": false,
+                "type": "boolean"
+              },
+              "image": {
+                "type": "string"
+              },
+              "prompt": {
+                "type": "string",
+                "maxLength": 10000
+              },
+              "resolution_tier": {
+                "default": "2K",
+                "type": "string",
+                "enum": [
+                  "1K",
+                  "2K"
+                ]
+              }
+            },
+            "required": [
+              "model"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "model": {
+                "type": "string",
+                "const": "seedream-5-0-flash"
+              },
+              "image": {
+                "type": "string"
+              },
+              "prompt": {
+                "type": "string",
+                "maxLength": 3000
+              },
+              "resolution_tier": {
+                "$ref": "#/definitions/shared6"
+              }
+            },
+            "required": [
+              "model",
+              "image"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "model": {
+                "type": "string",
+                "const": "seedream-5-0-pro"
+              },
+              "image": {
+                "type": "string"
+              },
+              "prompt": {
+                "type": "string",
+                "maxLength": 3000
+              },
+              "resolution_tier": {
+                "default": "auto",
+                "type": "string",
+                "enum": [
+                  "1K",
+                  "2K",
+                  "auto"
+                ]
+              }
+            },
+            "required": [
+              "model",
+              "image"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "model": {
+                "type": "string",
+                "const": "seedream-5-5"
+              },
+              "editable_text": {
+                "default": false,
+                "type": "boolean"
+              },
+              "image": {
+                "type": "string"
+              },
+              "prompt": {
+                "type": "string",
+                "maxLength": 3000
+              },
+              "resolution_tier": {
+                "$ref": "#/definitions/shared6"
+              }
+            },
+            "required": [
+              "model",
+              "image"
+            ]
           }
         ],
-        "definitions": {}
+        "definitions": {
+          "__schema0": {
+            "default": "auto",
+            "type": "string",
+            "enum": [
+              "1k",
+              "2k",
+              "auto",
+              "source"
+            ]
+          },
+          "__schema1": {
+            "type": "string",
+            "enum": [
+              "ASSET",
+              "CANVAS_ASSET",
+              "LAYERED_ASSET",
+              "RESPONSE",
+              "UPLOAD"
+            ]
+          },
+          "__schema2": {
+            "default": "auto",
+            "type": "string",
+            "enum": [
+              "1K",
+              "1.5K",
+              "2K",
+              "auto"
+            ]
+          },
+          "shared1": {
+            "default": "auto",
+            "allOf": [
+              {
+                "$ref": "#/definitions/__schema0"
+              }
+            ]
+          },
+          "shared2": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "shared3": {
+            "type": "object",
+            "properties": {
+              "asset_id": {
+                "type": "string"
+              },
+              "asset_type": {
+                "$ref": "#/definitions/__schema1"
+              },
+              "collection_id": {
+                "type": "string",
+                "minLength": 22,
+                "maxLength": 22,
+                "pattern": "^[A-Za-z0-9_-]{22}$"
+              }
+            },
+            "required": [
+              "asset_id",
+              "asset_type"
+            ]
+          },
+          "shared6": {
+            "default": "auto",
+            "allOf": [
+              {
+                "$ref": "#/definitions/__schema2"
+              }
+            ]
+          }
+        }
       },
       "execution": {
         "taskSupport": "forbidden"
@@ -6238,6 +7215,19 @@ MCP tools/list
                 "pattern": "^(1:1|3:4|4:3|16:9|9:16)$"
               },
               "colors": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                }
+              },
+              "image": {
+                "type": "string"
+              },
+              "image_asset_identifier": {
+                "$ref": "#/definitions/__schema0"
+              },
+              "mask_asset_identifiers": {
                 "minItems": 1,
                 "maxItems": 4,
                 "type": "array",
@@ -6245,23 +7235,7 @@ MCP tools/list
                   "$ref": "#/definitions/__schema0"
                 }
               },
-              "image": {
-                "type": "string"
-              },
-              "image_asset_identifier": {
-                "$ref": "#/definitions/__schema1"
-              },
-              "mask_asset_identifiers": {
-                "minItems": 1,
-                "maxItems": 4,
-                "type": "array",
-                "items": {
-                  "$ref": "#/definitions/__schema1"
-                }
-              },
               "masks": {
-                "minItems": 1,
-                "maxItems": 4,
                 "type": "array",
                 "items": {
                   "type": "string"
@@ -6286,10 +7260,6 @@ MCP tools/list
         ],
         "definitions": {
           "__schema0": {
-            "type": "string",
-            "pattern": "^#[0-9a-fA-F]{6}$"
-          },
-          "__schema1": {
             "type": "object",
             "properties": {
               "asset_id": {
@@ -6423,8 +7393,6 @@ MCP tools/list
                 }
               },
               "garment_images": {
-                "minItems": 1,
-                "maxItems": 15,
                 "type": "array",
                 "items": {
                   "type": "string"
@@ -6443,6 +7411,30 @@ MCP tools/list
               "metadata": {
                 "type": "string",
                 "maxLength": 8000
+              },
+              "output_reference_asset_identifier": {
+                "type": "object",
+                "properties": {
+                  "asset_id": {
+                    "type": "string"
+                  },
+                  "asset_type": {
+                    "$ref": "#/definitions/__schema1"
+                  },
+                  "collection_id": {
+                    "type": "string",
+                    "minLength": 22,
+                    "maxLength": 22,
+                    "pattern": "^[A-Za-z0-9_-]{22}$"
+                  }
+                },
+                "required": [
+                  "asset_id",
+                  "asset_type"
+                ]
+              },
+              "output_reference_image": {
+                "type": "string"
               },
               "private": {
                 "type": "boolean"
@@ -6494,14 +7486,7 @@ MCP tools/list
                 "type": "string"
               },
               "asset_type": {
-                "type": "string",
-                "enum": [
-                  "ASSET",
-                  "CANVAS_ASSET",
-                  "LAYERED_ASSET",
-                  "RESPONSE",
-                  "UPLOAD"
-                ]
+                "$ref": "#/definitions/__schema1"
               },
               "collection_id": {
                 "type": "string",
@@ -6513,6 +7498,16 @@ MCP tools/list
             "required": [
               "asset_id",
               "asset_type"
+            ]
+          },
+          "__schema1": {
+            "type": "string",
+            "enum": [
+              "ASSET",
+              "CANVAS_ASSET",
+              "LAYERED_ASSET",
+              "RESPONSE",
+              "UPLOAD"
             ]
           }
         }
@@ -6586,23 +7581,13 @@ MCP tools/list
                 "$ref": "#/definitions/shared0"
               },
               "masks": {
-                "minItems": 1,
-                "maxItems": 4,
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
+                "$ref": "#/definitions/shared1"
               },
               "material_asset_identifiers": {
                 "$ref": "#/definitions/shared0"
               },
               "materials": {
-                "minItems": 1,
-                "maxItems": 4,
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
+                "$ref": "#/definitions/shared1"
               },
               "private": {
                 "type": "boolean"
@@ -6653,6 +7638,12 @@ MCP tools/list
             "type": "array",
             "items": {
               "$ref": "#/definitions/__schema0"
+            }
+          },
+          "shared1": {
+            "type": "array",
+            "items": {
+              "type": "string"
             }
           }
         }
@@ -7465,11 +8456,18 @@ MCP tools/list
               "remove_background",
               "remove_object",
               "describe",
+              "segment",
               "layerize",
+              "layerize_text",
+              "design_html",
               "video_text",
               "video_image",
               "video_reference",
+              "video_generate",
               "video_edit",
+              "video_upscale",
+              "svg",
+              "three_d",
               "tool",
               "workflow",
               "generation",
@@ -7557,7 +8555,7 @@ MCP tools/list
     }
   ]
 }
-compact bytes: 131426
+compact bytes: 143318
 
 ## 3. a curated family tool answered synchronously: private sent as true, both images saved
 MCP tools/call ideogram_generate
@@ -7574,7 +8572,7 @@ API POST /v2/image/generate/ideogram-3
     "private": true,
     "prompt": "a red door"
   }
-  answer: example GenerateImageIdeogramV3Response
+  answer: recorded GenerateImageIdeogramV3Response
 API GET /
   api-key: absent
   answer: bytes png
@@ -7637,7 +8635,7 @@ API POST /v2/video/generate/seedance-2-5-text-to-video
     "private": true,
     "prompt": "a sunrise"
   }
-  answer: example GenerateVideoSeedDance25Response
+  answer: recorded GenerateVideoSeedDance25Response
 MCP text:
     Accepted: generation generation_id is still running.
     Collect it with ideogram_generation {"generation_id": "generation_id"} — do not send the request again (it would be billed again).
@@ -7692,7 +8690,7 @@ MCP tools/call ideogram_usage
   }
 API GET /v2/account/usage?start_time=2026-10-01T00%3A00%3A00Z&end_time=2026-10-08T00%3A00%3A00Z&sources=api&sources=app
   api-key: sent
-  answer: example GetAccountUsageResponse
+  answer: recorded GetAccountUsageResponse
 MCP text:
     Usage from 2000-01-23T04:56:07+00:00 to 2000-01-23T04:56:07+00:00: 2 bucket(s) of 1d, 4 line item(s).
       ideogram_v4_generation (Ideogram v4 Generation, /v2/image/generate/ideogram-4): 336 USD · 8400 image
@@ -7808,7 +8806,7 @@ MCP tools/call ideogram_models
   {}
 API GET /models
   api-key: sent
-  answer: example ListModelsResponse
+  answer: recorded ListModelsResponse
 MCP text:
     Ideogram answered 200 with a body that does not match its own specification; not treated as a success.
       models.0.status: Invalid option: expected one of "CREATING"|"DRAFT"|"TRAINING"|"COMPLETED"|"ERRORED"|"ARCHIVED"
@@ -7908,10 +8906,10 @@ API POST /v2/tool/ghost-mannequin
   part view: front
   part private: true
   part front_image (file front_image.png) image/png: <16 bytes sha256:02a3e298f1533f62>
-  answer: example GhostMannequinResponse
+  answer: recorded GhostMannequinResponse
 API GET /v2/generations/generation_id
   api-key: sent
-  answer: example GenerationResponse
+  answer: recorded GenerationResponse
 API GET /api/images/ephemeral/xtdZiqPwRxqY1Y7NExFmzB.png?exp=1743867804&sig=e13e12677633f646d8531a153d20e2d3698dca9ee7661ee5ba4f3b64e7ec3f89
   api-key: absent
   answer: bytes png
@@ -7936,7 +8934,7 @@ API POST /v1/ideogram-v4/magic-prompt
   {
     "text_prompt": "a ginger cat by a window"
   }
-  answer: example MagicPromptV4Response
+  answer: recorded MagicPromptV4Response
 MCP text:
     Aspect ratio: 1x1
     JSON prompt:
@@ -7963,22 +8961,29 @@ MCP isError: false
 MCP tools/call ideogram_operations
   {}
 MCP text:
-    generate: 38 operation(s), 38 served in this release
-    precise_edit: 3 operation(s), 3 served in this release
+    generate: 42 operation(s), 42 served in this release
+    precise_edit: 5 operation(s), 5 served in this release
     inpaint: 3 operation(s), 3 served in this release
-    remix: 7 operation(s), 7 served in this release
+    remix: 11 operation(s), 11 served in this release
     reframe: 6 operation(s), 6 served in this release
-    upscale: 7 operation(s), 7 served in this release
-    replace_background: 2 operation(s), 2 served in this release
+    upscale: 8 operation(s), 8 served in this release
+    replace_background: 3 operation(s), 3 served in this release
     remove_background: 1 operation(s), 1 served in this release
     remove_object: 1 operation(s), 1 served in this release
     describe: 2 operation(s), 2 served in this release
-    layerize: 2 operation(s), 2 served in this release
+    segment: 1 operation(s), 1 served in this release
+    layerize: 8 operation(s), 8 served in this release
+    layerize_text: 1 operation(s), 1 served in this release
+    design_html: 1 operation(s), 1 served in this release
     video_text: 4 operation(s), 4 served in this release
     video_image: 4 operation(s), 4 served in this release
     video_reference: 3 operation(s), 3 served in this release
+    video_generate: 13 operation(s), 13 served in this release
     video_edit: 1 operation(s), 1 served in this release
-    tool: 22 operation(s), 22 served in this release
+    video_upscale: 2 operation(s), 2 served in this release
+    svg: 4 operation(s), 4 served in this release
+    three_d: 6 operation(s), 6 served in this release
+    tool: 20 operation(s), 20 served in this release
     workflow: 4 operation(s), 4 served in this release
     generation: 1 operation(s), 1 served in this release
     account: 5 operation(s), 5 served in this release
@@ -7998,6 +9003,7 @@ MCP text:
     Body: multipart; async: optional; call it with ideogram_api {"operation": "post_generate_image_v2_ideogram45", …}
     Fields:
       async: boolean
+      background: one of auto, transparent, opaque
       enable_copyright_detection: boolean | null
       image_asset_identifiers: array of object
       images: local file paths or public https URLs
@@ -8048,6 +9054,7 @@ MCP text:
         }
       ]
     }
+    get_webhook_signing_jwks is not in Ideogram's published specification since 2026-12-24; its route was still there (no 404 without a key) when the snapshot was last probed, and it may be withdrawn without notice
 MCP isError: false
 
 ## 15. the raw call refused: a legacy path, nothing sent
@@ -8085,7 +9092,7 @@ API POST /v2/image/inpaint/ideogram-3
   part async: true
   part image (file image.png) image/png: <16 bytes sha256:02a3e298f1533f62>
   part mask (file mask.png) image/png: <16 bytes sha256:02a3e298f1533f62>
-  answer: status 429, retry-after: 1, example GenerationErrorResponse
+  answer: status 429, retry-after: 1, recorded GenerationErrorResponse
 API POST /v2/image/inpaint/ideogram-3
   api-key: sent
   content-type: multipart/form-data; boundary=test-boundary
@@ -8094,7 +9101,7 @@ API POST /v2/image/inpaint/ideogram-3
   part async: true
   part image (file image.png) image/png: <16 bytes sha256:02a3e298f1533f62>
   part mask (file mask.png) image/png: <16 bytes sha256:02a3e298f1533f62>
-  answer: example InpaintImageIdeogramV3Response
+  answer: recorded InpaintImageIdeogramV3Response
 API GET /
   api-key: absent
   answer: bytes png
@@ -8134,3 +9141,417 @@ MCP text:
     Ideogram API error HTTP_500 (500): Internal Server Error
     The request had left this machine: post_generate_image_v2_ideogram_v3 MAY have run and be billed — check before sending it again (ideogram_generation for a generation, ideogram_models for a training, ideogram_datasets for a dataset).
 MCP isError: true
+
+## 19. the raw call: a one-operation video model from a prompt alone (Seedance 2.5), its id at acceptance
+MCP tools/call ideogram_api
+  {
+    "operation": "videoGenerate_post_generate_video_seed_dance25",
+    "params": {
+      "body": {
+        "duration": 5,
+        "prompt": "a sunrise"
+      }
+    },
+    "wait_s": 0
+  }
+API POST /v2/video/generate/seedance-2-5
+  api-key: sent
+  content-type: multipart/form-data; boundary=test-boundary
+  part prompt: a sunrise
+  part duration: 5
+  answer: recorded acceptedJob
+MCP text:
+    Accepted: generation generation_id is still running.
+    Collect it with ideogram_generation {"generation_id": "generation_id"} — do not send the request again (it would be billed again).
+MCP isError: false
+
+## 20. the raw call: Seedance 2.5 from a reference image alone, no first frame
+MCP tools/call ideogram_api
+  {
+    "files": [
+      {
+        "field": "reference_images",
+        "path": "<in>/photo.png"
+      }
+    ],
+    "operation": "videoGenerate_post_generate_video_seed_dance25",
+    "params": {
+      "body": {
+        "prompt": "the cat of Image 1 walks"
+      }
+    },
+    "wait_s": 0
+  }
+API POST /v2/video/generate/seedance-2-5
+  api-key: sent
+  content-type: multipart/form-data; boundary=test-boundary
+  part prompt: the cat of Image 1 walks
+  part reference_images (file reference_images.png) image/png: <16 bytes sha256:02a3e298f1533f62>
+  answer: recorded acceptedJob
+MCP text:
+    Accepted: generation generation_id is still running.
+    Collect it with ideogram_generation {"generation_id": "generation_id"} — do not send the request again (it would be billed again).
+MCP isError: false
+
+## 21. the raw call: a 3D model from a prompt alone (auto), its id at acceptance
+MCP tools/call ideogram_api
+  {
+    "operation": "threeDGenerate_post_generate_three_d_auto",
+    "params": {
+      "body": {
+        "prompt": "a wooden chair"
+      }
+    },
+    "wait_s": 0
+  }
+API POST /v2/3d/generate/auto
+  api-key: sent
+  content-type: multipart/form-data; boundary=test-boundary
+  part prompt: a wooden chair
+  answer: recorded acceptedJob
+MCP text:
+    Accepted: generation generation_id is still running.
+    Collect it with ideogram_generation {"generation_id": "generation_id"} — do not send the request again (it would be billed again).
+MCP isError: false
+
+## 22. a 3D model from a prompt and a front image refused: one of the two, nothing sent
+MCP tools/call ideogram_api
+  {
+    "files": [
+      {
+        "field": "image",
+        "path": "<in>/photo.png"
+      }
+    ],
+    "operation": "threeDGenerate_post_generate_three_d_auto",
+    "params": {
+      "body": {
+        "prompt": "a wooden chair"
+      }
+    }
+  }
+MCP text:
+    exactly one of prompt and the front view (image or front_image): give one of them
+MCP isError: true
+
+## 23. an SVG from a prompt alone (Ideogram Vector 1): acknowledged, polled, the SVG saved
+MCP tools/call ideogram_api
+  {
+    "operation": "svgGenerate_post_generate_svg",
+    "params": {
+      "body": {
+        "prompt": "a fox logo"
+      }
+    }
+  }
+API POST /v2/svg/generate/ideogram-vector-1
+  api-key: sent
+  content-type: multipart/form-data; boundary=test-boundary
+  part prompt: a fox logo
+  answer: recorded acceptedSvg
+API GET /v2/generations/generation_id
+  api-key: sent
+  answer: recorded completedSvg
+API GET /s/a.svg
+  api-key: absent
+  answer: bytes svg
+MCP text:
+    Generation generation_id completed.
+    1 of 1 image(s) saved.
+    Saved: <tmp>/out/ideogram-<ms>-<random>.svg
+      Resolution: unknown
+      Asset: {"asset_type":"RESPONSE","asset_id":"svg-asset"} (an *_asset_identifier input of a later call)
+MCP isError: false
+FILE ideogram-<ms>-<random>.svg <62 bytes sha256:a5a035f4bdc412ba>
+
+## 24. a layerized design's HTML downloaded: saved as a file, never parsed
+MCP tools/call ideogram_api
+  {
+    "operation": "editWorkflow_get_layerize_html",
+    "params": {
+      "path": {
+        "layerize_id": "layerize-id"
+      }
+    }
+  }
+API GET /v2/design/html/layerize-id
+  api-key: sent
+  answer: bytes html
+MCP text:
+    Saved: <tmp>/out/ideogram-<ms>-<random>.html (0.00 MB, text/html)
+MCP isError: false
+FILE ideogram-<ms>-<random>.html <47 bytes sha256:182de5dac7db2de7>
+
+## 25. a design layerized by Ideogram 4.6: its document, layerize id and SVG kept beside the base image
+MCP tools/call ideogram_layerize
+  {
+    "image": "<in>/photo.png",
+    "model": "ideogram-4-6"
+  }
+API POST /v2/design/layerize/ideogram-4-6
+  api-key: sent
+  content-type: multipart/form-data; boundary=test-boundary
+  part private: true
+  part async: true
+  part image (file image.png) image/png: <16 bytes sha256:02a3e298f1533f62>
+  answer: recorded acceptedJob
+API GET /v2/generations/generation_id
+  api-key: sent
+  answer: recorded completedLayerize
+API GET /l/base.png
+  api-key: absent
+  answer: bytes png
+MCP text:
+    Generation generation_id completed.
+    1 of 1 base image(s) saved (1 design(s)).
+    Saved: <tmp>/out/ideogram-<ms>-<random>.png
+      Resolution: unknown
+      Seed: 7
+    Text blocks of design 1 (0):
+    []
+    Layered SVG of design 1: <api>/l/design.svg (expires as well)
+    Layerize id of design 1: layerize-id (ideogram_api get its HTML: editWorkflow_get_layerize_html with path layerize_id)
+    Document of design 1:
+    {
+      "canvas": {
+        "height": 1024,
+        "width": 1024
+      },
+      "layers": [
+        {
+          "box": {
+            "height": 1024,
+            "width": 1024,
+            "x": 0,
+            "y": 0
+          },
+          "id": "layer-1",
+          "image": {
+            "asset_identifier": {
+              "asset_id": "layer-asset",
+              "asset_type": "RESPONSE"
+            }
+          },
+          "type": "image"
+        }
+      ],
+      "schema_version": "1"
+    }
+MCP isError: false
+FILE ideogram-<ms>-<random>.png <16 bytes sha256:02a3e298f1533f62>
+
+## 26. a layerize answer whose text blocks state line_height as a number (the provider's example of 2026-10-07): accepted, the base images saved
+MCP tools/call ideogram_layerize
+  {
+    "image": "<in>/photo.png"
+  }
+API POST /v2/design/layerize/ideogram-3
+  api-key: sent
+  content-type: multipart/form-data; boundary=test-boundary
+  part private: true
+  part async: true
+  part image (file image.png) image/png: <16 bytes sha256:02a3e298f1533f62>
+  answer: recorded LayerizeDesignIdeogramV3Response
+API GET /
+  api-key: absent
+  answer: bytes png
+API GET /
+  api-key: absent
+  answer: bytes png
+MCP text:
+    Generation generation_id completed.
+    2 of 2 base image(s) saved (2 design(s)).
+    Saved: <tmp>/out/ideogram-<ms>-<random>.png
+      Resolution: 1024x1024
+      Seed: 12345
+    Saved: <tmp>/out/ideogram-<ms>-<random>.png
+      Resolution: 1024x1024
+      Seed: 12345
+    Design 1: <api> (Ideogram's links expire; download it to keep it)
+    Text blocks of design 1 (2):
+    [
+      {
+        "alignment": "left",
+        "angle": 5.637377,
+        "color": "#212121",
+        "font_alternatives": [
+          "font_alternatives",
+          "font_alternatives"
+        ],
+        "font_name": "font_name",
+        "font_size": 2,
+        "formatting": [
+          "bold",
+          "bold"
+        ],
+        "height": 5,
+        "line_height": 7.0614014,
+        "role": "heading",
+        "text": "Hello World",
+        "width": 1,
+        "x": 0,
+        "y": 6
+      },
+      {
+        "alignment": "left",
+        "angle": 5.637377,
+        "color": "#212121",
+        "font_alternatives": [
+          "font_alternatives",
+          "font_alternatives"
+        ],
+        "font_name": "font_name",
+        "font_size": 2,
+        "formatting": [
+          "bold",
+          "bold"
+        ],
+        "height": 5,
+        "line_height": 7.0614014,
+        "role": "heading",
+        "text": "Hello World",
+        "width": 1,
+        "x": 0,
+        "y": 6
+      }
+    ]
+    Design 2: <api> (Ideogram's links expire; download it to keep it)
+    Text blocks of design 2 (2):
+    [
+      {
+        "alignment": "left",
+        "angle": 5.637377,
+        "color": "#212121",
+        "font_alternatives": [
+          "font_alternatives",
+          "font_alternatives"
+        ],
+        "font_name": "font_name",
+        "font_size": 2,
+        "formatting": [
+          "bold",
+          "bold"
+        ],
+        "height": 5,
+        "line_height": 7.0614014,
+        "role": "heading",
+        "text": "Hello World",
+        "width": 1,
+        "x": 0,
+        "y": 6
+      },
+      {
+        "alignment": "left",
+        "angle": 5.637377,
+        "color": "#212121",
+        "font_alternatives": [
+          "font_alternatives",
+          "font_alternatives"
+        ],
+        "font_name": "font_name",
+        "font_size": 2,
+        "formatting": [
+          "bold",
+          "bold"
+        ],
+        "height": 5,
+        "line_height": 7.0614014,
+        "role": "heading",
+        "text": "Hello World",
+        "width": 1,
+        "x": 0,
+        "y": 6
+      }
+    ]
+MCP isError: false
+FILE ideogram-<ms>-<random>.png <16 bytes sha256:02a3e298f1533f62>
+FILE ideogram-<ms>-<random>.png <16 bytes sha256:02a3e298f1533f62>
+
+## 27. a route the probe found gone (404 as a made-up path): no such operation, nothing sent
+MCP tools/call ideogram_api
+  {
+    "operation": "post_vectorizer",
+    "params": {
+      "body": {}
+    }
+  }
+MCP text:
+    No operation post_vectorizer; ideogram_operations lists them
+MCP isError: true
+
+## 28. an immediate Ideogram 4.6 layerize answer that names no object type: the design, its document and layerize id returned
+MCP tools/call ideogram_layerize
+  {
+    "image": "<in>/photo.png",
+    "model": "ideogram-4-6"
+  }
+API POST /v2/design/layerize/ideogram-4-6
+  api-key: sent
+  content-type: multipart/form-data; boundary=test-boundary
+  part private: true
+  part async: true
+  part image (file image.png) image/png: <16 bytes sha256:02a3e298f1533f62>
+  answer: recorded immediateLayerize
+MCP text:
+    Generation generation_id completed.
+    0 of 0 base image(s) saved (1 design(s)).
+    Design 1: no base image listed by Ideogram
+    Text blocks of design 1 (0):
+    []
+    Layerize id of design 1: layerize-id-2 (ideogram_api get its HTML: editWorkflow_get_layerize_html with path layerize_id)
+    Document of design 1:
+    {
+      "schema_version": "1",
+      "canvas": {
+        "width": 512,
+        "height": 512
+      },
+      "layers": [
+        {
+          "type": "image",
+          "id": "layer-1",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 512,
+            "height": 512
+          },
+          "image": {
+            "asset_identifier": {
+              "asset_id": "layer-asset",
+              "asset_type": "RESPONSE"
+            }
+          }
+        }
+      ]
+    }
+MCP isError: false
+
+## 29. a polled design that lists only its layerize id: no error, the id returned
+MCP tools/call ideogram_layerize
+  {
+    "image": "<in>/photo.png",
+    "model": "ideogram-4-6"
+  }
+API POST /v2/design/layerize/ideogram-4-6
+  api-key: sent
+  content-type: multipart/form-data; boundary=test-boundary
+  part private: true
+  part async: true
+  part image (file image.png) image/png: <16 bytes sha256:02a3e298f1533f62>
+  answer: recorded acceptedJob
+API GET /v2/generations/generation_id
+  api-key: sent
+  answer: recorded completedLayerizeIdOnly
+MCP text:
+    Generation generation_id completed.
+    0 of 0 base image(s) saved (1 design(s)).
+    Design 1: no base image listed by Ideogram
+    Text blocks of design 1 (0):
+    []
+    Layerize id of design 1: layerize-id-3 (ideogram_api get its HTML: editWorkflow_get_layerize_html with path layerize_id)
+MCP isError: false
+
+## 30. the merge: two published files that rely on the document's security keep it
+MERGE GET /v1/a: security [{"ApiKeyAuth":[]}]
+MERGE GET /v2/b: security [{"ApiKeyAuth":[]}]

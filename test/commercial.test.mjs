@@ -143,8 +143,8 @@ test("ideogram_snap_mask saves the PNG the operation answers with; an answer of 
   );
   assert.match(
     text(raw.result),
-    /^Saved: .*\.png \(0\.00 MB, image\/png\)$/,
-    "the raw call saves a file answer the same way",
+    /^Saved: .*\.png \(0\.00 MB, image\/png\)\npost_snap_mask is not in Ideogram's published specification since/,
+    "the raw call saves a file answer the same way (and says the operation is unlisted)",
   );
   const missing = await call("ideogram_snap_mask", { image: png }).catch((e) => e);
   assert.match(

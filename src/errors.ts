@@ -5,7 +5,11 @@ export type RejectReason =
   | "daily_limit"
   | "priority_credit_required"
   | "inflight_limit"
-  | "feature_limit";
+  | "feature_limit"
+  | "app_user_limit"
+  | "guest_limit"
+  | "ip_limit"
+  | "guest_capacity";
 
 /** What a 402 / 429 / 4xx body and its headers add to the status. */
 export interface ApiErrorDetails {
@@ -26,6 +30,12 @@ export const REJECT_REMEDY: Readonly<Record<RejectReason, string>> = {
   priority_credit_required: "this request needs priority credits on the account",
   inflight_limit: "too many generations are in progress; wait for one to finish (ideogram_generation) and retry",
   feature_limit: "the account's plan does not include this feature",
+  // The four below carry no description in the specification of 2026-12-24 (GenerationRejectReason): the remedy says
+  // what the name says and no more.
+  app_user_limit: "the limit of this app user is reached; wait before retrying",
+  guest_limit: "the guest limit is reached; a request with the account's API key is not a guest request",
+  ip_limit: "the limit of this IP address is reached; wait before retrying",
+  guest_capacity: "the capacity for guest requests is reached; retry later",
 };
 
 export class IdeogramApiError extends Error {

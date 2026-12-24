@@ -142,6 +142,20 @@ function designLines(item: LayeredItem, i: number): string[] {
     ...(item.url === null ? [] : [`Design ${i + 1}: ${item.url} (Ideogram's links expire; download it to keep it)`]),
     ...(item.htmlUrl === null ? [] : [`Editable page of design ${i + 1}: ${item.htmlUrl} (expires as well)`]),
     `${item.blocksKind === "layers" ? "Layers" : "Text blocks"} of design ${i + 1} (${item.textBlocks.length}):\n${jsonText(item.textBlocks)}`,
+    ...layerizerLines(item, i),
+  ];
+}
+
+/** What a design layerizer adds: the layered SVG's link, the id its HTML is downloaded by, the editable document. */
+function layerizerLines(item: LayeredItem, i: number): string[] {
+  return [
+    ...(item.svgUrl === null ? [] : [`Layered SVG of design ${i + 1}: ${item.svgUrl} (expires as well)`]),
+    ...(item.layerizeId === null
+      ? []
+      : [
+          `Layerize id of design ${i + 1}: ${item.layerizeId} (ideogram_api get its HTML: editWorkflow_get_layerize_html with path layerize_id)`,
+        ]),
+    ...(item.document === null ? [] : [`Document of design ${i + 1}:\n${jsonText(item.document)}`]),
   ];
 }
 
@@ -159,10 +173,7 @@ async function layeredResult(ctx: ToolContext, items: readonly LayeredItem[]): P
     isImageSafe: true,
   }));
   const images = await saveImages(ctx, base);
-  const usable =
-    items.some(
-      (item) => item.isImageSafe && (item.url !== null || item.htmlUrl !== null || item.textBlocks.length > 0),
-    ) || images.saved > 0;
+  const usable = items.some((item) => item.isImageSafe && item.listed) || images.saved > 0;
   const head = `${images.saved} of ${withBase.length} base image(s) saved (${items.length} design(s)).`;
   return { lines: [head, ...images.lines, ...items.flatMap(designLines)], isError: !usable, files: images.files };
 }

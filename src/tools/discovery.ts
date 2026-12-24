@@ -18,7 +18,8 @@ const LISTED: readonly Family[] = FAMILIES.filter((family) =>
 
 function opLine(op: Operation): string {
   const model = op.model === null ? "" : ` · model ${op.model}`;
-  return `${op.id} — ${op.method} ${op.path}${model} · ${op.class} · ${supportOf(op)}${quoteAllowed(op) ? " · quotable" : ""}`;
+  const unlisted = op.listing === "unlisted" ? ` · unlisted since ${op.facts.unlistedSince}` : "";
+  return `${op.id} — ${op.method} ${op.path}${model} · ${op.class}${unlisted} · ${supportOf(op)}${quoteAllowed(op) ? " · quotable" : ""}`;
 }
 
 function fieldLines(op: Operation): string[] {

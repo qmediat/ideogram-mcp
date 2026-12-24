@@ -1,11 +1,14 @@
 name: Spec drift
 
-# Compares Ideogram's live OpenAPI specification with the committed snapshot (spec/openapi.json) on the operations this
-# server may expose (scripts/spec-pull.mjs: added, removed, or changed in itself or in a schema it references), weekly
-# and by hand. Drift opens ONE issue labelled spec-drift, or updates the open one with the new list; no drift leaves an
+# Reads both files Ideogram publishes (the v1 and v2 specifications, SPEC_SOURCES in scripts/spec-lib.mjs), merges them
+# with the committed snapshot (spec/openapi.json) and compares on the operations this server may expose
+# (scripts/spec-pull.mjs: added, removed, no longer published and kept, published again, or changed in itself or in a
+# schema it references), weekly and by hand. `--probe` asks each kept operation without a key: one that answers 404 is
+# reported removed (docs/adr/0002-two-published-files-and-the-unlisted-operations.md). Drift opens ONE issue labelled spec-drift, or updates the open one with the new list; no drift leaves an
 # open issue as it is (a maintainer closes it with the snapshot update). The build never depends on this job: CI is tied
 # to the committed snapshot. A specification that cannot be read ends the run red and opens nothing.
-# The GitHub token goes to api.github.com only (through gh); the specification is read without credentials.
+# The GitHub token goes to api.github.com only (through gh); the specification is read, and the kept operations are
+# asked, without credentials.
 
 on:
   schedule:
@@ -38,12 +41,12 @@ jobs:
         with:
           node-version: 24
 
-      - name: Drift of the exposed operations
+      - name: Drift of the exposed operations (both published files)
         id: pull
         run: |
           set -uo pipefail # the exit code is the answer: 0 none, 1 drift, 2 unreadable — read, never left to bash -e
           code=0
-          node scripts/spec-pull.mjs > "$RUNNER_TEMP/drift.md" || code=$?
+          node scripts/spec-pull.mjs --probe > "$RUNNER_TEMP/drift.md" || code=$?
           cat "$RUNNER_TEMP/drift.md"
           case "$code" in
             0) echo "::notice::no drift" ;;

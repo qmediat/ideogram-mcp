@@ -9,16 +9,16 @@ import type { Family } from "./spec/operations.js";
 
 /** Ideogram's newest model per family, kept by hand (a release decision, not a fact of the specification). */
 export const NEWEST: Readonly<Partial<Record<Family, string>>> = {
-  generate: "ideogram-4-5",
-  precise_edit: "ideogram-4-5",
-  remix: "ideogram-4",
+  generate: "ideogram-4-6",
+  precise_edit: "ideogram-4-6",
+  remix: "ideogram-4-6",
   describe: "ideogram-4",
   inpaint: "ideogram-3",
   reframe: "ideogram-3",
-  replace_background: "ideogram-3",
+  replace_background: "ideogram-4-5",
   remove_background: "ideogram-1",
   remove_object: "ideogram-1",
-  layerize: "ideogram-3",
+  layerize: "ideogram-4-6",
   video_text: "seedance-2-5-text-to-video",
   video_image: "seedance-2-5-image-to-video",
   video_reference: "seedance-2-5-reference-to-video",
@@ -67,7 +67,7 @@ export function registryProblems(): string[] {
   }
   for (const op of OPERATIONS) {
     if (!op.path.startsWith("/v2/") || !isExposable(op) || op.family === null) continue;
-    const modelPath = /^\/v2\/(image|design|video)\//.test(op.path);
+    const modelPath = /^\/v2\/(image|design\/layerize|video|svg|3d)\//.test(op.path);
     if (modelPath && op.model === null) problems.push(`${op.key} is a model path without a model id`);
   }
   return problems;

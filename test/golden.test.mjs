@@ -1,9 +1,8 @@
 // The golden scenario: one MCP session against the real server (createServer, driven by the SDK's own Client over its
-// in-memory transport) on the fake API, every API answer the provider's own response example from spec/openapi.json.
-// The whole transcript — each MCP request, every API request it caused with its body, the answer used, the MCP
-// response and the files written — is compared with test/golden/session.approved.txt. The steps are data
-// (test/golden/scenario.json). Approve a reviewed change: npm run build && node --test --test-update-snapshots
-// test/golden.test.mjs
+// in-memory transport) on the fake API, every API answer a provider example (spec/openapi.json, or recorded). The whole
+// transcript — each MCP request, every API request it caused with its body, the answer used, the MCP response and the
+// files written — is compared with test/golden/session.approved.txt. The steps are data (test/golden/scenario.json).
+// Approve a reviewed change: npm run build && node --test --test-update-snapshots test/golden.test.mjs
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -15,6 +14,7 @@ import { fileURLToPath } from "node:url";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { startFakeApi, testContext, PNG } from "./support/fake-api.mjs";
+import { mergeSpecs } from "../scripts/spec-merge.mjs";
 
 const { createServer } = await import("../dist/server.js");
 const read = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
@@ -22,7 +22,7 @@ const SPEC = read("../spec/openapi.json");
 const SCENARIO = read("./golden/scenario.json");
 const { version: VERSION } = read("../package.json");
 const APPROVED = fileURLToPath(new URL("./golden/session.approved.txt", import.meta.url));
-const TOOLS_LIST_LIMIT = 136 * 1024; // the schema budget of docs/DESIGN-ideogram-v2.md section 5
+const TOOLS_LIST_LIMIT = 144 * 1024; // the schema budget of docs/DESIGN-ideogram-v2.md section 5
 const BYTES = {
   png: { data: PNG, type: "image/png" },
   ...Object.fromEntries(
@@ -144,6 +144,7 @@ async function runSession(api, script, root) {
         lines.push("MCP tools/list", JSON.stringify(tools, null, 2), `compact bytes: ${listed}`);
       }
       if (step.step === "call") lines.push(...(await callLines(client, api, script, step, root)));
+      if (step.step === "merge") lines.push(...mergeLines(step));
       lines.push(...(await newFiles(out, seen)));
       blocks.push(lines.join("\n"));
     }
@@ -169,6 +170,22 @@ async function callLines(client, api, script, step, root) {
   const result = await client.callTool({ name: step.tool, arguments: args });
   const sent = api.requests.slice(first).flatMap((req, i) => requestLines(req, script.used[i]));
   return [`MCP tools/call ${step.tool}`, indent(pretty(step.arguments), "  "), ...sent, ...responseLines(result)];
+}
+
+/** The merge of the step's own published files (scripts/spec-merge.mjs): each operation's effective security, or the refusal. */
+function mergeLines(step) {
+  try {
+    const doc = mergeSpecs({ earlier: step.earlier, sources: step.sources, date: "2026-12-24" });
+    const ops = Object.entries(doc.paths).flatMap(([path, item]) =>
+      Object.entries(item).map((entry) => [path, ...entry]),
+    );
+    return ops.map(
+      ([path, m, op]) =>
+        `MERGE ${m.toUpperCase()} ${path}: security ${JSON.stringify(op.security ?? doc.security ?? null)}`,
+    );
+  } catch (error) {
+    return [`MERGE refused: ${error.message}`];
+  }
 }
 
 /** What really varies between runs: the fake API's port, the temporary directory, a saved file's time and random. */

@@ -22,13 +22,13 @@ export const zAssetType = z.enum([
     'UPLOAD'
 ]);
 
-export const zAssetIdentifier = z.object({
+export const zAssetIdentifierUnlisted = z.object({
     asset_id: z.string(),
     asset_type: zAssetType,
     collection_id: z.string().length(22).regex(/^[A-Za-z0-9_-]{22}$/).optional()
 });
 
-export const zDatasetCoverAssetIdentifier = zAssetIdentifier.nullable();
+export const zDatasetCoverAssetIdentifier = zAssetIdentifierUnlisted.nullable();
 
 export const zDataset = z.object({
     cover_asset_identifier: zDatasetCoverAssetIdentifier.optional(),
@@ -39,7 +39,7 @@ export const zDataset = z.object({
 });
 
 export const zListDatasetsResponse = z.object({
-    datasets: z.array(zDataset).default([])
+    datasets: z.array(zDataset)
 });
 
 export const zCreateDatasetRequest = z.object({
@@ -53,24 +53,24 @@ export const zDatasetFile = z.object({
 });
 
 export const zGetDatasetResponse = z.object({
-    custom_model_ids: z.array(z.string()).default([]),
+    custom_model_ids: z.array(z.string()),
     dataset: zDataset,
     file_count: z.int(),
-    files: z.array(zDatasetFile).default([])
+    files: z.array(zDatasetFile)
 });
 
 export const zTrainDatasetModelRequest = z.object({
     model_name: z.string()
 });
 
-export const zTrainDatasetModelResponse = z.object({
+export const zTrainDatasetModelResponseUnlisted = z.object({
     dataset_id: z.string(),
     model_id: z.string(),
     model_name: z.string(),
     training_status: z.string()
 });
 
-export const zUploadDatasetAssetsRequest = z.object({
+export const zUploadDatasetAssetsMultipartBody = z.object({
     files: z.array(z.string())
 });
 
@@ -91,7 +91,7 @@ export const zDatasetUploadFailedAsset = z.object({
 });
 
 export const zDatasetUploadSucceededAsset = z.object({
-    asset_identifier: zAssetIdentifier,
+    asset_identifier: zAssetIdentifierUnlisted.optional(),
     file_name: z.string().nullish()
 });
 
@@ -102,6 +102,8 @@ export const zUploadDatasetAssetsResponse = z.object({
     successful_assets: z.array(zDatasetUploadSucceededAsset).optional().default([]),
     total_count: z.int()
 });
+
+export const zModelsGetParametersScope = z.enum(['owned', 'shared']);
 
 export const zModelStatus = z.enum([
     'CREATING',
@@ -147,7 +149,7 @@ export const zCustomModel = z.object({
 });
 
 export const zListModelsResponse = z.object({
-    models: z.array(zCustomModel).default([])
+    models: z.array(zCustomModel)
 });
 
 export const zGetModelResponse = z.object({
@@ -265,18 +267,18 @@ export const zResolutionV3 = z.enum([
     '1536x640'
 ]);
 
-export const zSeed = z.int().gte(0).lte(2147483647);
+export const zSeedUnlisted = z.int().gte(0).lte(2147483647);
 
-export const zV1EditImagesRequest = z.object({
+export const zPostV1EditImageMultipartBody = z.object({
     aspect_ratio: zAspectRatioV3.optional(),
-    image_urls: z.array(z.string()).max(10).optional(),
-    images: z.array(z.string()).max(10).optional(),
+    image_urls: z.array(z.string()).optional(),
+    images: z.array(z.string()).optional(),
     magic_prompt: zMagicPromptOption.optional(),
     magic_prompt_system_prompt_config_id: z.string().optional(),
-    num_images: zNumImages.optional(),
+    num_images: zNumImages.optional().default(1),
     prompt: z.string(),
     resolution: zResolutionV3.optional(),
-    seed: zSeed.optional(),
+    seed: zSeedUnlisted.optional(),
     transparent_background: z.boolean().optional().default(false)
 });
 
@@ -285,9 +287,7 @@ export const zStyleTypeV3 = z.enum([
     'GENERAL',
     'REALISTIC',
     'DESIGN',
-    'CUSTOM',
-    'FICTION',
-    'STYLIZED'
+    'FICTION'
 ]).default('GENERAL');
 
 export const zV1EditImageObject = z.object({
@@ -295,7 +295,7 @@ export const zV1EditImageObject = z.object({
     prompt: z.string(),
     resolution: z.string().regex(/^\d{2,5}x\d{2,5}$/),
     seed: z.int().gte(0).lte(2147483647),
-    style_type: zStyleTypeV3.optional(),
+    style_type: zStyleTypeV3.optional().default('GENERAL'),
     upscaled_resolution: z.string().regex(/^\d{2,5}x\d{2,5}$/).optional(),
     url: z.url().nullish()
 });
@@ -322,6 +322,14 @@ export const zAspectRatioEditLite = z.enum([
     '21x9'
 ]);
 
+export const zMagicPromptOptionUnlisted = z.enum([
+    'AUTO',
+    'ON',
+    'OFF'
+]);
+
+export const zNumImagesUnlisted = z.int().gte(1).lte(8).default(1);
+
 export const zTransparencyOption = z.enum([
     'AUTO',
     'TRANSPARENT',
@@ -331,16 +339,45 @@ export const zTransparencyOption = z.enum([
 export const zV1EditLiteImagesRequest = z.object({
     aspect_ratio: zAspectRatioEditLite.optional(),
     image: z.string(),
-    magic_prompt: zMagicPromptOption.optional(),
+    magic_prompt: zMagicPromptOptionUnlisted.optional(),
     magic_prompt_system_prompt_config_id: z.string().optional(),
-    num_images: zNumImages.optional(),
+    num_images: zNumImagesUnlisted.optional(),
     prompt: z.string(),
     reference_images: z.array(z.string()).max(9).optional(),
-    seed: zSeed.optional(),
+    seed: zSeedUnlisted.optional(),
     transparency: zTransparencyOption.optional()
 });
 
-export const zWebhookUrl = z.url().max(2048);
+export const zStyleTypeV3Unlisted = z.enum([
+    'AUTO',
+    'GENERAL',
+    'REALISTIC',
+    'DESIGN',
+    'CUSTOM',
+    'FICTION',
+    'STYLIZED'
+]).default('GENERAL');
+
+export const zV1EditImageObjectUnlisted = z.object({
+    is_image_safe: z.boolean(),
+    prompt: z.string(),
+    resolution: z.string().regex(/^\d{2,5}x\d{2,5}$/),
+    seed: z.int().gte(0).lte(2147483647),
+    style_type: zStyleTypeV3Unlisted.optional(),
+    upscaled_resolution: z.string().regex(/^\d{2,5}x\d{2,5}$/).optional(),
+    url: z.url().nullish()
+});
+
+export const zV1EditImagesResponseUnlisted = z.object({
+    created: z.iso.datetime({ offset: true }),
+    data: z.array(zV1EditImageObjectUnlisted)
+});
+
+export const zGenerateImageSafetyErrorUnlisted = z.object({
+    error: z.string()
+});
+
+export const zWebhookUrlUnlisted = z.url().max(2048);
 
 export const zGenerateImageRequestErnie = z.object({
     custom_model_uri: z.string().nullish(),
@@ -353,7 +390,7 @@ export const zGenerateImageRequestErnie = z.object({
     width: z.int().nullish()
 });
 
-export const zAsyncImageGenerationResponseV4 = z.object({
+export const zAsyncImageGenerationResponseV4Unlisted = z.object({
     generation_id: z.string()
 });
 
@@ -394,7 +431,25 @@ export const zGenerateImageRequestFlux2Klein = z.object({
     width: z.int().nullish()
 });
 
-export const zColorPalettePresetName = z.enum([
+export const zAspectRatioV3Unlisted = z.enum([
+    '1x3',
+    '3x1',
+    '1x2',
+    '2x1',
+    '9x16',
+    '16x9',
+    '10x16',
+    '16x10',
+    '2x3',
+    '3x2',
+    '3x4',
+    '4x3',
+    '4x5',
+    '5x4',
+    '1x1'
+]);
+
+export const zColorPalettePresetNameUnlisted = z.enum([
     'EMBER',
     'FRESH',
     'JUNGLE',
@@ -405,25 +460,25 @@ export const zColorPalettePresetName = z.enum([
     'ULTRAMARINE'
 ]);
 
-export const zColorPaletteWithPresetName = z.object({
-    name: zColorPalettePresetName
+export const zColorPaletteWithPresetNameUnlisted = z.object({
+    name: zColorPalettePresetNameUnlisted
 });
 
-export const zColorPaletteMember = z.object({
+export const zColorPaletteMemberUnlisted = z.object({
     color_hex: z.string().regex(/^#(?:[0-9a-fA-F]{3}){1,2}$/),
     color_weight: z.number().gte(0.05).lte(1).optional()
 });
 
-export const zColorPaletteWithMembers = z.object({
-    members: z.array(zColorPaletteMember).min(1).max(8)
+export const zColorPaletteWithMembersUnlisted = z.object({
+    members: z.array(zColorPaletteMemberUnlisted).min(1).max(8)
 });
 
-export const zColorPaletteWithPresetNameOrMembers = z.union([
-    zColorPaletteWithPresetName,
-    zColorPaletteWithMembers
+export const zColorPaletteWithPresetNameOrMembersUnlisted = z.union([
+    zColorPaletteWithPresetNameUnlisted,
+    zColorPaletteWithMembersUnlisted
 ]);
 
-export const zRenderingSpeed = z.enum([
+export const zRenderingSpeedUnlisted = z.enum([
     'FLASH',
     'TURBO',
     'BALANCED',
@@ -431,9 +486,81 @@ export const zRenderingSpeed = z.enum([
     'QUALITY'
 ]).default('DEFAULT');
 
-export const zStyleCode = z.string().regex(/^[0-9a-fA-F]{8}$/);
+export const zResolutionV3Unlisted = z.enum([
+    '512x1536',
+    '576x1408',
+    '576x1472',
+    '576x1536',
+    '640x1344',
+    '640x1408',
+    '640x1472',
+    '640x1536',
+    '704x1152',
+    '704x1216',
+    '704x1280',
+    '704x1344',
+    '704x1408',
+    '704x1472',
+    '736x1312',
+    '768x1088',
+    '768x1216',
+    '768x1280',
+    '768x1344',
+    '800x1280',
+    '832x960',
+    '832x1024',
+    '832x1088',
+    '832x1152',
+    '832x1216',
+    '832x1248',
+    '864x1152',
+    '896x960',
+    '896x1024',
+    '896x1088',
+    '896x1120',
+    '896x1152',
+    '960x832',
+    '960x896',
+    '960x1024',
+    '960x1088',
+    '1024x832',
+    '1024x896',
+    '1024x960',
+    '1024x1024',
+    '1088x768',
+    '1088x832',
+    '1088x896',
+    '1088x960',
+    '1120x896',
+    '1152x704',
+    '1152x832',
+    '1152x864',
+    '1152x896',
+    '1216x704',
+    '1216x768',
+    '1216x832',
+    '1248x832',
+    '1280x704',
+    '1280x768',
+    '1280x800',
+    '1312x736',
+    '1344x640',
+    '1344x704',
+    '1344x768',
+    '1408x576',
+    '1408x640',
+    '1408x704',
+    '1472x576',
+    '1472x640',
+    '1472x704',
+    '1536x512',
+    '1536x576',
+    '1536x640'
+]);
 
-export const zStylePresetV3 = z.enum([
+export const zStyleCodeUnlisted = z.string().regex(/^[0-9a-fA-F]{8}$/);
+
+export const zStylePresetV3Unlisted = z.enum([
     '80S_ILLUSTRATION',
     '90S_NOSTALGIA',
     'ABSTRACT_ORGANIC',
@@ -499,8 +626,8 @@ export const zStylePresetV3 = z.enum([
 ]);
 
 export const zGenerateDesignRequestV3 = z.object({
-    aspect_ratio: zAspectRatioV3.optional(),
-    color_palette: zColorPaletteWithPresetNameOrMembers.optional(),
+    aspect_ratio: zAspectRatioV3Unlisted.optional(),
+    color_palette: zColorPaletteWithPresetNameOrMembersUnlisted.optional(),
     custom_model_uri: z.string().optional(),
     font_file_body: z.string().optional(),
     font_file_h1: z.string().optional(),
@@ -510,32 +637,32 @@ export const zGenerateDesignRequestV3 = z.object({
     font_name_h1: z.string().optional(),
     font_name_h2: z.string().optional(),
     font_name_small: z.string().optional(),
-    magic_prompt: zMagicPromptOption.optional(),
+    magic_prompt: zMagicPromptOptionUnlisted.optional(),
     magic_prompt_system_prompt_config_id: z.string().optional(),
     negative_prompt: z.string().optional(),
     num_images: z.int().gte(1).lte(8).optional().default(1),
     prompt: z.string(),
     reference_asset_images: z.array(z.string()).optional(),
-    rendering_speed: zRenderingSpeed.optional(),
-    resolution: zResolutionV3.optional(),
+    rendering_speed: zRenderingSpeedUnlisted.optional(),
+    resolution: zResolutionV3Unlisted.optional(),
     seed: z.int().gte(0).lte(2147483647).optional(),
-    style_codes: z.array(zStyleCode).optional(),
-    style_preset: zStylePresetV3.optional(),
+    style_codes: z.array(zStyleCodeUnlisted).optional(),
+    style_preset: zStylePresetV3Unlisted.optional(),
     style_reference_images: z.array(z.string()).optional(),
-    style_type: zStyleTypeV3.optional()
+    style_type: zStyleTypeV3Unlisted.optional()
 });
 
-export const zImageGenerationObjectV3 = z.object({
+export const zImageGenerationObjectV3Unlisted = z.object({
     is_image_safe: z.boolean(),
     prompt: z.string(),
-    resolution: zResolutionV3,
+    resolution: zResolutionV3Unlisted,
     seed: z.int().gte(0).lte(2147483647),
-    style_type: zStyleTypeV3.optional(),
+    style_type: zStyleTypeV3Unlisted.optional(),
     upscaled_resolution: z.string().regex(/^\d{2,5}x\d{2,5}$/).optional(),
     url: z.url().nullish()
 });
 
-export const zImageLayerV3 = z.object({
+export const zImageLayerV3Unlisted = z.object({
     height: z.int(),
     ref_id: z.string().optional(),
     width: z.int(),
@@ -580,7 +707,7 @@ export const zTextItemV3 = z.object({
         'number',
         'icon',
         'other'
-    ]).optional(),
+    ]).nullish(),
     height: z.int(),
     letter_spacing: z.number().nullish(),
     line_height: z.number().nullish(),
@@ -596,12 +723,12 @@ export const zTextItemV3 = z.object({
         'none',
         'uppercase',
         'lowercase'
-    ]).optional(),
+    ]).nullish(),
     vertical_alignment: z.enum([
         'top',
         'middle',
         'bottom'
-    ]).optional(),
+    ]).nullish(),
     width: z.int(),
     x: z.int(),
     y: z.int()
@@ -612,8 +739,8 @@ export const zTextContainerV3 = z.object({
     items: z.array(zTextItemV3)
 });
 
-export const zLayeredImageGenerationObjectV3 = zImageGenerationObjectV3.and(z.object({
-    image_layers: z.array(zImageLayerV3).optional(),
+export const zLayeredImageGenerationObjectV3 = zImageGenerationObjectV3Unlisted.and(z.object({
+    image_layers: z.array(zImageLayerV3Unlisted).optional(),
     text_containers: z.array(zTextContainerV3).nullish(),
     text_html: z.string().nullish(),
     url: z.url().nullish()
@@ -626,8 +753,8 @@ export const zLayeredImageGenerationResponseV3 = z.object({
 });
 
 export const zGenerateGraphicRequestV3 = z.object({
-    aspect_ratio: zAspectRatioV3.optional(),
-    color_palette: zColorPaletteWithPresetNameOrMembers.optional(),
+    aspect_ratio: zAspectRatioV3Unlisted.optional(),
+    color_palette: zColorPaletteWithPresetNameOrMembersUnlisted.optional(),
     custom_model_uri: z.string().optional(),
     flat_graphic_image: z.string().optional(),
     font_file_body: z.string().optional(),
@@ -638,24 +765,31 @@ export const zGenerateGraphicRequestV3 = z.object({
     font_name_h1: z.string().optional(),
     font_name_h2: z.string().optional(),
     font_name_small: z.string().optional(),
-    magic_prompt: zMagicPromptOption.optional(),
+    magic_prompt: zMagicPromptOptionUnlisted.optional(),
     magic_prompt_system_prompt_config_id: z.string().optional(),
     negative_prompt: z.string().optional(),
     num_images: z.int().gte(1).lte(8).optional().default(1),
     prompt: z.string().optional(),
     reference_asset_images: z.array(z.string()).optional(),
-    rendering_speed: zRenderingSpeed.optional(),
-    resolution: zResolutionV3.optional(),
+    rendering_speed: zRenderingSpeedUnlisted.optional(),
+    resolution: zResolutionV3Unlisted.optional(),
     seed: z.int().gte(0).lte(2147483647).optional(),
-    style_codes: z.array(zStyleCode).optional(),
-    style_preset: zStylePresetV3.optional(),
+    style_codes: z.array(zStyleCodeUnlisted).optional(),
+    style_preset: zStylePresetV3Unlisted.optional(),
     style_reference_images: z.array(z.string()).optional(),
-    style_type: zStyleTypeV3.optional()
+    style_type: zStyleTypeV3Unlisted.optional()
 });
 
 export const zTrainModelV3Request = z.object({
     dataset_id: z.string(),
     model_name: z.string()
+});
+
+export const zTrainDatasetModelResponse = z.object({
+    dataset_id: z.string(),
+    model_id: z.string(),
+    model_name: z.string(),
+    training_status: z.string()
 });
 
 export const zTrainModelV3AdvancedRequest = z.object({
@@ -669,20 +803,20 @@ export const zTrainModelV3AdvancedRequest = z.object({
 
 export const zTryOnRequestV3 = z.object({
     image: z.string(),
-    magic_prompt: zMagicPromptOption.optional(),
+    magic_prompt: zMagicPromptOptionUnlisted.optional(),
     magic_prompt_system_prompt_config_id: z.string().optional(),
-    num_images: zNumImages.optional(),
+    num_images: zNumImagesUnlisted.optional(),
     product_reference_images: z.tuple([z.string()]),
     prompt: z.string().optional().default('Person wearing this piece of clothing'),
-    rendering_speed: zRenderingSpeed.optional(),
-    seed: zSeed.optional(),
-    style_preset: zStylePresetV3.optional(),
-    style_type: zStyleTypeV3.optional()
+    rendering_speed: zRenderingSpeedUnlisted.optional(),
+    seed: zSeedUnlisted.optional(),
+    style_preset: zStylePresetV3Unlisted.optional(),
+    style_type: zStyleTypeV3Unlisted.optional()
 });
 
-export const zImageGenerationResponseV3 = z.object({
+export const zImageGenerationResponseV3Unlisted = z.object({
     created: z.iso.datetime({ offset: true }),
-    data: z.array(zImageGenerationObjectV3)
+    data: z.array(zImageGenerationObjectV3Unlisted)
 });
 
 export const zV4ObjPromptElement = z.object({
@@ -710,17 +844,17 @@ export const zV4TextPromptElement = z.object({
     type: z.enum(['text'])
 });
 
-export const zV4PromptElement = z.discriminatedUnion('type', [
+export const zV4PromptElementUnlisted = z.discriminatedUnion('type', [
     zV4ObjPromptElement.extend({ type: z.literal('obj') }),
     zV4TextPromptElement.extend({ type: z.literal('text') })
 ]);
 
-export const zV4CompositionalDeconstruction = z.object({
+export const zV4CompositionalDeconstructionUnlisted = z.object({
     background: z.string(),
-    elements: z.array(zV4PromptElement)
+    elements: z.array(zV4PromptElementUnlisted)
 });
 
-export const zV4StyleDescription = z.object({
+export const zV4StyleDescriptionUnlisted = z.object({
     aesthetics: z.string().optional(),
     art_style: z.string().optional(),
     color_palette: z.array(z.string().regex(/^#[0-9a-fA-F]{6}$/)).optional(),
@@ -729,14 +863,14 @@ export const zV4StyleDescription = z.object({
     photo: z.string().optional()
 });
 
-export const zV4JsonPrompt = z.object({
-    compositional_deconstruction: zV4CompositionalDeconstruction,
+export const zV4JsonPromptUnlisted = z.object({
+    compositional_deconstruction: zV4CompositionalDeconstructionUnlisted,
     high_level_description: z.string(),
-    style_description: zV4StyleDescription.optional(),
+    style_description: zV4StyleDescriptionUnlisted.optional(),
     tags: z.array(z.string()).optional()
 });
 
-export const zResolutionV4 = z.enum([
+export const zResolutionV4Unlisted = z.enum([
     '2048x2048',
     '1440x2880',
     '2880x1440',
@@ -779,15 +913,15 @@ export const zResolutionV4 = z.enum([
 
 export const zGenerateImageRequestV4CfgDistilled = z.object({
     enable_copyright_detection: z.boolean().nullish(),
-    json_prompt: zV4JsonPrompt.optional(),
+    json_prompt: zV4JsonPromptUnlisted.optional(),
     magic_prompt_system_prompt_config_id: z.string().optional(),
-    rendering_speed: zRenderingSpeed.optional(),
-    resolution: zResolutionV4.optional(),
+    rendering_speed: zRenderingSpeedUnlisted.optional(),
+    resolution: zResolutionV4Unlisted.optional(),
     seed: z.int().nullish(),
     text_prompt: z.string().optional()
 });
 
-export const zImageGenerationObjectV4 = z.object({
+export const zImageGenerationObjectV4Unlisted = z.object({
     is_image_safe: z.boolean(),
     prompt: z.string(),
     resolution: z.string(),
@@ -795,67 +929,20 @@ export const zImageGenerationObjectV4 = z.object({
     url: z.url().nullish()
 });
 
-export const zImageGenerationResponseV4 = z.object({
+export const zImageGenerationResponseV4Unlisted = z.object({
     created: z.iso.datetime({ offset: true }),
-    data: z.array(zImageGenerationObjectV4),
+    data: z.array(zImageGenerationObjectV4Unlisted),
     response_type: z.enum(['url']).optional()
 });
 
 export const zGenerateImageRequestV4Fp8 = z.object({
     enable_copyright_detection: z.boolean().nullish(),
-    json_prompt: zV4JsonPrompt.optional(),
+    json_prompt: zV4JsonPromptUnlisted.optional(),
     magic_prompt_system_prompt_config_id: z.string().optional(),
-    rendering_speed: zRenderingSpeed.optional(),
-    resolution: zResolutionV4.optional(),
+    rendering_speed: zRenderingSpeedUnlisted.optional(),
+    resolution: zResolutionV4Unlisted.optional(),
     seed: z.int().nullish(),
     text_prompt: z.string().optional()
-});
-
-export const zResolutionV4Layout = z.enum([
-    '1024x1024',
-    '896x1120',
-    '1120x896',
-    '864x1152',
-    '1152x864',
-    '832x1248',
-    '1248x832',
-    '800x1280',
-    '1280x800',
-    '720x1280',
-    '1280x720',
-    '720x1440',
-    '1440x720'
-]);
-
-export const zGenerateDesignRequestV4 = z.object({
-    artifact_generation_model: z.enum([
-        'claude-sonnet-4-6',
-        'claude-opus-4-6',
-        'claude-opus-4-7'
-    ]).optional().default('claude-sonnet-4-6'),
-    inspiration_reference_images: z.array(z.string()).max(4).optional(),
-    inspiration_reference_model: z.enum([
-        'claude-sonnet-4-6',
-        'claude-opus-4-6',
-        'claude-opus-4-7'
-    ]).optional().default('claude-sonnet-4-6'),
-    layout2image_variant: z.enum([
-        'opus_4_7',
-        'separate_image_layer',
-        'bbox_aware'
-    ]).optional(),
-    magic_prompt_option: zMagicPromptOption.optional(),
-    magic_prompt_system_prompt_config_id: z.string().optional(),
-    prompt: z.string(),
-    rendering_speed: zRenderingSpeed.optional(),
-    resolution: zResolutionV4Layout.optional(),
-    response_type: z.enum([
-        'layered',
-        'url',
-        'binary',
-        'html'
-    ]).optional().default('layered'),
-    seed: z.int().nullish()
 });
 
 export const zResolutionV4ImageToImage = z.enum([
@@ -904,39 +991,20 @@ export const zGenerateImageRequestV4Im2Im = z.object({
     additional_images: z.array(z.string()).max(4).optional(),
     enable_copyright_detection: z.boolean().nullish(),
     image: z.string(),
-    magic_prompt_option: zMagicPromptOption.optional(),
+    magic_prompt_option: zMagicPromptOptionUnlisted.optional(),
     magic_prompt_system_prompt_config_id: z.string().optional(),
     prompt: z.string().optional(),
-    rendering_speed: zRenderingSpeed.optional(),
+    rendering_speed: zRenderingSpeedUnlisted.optional(),
     resolution: zResolutionV4ImageToImage.optional(),
-    seed: zSeed.optional()
+    seed: zSeedUnlisted.optional()
 });
-
-export const zImageGenerationObjectV4Layout = z.object({
-    is_image_safe: z.boolean(),
-    prompt: z.string(),
-    resolution: zResolutionV4Layout,
-    seed: z.int().gte(0).lte(2147483647),
-    url: z.url().nullish()
-});
-
-export const zImageGenerationResponseV4Layout = z.object({
-    created: z.iso.datetime({ offset: true }),
-    data: z.array(zImageGenerationObjectV4Layout),
-    response_type: z.enum(['url']).optional()
-});
-
-export const zPostGenerateDesignV4200Response = z.discriminatedUnion('response_type', [
-    zLayeredImageGenerationResponseV3.extend({ response_type: z.literal('layered') }),
-    zImageGenerationResponseV4Layout.extend({ response_type: z.literal('url') })
-]);
 
 export const zGenerateImageRequestV4Stable = z.object({
-    json_prompt: zV4JsonPrompt.optional(),
-    resolution: zResolutionV4.optional(),
+    json_prompt: zV4JsonPromptUnlisted.optional(),
+    resolution: zResolutionV4Unlisted.optional(),
     seed: z.int().nullish(),
     text_prompt: z.string().optional(),
-    version: z.enum(['stable_may29']).optional()
+    version: z.enum(['stable_may29']).nullish()
 });
 
 export const zImageGenerationObjectV4ImageToImage = z.object({
@@ -979,6 +1047,47 @@ export const zMagicPromptV4Request = z.object({
     text_prompt: z.string()
 });
 
+export const zV4ObjPromptElementType = z.enum(['obj']);
+
+export const zV4TextPromptElementType = z.enum(['text']);
+
+export const zV4PromptElement = z.union([
+    z.object({
+        bbox: z.array(z.int().gte(0).lte(1000)).optional(),
+        color_palette: z.array(z.string().regex(/^#[0-9a-fA-F]{6}$/)).optional(),
+        desc: z.string(),
+        type: zV4ObjPromptElementType
+    }),
+    z.object({
+        bbox: z.array(z.int().gte(0).lte(1000)).optional(),
+        color_palette: z.array(z.string().regex(/^#[0-9a-fA-F]{6}$/)).optional(),
+        desc: z.string(),
+        text: z.string(),
+        type: zV4TextPromptElementType
+    })
+]);
+
+export const zV4CompositionalDeconstruction = z.object({
+    background: z.string(),
+    elements: z.array(zV4PromptElement)
+});
+
+export const zV4StyleDescription = z.object({
+    aesthetics: z.string().optional(),
+    art_style: z.string().optional(),
+    color_palette: z.array(z.string().regex(/^#[0-9a-fA-F]{6}$/)).optional(),
+    lighting: z.string().optional(),
+    medium: z.string().optional(),
+    photo: z.string().optional()
+});
+
+export const zV4JsonPrompt = z.object({
+    compositional_deconstruction: zV4CompositionalDeconstruction,
+    high_level_description: z.string(),
+    style_description: zV4StyleDescription.optional(),
+    tags: z.array(z.string()).optional()
+});
+
 export const zMagicPromptV4Response = z.object({
     aspect_ratio: zAspectRatioV4,
     json_prompt: zV4JsonPrompt
@@ -1004,17 +1113,25 @@ export const zTrainModelV4AdvancedRequest = z.object({
 export const zGenerateImageRequestV4 = z.object({
     custom_model_uri: z.string().optional(),
     enable_copyright_detection: z.boolean().nullish(),
-    json_prompt: zV4JsonPrompt.optional(),
+    json_prompt: zV4JsonPromptUnlisted.optional(),
     magic_prompt_system_prompt_config_id: z.string().optional(),
-    rendering_speed: zRenderingSpeed.optional(),
-    resolution: zResolutionV4.optional(),
+    rendering_speed: zRenderingSpeedUnlisted.optional(),
+    resolution: zResolutionV4Unlisted.optional(),
     seed: z.int().nullish(),
     text_prompt: z.string().optional()
 });
 
-export const zLayerizeLogosRequest = z.object({
+export const zPostLayerizeLogosMultipartBody = z.object({
     design_image: z.string(),
     reference_images: z.array(z.string())
+});
+
+export const zImageLayerV3 = z.object({
+    height: z.int(),
+    ref_id: z.string().optional(),
+    width: z.int(),
+    x: z.int(),
+    y: z.int()
 });
 
 export const zLayerizeLogosResponse = z.object({
@@ -1026,8 +1143,8 @@ export const zGenerateImageRequestPImage = z.object({
     enable_copyright_detection: z.boolean().nullish(),
     magic_prompt_system_prompt_config_id: z.string().optional(),
     prompt: z.string(),
-    prompt_upsampling: zMagicPromptOption.optional(),
-    resolution: zResolutionV4.optional(),
+    prompt_upsampling: zMagicPromptOptionUnlisted.optional(),
+    resolution: zResolutionV4Unlisted.optional(),
     seed: z.int().nullish()
 });
 
@@ -1051,6 +1168,163 @@ export const zProvenanceVerifyResponse = z.object({
 export const zSnapMaskRequest = z.object({
     image: z.string(),
     mask: z.string()
+});
+
+export const zThreeDGeneratePostGenerateThreeDAutoMultipartBody = z.object({
+    image: z.string().optional(),
+    pbr: z.boolean().optional().default(false),
+    prompt: z.string().min(1).max(1024).optional(),
+    texture: z.boolean().optional().default(true),
+    webhook_url: z.url().max(2048).optional()
+});
+
+export const zGenerateThreeDResponse = z.object({
+    created: z.iso.datetime({ offset: true }),
+    generation_id: z.string()
+});
+
+export const zGenerationRejectReason = z.enum([
+    'insufficient_funds',
+    'subscription_required',
+    'daily_limit',
+    'priority_credit_required',
+    'inflight_limit',
+    'feature_limit',
+    'app_user_limit',
+    'guest_limit',
+    'ip_limit',
+    'guest_capacity'
+]);
+
+export const zGenerationErrorResponseTaskCompletionSpeed = z.enum(['fast', 'slow']);
+
+export const zGenerationErrorResponse = z.object({
+    error: z.string(),
+    max_inflight_requests: z.int().gte(1).optional(),
+    reject_reason: zGenerationRejectReason,
+    task_completion_speed: zGenerationErrorResponseTaskCompletionSpeed.optional()
+});
+
+export const zThreeDGenerateType = z.enum(['Normal', 'Geometry']).default('Normal');
+
+export const zThreeDGeneratePostGenerateThreeDHunyuan3D31ProMultipartBody = z.object({
+    back_image: z.string().optional(),
+    bottom_image: z.string().optional(),
+    enable_pbr: z.boolean().optional().default(false),
+    face_count: z.int().gte(3000).lte(1500000).optional(),
+    front_image: z.string().optional(),
+    generate_type: zThreeDGenerateType.optional().default('Normal'),
+    left_front_image: z.string().optional(),
+    left_image: z.string().optional(),
+    prompt: z.string().min(2).max(1024).optional(),
+    right_front_image: z.string().optional(),
+    right_image: z.string().optional(),
+    top_image: z.string().optional(),
+    webhook_url: z.url().max(2048).optional()
+});
+
+export const zThreeDGeneratePostGenerateThreeDHunyuan3D31RapidMultipartBody = z.object({
+    enable_geometry: z.boolean().optional().default(false),
+    enable_pbr: z.boolean().optional().default(false),
+    image: z.string().optional(),
+    prompt: z.string().min(2).max(200).optional(),
+    webhook_url: z.url().max(2048).optional()
+});
+
+export const zMeshyGeometryResolution = z.enum([
+    'standard',
+    '2k',
+    '4k'
+]).default('standard');
+
+export const zMeshyOriginAt = z.enum(['bottom', 'center']).default('bottom');
+
+export const zMeshyPoseMode = z.enum(['a-pose', 't-pose']);
+
+export const zMeshyTextureModel = z.enum(['meshy-7', 'meshy-n1']).default('meshy-7');
+
+export const zMeshyTextureResolution = z.enum([
+    '2k',
+    '4k',
+    '8k'
+]).default('2k');
+
+export const zThreeDGeneratePostGenerateThreeDMeshy75MultipartBody = z.object({
+    additional_views: z.array(z.string()).optional(),
+    auto_size: z.boolean().optional().default(false),
+    decimation_mode: z.int().gte(1).lte(4).optional(),
+    enable_pbr: z.boolean().optional().default(false),
+    geometry_resolution: zMeshyGeometryResolution.optional().default('standard'),
+    image: z.string().optional(),
+    image_enhancement: z.boolean().optional().default(true),
+    origin_at: zMeshyOriginAt.optional().default('bottom'),
+    pose_mode: zMeshyPoseMode.optional(),
+    prompt: z.string().min(1).max(800).optional(),
+    should_remesh: z.boolean().optional().default(false),
+    should_texture: z.boolean().optional().default(true),
+    target_polycount: z.int().gte(100).lte(300000).optional(),
+    texture_image: z.string().optional(),
+    texture_model: zMeshyTextureModel.optional().default('meshy-7'),
+    texture_prompt: z.string().min(1).max(800).optional(),
+    texture_resolution: zMeshyTextureResolution.optional().default('2k'),
+    webhook_url: z.url().max(2048).optional()
+});
+
+export const zSeed3dGeometryDetail = z.enum(['smooth', 'micro']);
+
+export const zSeed3dGeometryQuality = z.enum([
+    'low',
+    'medium',
+    'high',
+    'xhigh',
+    'ultra'
+]).default('medium');
+
+export const zV23dGenerateSeed3D3PostRequestBodyContentMultipartFormDataSchemaTextureSize = z.enum(['4096', '8192']);
+
+export const zThreeDGeneratePostGenerateThreeDSeed3D3MultipartBody = z.object({
+    back_image: z.string().optional(),
+    bottom_image: z.string().optional(),
+    face_count: z.int().gte(10000).lte(3500000).optional(),
+    front_image: z.string().optional(),
+    geometry_detail: zSeed3dGeometryDetail.optional(),
+    geometry_quality: zSeed3dGeometryQuality.optional().default('medium'),
+    left_image: z.string().optional(),
+    right_image: z.string().optional(),
+    texture: z.boolean().optional().default(true),
+    texture_size: zV23dGenerateSeed3D3PostRequestBodyContentMultipartFormDataSchemaTextureSize.optional().default('4096'),
+    top_image: z.string().optional(),
+    webhook_url: z.url().max(2048).optional()
+});
+
+export const zThreeDQuality = z.enum(['standard', 'detailed']).default('standard');
+
+export const zTripoOrientation = z.enum(['default', 'align_image']).default('default');
+
+export const zTripoTextureAlignment = z.enum(['original_image', 'geometry']).default('original_image');
+
+export const zThreeDGeneratePostGenerateThreeDTripo31MultipartBody = z.object({
+    auto_size: z.boolean().optional().default(false),
+    back_image: z.string().optional(),
+    enable_image_autofix: z.boolean().optional().default(false),
+    export_uv: z.boolean().optional().default(true),
+    face_limit: z.int().gte(500).lte(20000).optional(),
+    front_image: z.string().optional(),
+    generate_parts: z.boolean().optional().default(false),
+    geometry_quality: zThreeDQuality.optional().default('standard'),
+    left_image: z.string().optional(),
+    model_seed: z.int().gte(1).lte(20240919).optional(),
+    negative_prompt: z.string().min(1).max(255).optional(),
+    orientation: zTripoOrientation.optional().default('default'),
+    pbr: z.boolean().optional().default(false),
+    prompt: z.string().min(1).max(1024).optional(),
+    right_image: z.string().optional(),
+    smart_low_poly: z.boolean().optional().default(false),
+    texture: z.boolean().optional().default(true),
+    texture_alignment: zTripoTextureAlignment.optional().default('original_image'),
+    texture_quality: zThreeDQuality.optional().default('standard'),
+    texture_seed: z.int().gte(0).lte(20240919).optional(),
+    webhook_url: z.url().max(2048).optional()
 });
 
 export const zAccountApiKeyStatus = z.enum([
@@ -1109,11 +1383,17 @@ export const zListAccountInvoicesResponse = z.object({
     invoices: z.array(zAccountInvoice)
 });
 
+export const zV2AccountUsageGetParametersBucketWidth = z.enum(['1d', '1h']).default('1d');
+
+export const zV2AccountUsageGetParametersSourcesSchemaItems = z.enum(['api', 'app']);
+
 export const zAccountUsageBilledUnits = z.object({
     quantity: z.string(),
     unit: z.string(),
     unit_price: z.string()
 });
+
+export const zAccountUsageLineItemSource = z.enum(['api', 'app']);
 
 export const zAccountUsageLineItem = z.object({
     api_key: zAccountUsageApiKey.optional(),
@@ -1124,7 +1404,7 @@ export const zAccountUsageLineItem = z.object({
     dimensions: z.record(z.string(), z.string()).optional(),
     endpoint: z.string(),
     product: z.string(),
-    source: z.enum(['api', 'app']),
+    source: zAccountUsageLineItemSource,
     user_email: z.string().nullish()
 });
 
@@ -1148,7 +1428,7 @@ export const zAttributeInfo = z.object({
 });
 
 export const zAssetReferenceUsageItem = z.object({
-    asset_identifier: zAssetIdentifier,
+    asset_identifier: zAssetIdentifierUnlisted,
     attributes: z.array(zAttributeInfo).optional(),
     collection_id: z.string().nullish(),
     collection_name: z.string().nullish(),
@@ -1163,11 +1443,333 @@ export const zAssetReferenceUsageResponse = z.object({
     next_cursor: z.string().nullable()
 });
 
+export const zEditWorkflowPostTextLayerizerMultipartBody = z.object({
+    async: z.boolean().optional().default(false),
+    font_candidate_files: z.array(z.string()).optional(),
+    font_ids: z.array(z.string()).optional(),
+    image: z.string(),
+    prompt: z.string().max(10000).nullish(),
+    seed: z.int().gte(0).lte(2147483647).optional(),
+    webhook_url: z.url().max(2048).optional()
+});
+
+export const zLayerizeAssetIdentifierAssetType = z.enum(['RESPONSE', 'UPLOAD']);
+
+export const zLayerizeAssetIdentifier = z.object({
+    asset_id: z.string(),
+    asset_type: zLayerizeAssetIdentifierAssetType
+});
+
+export const zLayerizeCanvas = z.object({
+    height: z.int().gte(1),
+    width: z.int().gte(1)
+});
+
+export const zLayerizeBox = z.object({
+    height: z.number().gte(0),
+    width: z.number().gte(0),
+    x: z.number(),
+    y: z.number()
+});
+
+export const zLayerizeImageSource = z.object({
+    asset_identifier: zLayerizeAssetIdentifier,
+    url: z.url().optional()
+});
+
+export const zLayerizeDocumentLayersInnerDiscriminatorMappingTextBlendMode = z.enum([
+    'normal',
+    'multiply',
+    'screen',
+    'overlay',
+    'darken',
+    'lighten'
+]);
+
+export const zLayerizeGradientStop = z.object({
+    color: z.string(),
+    position: z.number().gte(0).lte(1)
+});
+
+export const zLayerizeTextLayerFill = z.union([
+    z.object({
+        color: z.string(),
+        type: z.enum(['solid'])
+    }),
+    z.object({
+        angle_deg: z.number(),
+        stops: z.array(zLayerizeGradientStop),
+        type: z.enum(['gradient'])
+    })
+]);
+
+export const zLayerizeFontStyle = z.enum([
+    'normal',
+    'italic',
+    'oblique'
+]);
+
+export const zLayerizeFont = z.object({
+    family: z.string(),
+    file_url: z.url().optional(),
+    horizontal_scale: z.number().gte(0).optional().default(1),
+    size_px: z.number().gte(0),
+    style: zLayerizeFontStyle,
+    weight: z.int().gte(100).lte(900)
+});
+
+export const zLayerizeTextLayoutAlignment = z.enum([
+    'left',
+    'center',
+    'right',
+    'justify'
+]);
+
+export const zLayerizeTextLayoutResizeMode = z.enum([
+    'auto_width',
+    'auto_height',
+    'fixed'
+]);
+
+export const zLayerizeTextLayoutTextTransform = z.enum([
+    'none',
+    'uppercase',
+    'lowercase'
+]);
+
+export const zLayerizeTextLayoutVerticalAlignment = z.enum([
+    'top',
+    'middle',
+    'bottom'
+]);
+
+export const zLayerizeTextLayout = z.object({
+    alignment: zLayerizeTextLayoutAlignment,
+    letter_spacing_em: z.number().optional(),
+    line_height: z.number().optional(),
+    resize_mode: zLayerizeTextLayoutResizeMode.optional(),
+    text_indent_px: z.number().optional(),
+    text_transform: zLayerizeTextLayoutTextTransform.optional(),
+    vertical_alignment: zLayerizeTextLayoutVerticalAlignment.optional()
+});
+
+export const zLayerizeShadow = z.object({
+    blur_px: z.number().gte(0),
+    color: z.string(),
+    offset_x_px: z.number(),
+    offset_y_px: z.number()
+});
+
+export const zLayerizePoint = z.object({
+    x: z.number(),
+    y: z.number()
+});
+
+export const zLayerizeTextLayerShape = z.union([
+    z.object({
+        center_x: z.number(),
+        center_y: z.number(),
+        inward: z.boolean(),
+        middle_angle: z.number(),
+        radius: z.number().gte(0),
+        type: z.enum(['arc'])
+    }),
+    z.object({
+        lean: z.number().gte(0).lte(1),
+        points: z.array(zLayerizePoint),
+        type: z.enum(['path'])
+    }),
+    z.object({
+        bottom: z.array(zLayerizePoint),
+        top: z.array(zLayerizePoint),
+        type: z.enum(['envelope'])
+    })
+]);
+
+export const zLayerizeTextSpanFormattingItems = z.enum([
+    'bold',
+    'italic',
+    'underline',
+    'strikethrough',
+    'all_caps',
+    'small_caps',
+    'superscript',
+    'subscript'
+]);
+
+export const zLayerizeTextSpan = z.object({
+    color: z.string().optional(),
+    formatting: z.array(zLayerizeTextSpanFormattingItems).optional(),
+    text: z.string()
+});
+
+export const zLayerizeStroke = z.object({
+    color: z.string(),
+    width_px: z.number().gte(0)
+});
+
+export const zLayerizeBorderSideStyle = z.enum([
+    'solid',
+    'dashed',
+    'dotted'
+]);
+
+export const zLayerizeBorderSide = z.object({
+    color: z.string(),
+    style: zLayerizeBorderSideStyle,
+    width_px: z.number().gte(0)
+});
+
+export const zLayerizeContainerStyle = z.object({
+    background_color: z.string().optional(),
+    border: z.record(z.string(), zLayerizeBorderSide).optional(),
+    border_radius_px: z.number().gte(0).optional(),
+    box_shadow: zLayerizeShadow.optional(),
+    opacity: z.number().gte(0).lte(1).optional()
+});
+
+export const zLayerizeDocumentLayersInner = z.union([
+    z.object({
+        box: zLayerizeBox,
+        id: z.string(),
+        image: zLayerizeImageSource,
+        rotation: z.number().optional(),
+        type: z.enum(['image'])
+    }),
+    z.object({
+        blend_mode: zLayerizeDocumentLayersInnerDiscriminatorMappingTextBlendMode.optional(),
+        box: zLayerizeBox,
+        fill: zLayerizeTextLayerFill,
+        font: zLayerizeFont,
+        id: z.string(),
+        layout: zLayerizeTextLayout,
+        opacity: z.number().gte(0).lte(1).optional(),
+        rotation: z.number().optional(),
+        shadows: z.array(zLayerizeShadow).optional(),
+        shape: zLayerizeTextLayerShape.optional(),
+        spans: z.array(zLayerizeTextSpan).optional(),
+        strokes: z.array(zLayerizeStroke).optional(),
+        svg_url: z.url().optional(),
+        text: z.string(),
+        type: z.enum(['text'])
+    }),
+    z.object({
+        box: zLayerizeBox,
+        id: z.string(),
+        rotation: z.number().optional(),
+        style: zLayerizeContainerStyle,
+        type: z.enum(['container'])
+    })
+]);
+
+export const zLayerizeDocumentSchemaVersion = z.enum(['1']);
+
+export const zLayerizeDocument = z.object({
+    canvas: zLayerizeCanvas,
+    layers: z.array(zLayerizeDocumentLayersInner),
+    schema_version: zLayerizeDocumentSchemaVersion
+});
+
+export const zLayerizedImageLayer = z.object({
+    height: z.int(),
+    url: z.url(),
+    width: z.int(),
+    x: z.int(),
+    y: z.int()
+});
+
+export const zLayerizedTextBlockAlignment = z.enum([
+    'left',
+    'center',
+    'right'
+]);
+
+export const zLayerizedTextBlockFormattingItems = z.enum([
+    'bold',
+    'italic',
+    'underline',
+    'strikethrough',
+    'all_caps',
+    'small_caps',
+    'superscript',
+    'subscript'
+]);
+
+export const zLayerizedTextBlockRole = z.enum([
+    'heading',
+    'subheading',
+    'body',
+    'caption'
+]);
+
+export const zTextColorSpan = z.object({
+    color: z.string().regex(/^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$/),
+    text: z.string()
+});
+
+export const zLayerizedTextBlock = z.object({
+    alignment: zLayerizedTextBlockAlignment,
+    angle: z.number().optional().default(0),
+    color: z.string().regex(/^#[0-9A-Fa-f]{6}$/).nullish(),
+    font_alternatives: z.array(z.string()).nullish(),
+    font_name: z.string().nullish(),
+    font_size: z.int().nullish(),
+    formatting: z.array(zLayerizedTextBlockFormattingItems),
+    height: z.int(),
+    layer_id: z.string(),
+    line_height: z.number().nullish(),
+    role: zLayerizedTextBlockRole.nullish(),
+    spans: z.array(zTextColorSpan).nullish(),
+    text: z.string(),
+    width: z.int(),
+    x: z.int(),
+    y: z.int()
+});
+
+export const zTextLayerizerResultObject = z.object({
+    asset_identifier: zLayerizeAssetIdentifier.optional(),
+    base_image_url: z.url().nullish(),
+    document: zLayerizeDocument.optional(),
+    html_url: z.url().nullish(),
+    image_layers: z.array(zLayerizedImageLayer).optional(),
+    is_image_safe: z.boolean(),
+    layered_asset_id: z.string().optional(),
+    layerize_id: z.string().optional(),
+    object_type: z.enum(['layerized_design.generation']).optional(),
+    resolution: z.string().optional(),
+    seed: z.int().gte(0).lte(2147483647),
+    svg_url: z.url().optional(),
+    text_blocks: z.array(zLayerizedTextBlock).optional(),
+    url: z.url().nullish()
+});
+
+export const zTextLayerizerResponse = z.object({
+    data: z.array(zTextLayerizerResultObject).optional(),
+    generation_id: z.string()
+});
+
+export const zIdeogram46LayerizeResolutionTier = z.enum([
+    '1k',
+    '2k',
+    'auto',
+    'source'
+]).default('auto');
+
+export const zEditWorkflowPostLayerizeDesignAutoMultipartBody = z.object({
+    async: z.boolean().optional().default(false),
+    editable_text: z.boolean().optional().default(false),
+    image: z.string(),
+    prompt: z.string().max(2048).nullish(),
+    resolution_tier: zIdeogram46LayerizeResolutionTier.optional().default('auto'),
+    seed: z.int().gte(0).lte(2147483647).optional(),
+    webhook_url: z.url().max(2048).optional()
+});
+
 export const zLayerizeDesignIdeogramV3Request = z.object({
     async: z.boolean().optional().default(false),
     font_candidate_files: z.array(z.string()).optional(),
     image: z.string().optional(),
-    image_asset_identifier: zAssetIdentifier.optional(),
+    image_asset_identifier: zAssetIdentifierUnlisted.optional(),
     private: z.boolean().nullish(),
     prompt: z.string().max(10000).nullish(),
     seed: z.int().gte(0).lte(2147483647).optional(),
@@ -1175,35 +1777,53 @@ export const zLayerizeDesignIdeogramV3Request = z.object({
     webhook_url: z.url().max(2048).optional()
 });
 
+export const zPostLayerizeDesignIdeogramV3MultipartBody = z.object({
+    async: z.boolean().optional().default(false),
+    font_candidate_files: z.array(z.string()).optional(),
+    image: z.string().optional(),
+    image_asset_identifier: zAssetIdentifierUnlisted.optional(),
+    private: z.boolean().nullish(),
+    prompt: z.string().max(10000).nullish(),
+    seed: z.int().gte(0).lte(2147483647).optional(),
+    target_collection_id: z.string().optional(),
+    webhook_url: z.url().max(2048).optional()
+});
+
+export const zDetectedTextBlockAlignment = z.enum([
+    'left',
+    'center',
+    'right'
+]);
+
+export const zDetectedTextBlockFormattingItems = z.enum([
+    'bold',
+    'italic',
+    'underline',
+    'strikethrough',
+    'all_caps',
+    'small_caps',
+    'superscript',
+    'subscript'
+]);
+
+export const zDetectedTextBlockRole = z.enum([
+    'heading',
+    'subheading',
+    'body',
+    'caption'
+]);
+
 export const zDetectedTextBlock = z.object({
-    alignment: z.enum([
-        'left',
-        'center',
-        'right'
-    ]),
+    alignment: zDetectedTextBlockAlignment,
     angle: z.number().optional().default(0),
     color: z.string().regex(/^#[0-9A-Fa-f]{6}$/).nullish(),
     font_alternatives: z.array(z.string()).nullish(),
     font_name: z.string().nullish(),
     font_size: z.int().nullish(),
-    formatting: z.array(z.enum([
-        'bold',
-        'italic',
-        'underline',
-        'strikethrough',
-        'all_caps',
-        'small_caps',
-        'superscript',
-        'subscript'
-    ])),
+    formatting: z.array(zDetectedTextBlockFormattingItems),
     height: z.int(),
     line_height: z.number().nullish(),
-    role: z.enum([
-        'heading',
-        'subheading',
-        'body',
-        'caption'
-    ]).optional(),
+    role: zDetectedTextBlockRole.nullish(),
     text: z.string(),
     width: z.int(),
     x: z.int(),
@@ -1213,7 +1833,7 @@ export const zDetectedTextBlock = z.object({
 export const zLayerizedImageObject = z.object({
     base_image_url: z.url().nullish(),
     is_image_safe: z.boolean(),
-    object_type: z.enum(['layerized_image']),
+    object_type: z.enum(['layerized_image']).optional(),
     resolution: z.string(),
     seed: z.int().gte(0).lte(2147483647),
     text_blocks: z.array(zDetectedTextBlock),
@@ -1226,76 +1846,215 @@ export const zLayerizeDesignIdeogramV3Response = z.object({
     seed: z.int().gte(0).lte(2147483647)
 });
 
-export const zGenerationRejectReason = z.enum([
-    'insufficient_funds',
-    'subscription_required',
-    'daily_limit',
-    'priority_credit_required',
-    'inflight_limit',
-    'feature_limit'
+export const zAssetIdentifier = z.object({
+    asset_id: z.string(),
+    asset_type: zAssetType,
+    collection_id: z.string().length(22).regex(/^[A-Za-z0-9_-]{22}$/).optional()
+});
+
+export const zDesignPostLayerizeDesignIdeogram46LayerizeMultipartBody = z.object({
+    async: z.boolean().optional().default(false),
+    editable_text: z.boolean().optional().default(false),
+    image: z.string().optional(),
+    image_asset_identifier: zAssetIdentifier.optional(),
+    private: z.boolean().nullish(),
+    prompt: z.string().max(2048).optional(),
+    resolution_tier: zIdeogram46LayerizeResolutionTier.optional().default('auto'),
+    target_collection_id: z.string().optional(),
+    webhook_url: z.url().max(2048).optional()
+});
+
+export const zNanoBanana3AspectRatio = z.enum([
+    'auto',
+    '1:1',
+    '3:2',
+    '2:3',
+    '4:3',
+    '3:4',
+    '5:4',
+    '4:5',
+    '16:9',
+    '9:16',
+    '21:9',
+    '4:1',
+    '1:4',
+    '8:1',
+    '1:8'
+]).default('auto');
+
+export const zV2DesignLayerizeNanoBanana3PostRequestBodyContentMultipartFormDataSchemaResolutionTier = z.enum(['1K', '2K']).default('2K');
+
+export const zDesignPostLayerizeDesignNanoBanana3MultipartBody = z.object({
+    aspect_ratio: zNanoBanana3AspectRatio.optional().default('auto'),
+    async: z.boolean().optional().default(false),
+    editable_text: z.boolean().optional().default(false),
+    image: z.string().optional(),
+    prompt: z.string().max(10000).optional(),
+    resolution_tier: zV2DesignLayerizeNanoBanana3PostRequestBodyContentMultipartFormDataSchemaResolutionTier.optional().default('2K'),
+    webhook_url: z.url().max(2048).optional()
+});
+
+export const zSeedreamLayerizeResolutionTier = z.enum([
+    '1K',
+    '1.5K',
+    '2K',
+    'auto'
+]).default('auto');
+
+export const zDesignPostLayerizeDesignSeedream50FlashMultipartBody = z.object({
+    async: z.boolean().optional().default(false),
+    image: z.string(),
+    prompt: z.string().max(3000).optional(),
+    resolution_tier: zSeedreamLayerizeResolutionTier.optional().default('auto'),
+    webhook_url: z.url().max(2048).optional()
+});
+
+export const zSeedreamLayerize50ProResolutionTier = z.enum([
+    '1K',
+    '2K',
+    'auto'
+]).default('auto');
+
+export const zDesignPostLayerizeDesignSeedream50ProMultipartBody = z.object({
+    async: z.boolean().optional().default(false),
+    image: z.string(),
+    prompt: z.string().max(3000).optional(),
+    resolution_tier: zSeedreamLayerize50ProResolutionTier.optional().default('auto'),
+    webhook_url: z.url().max(2048).optional()
+});
+
+export const zDesignPostLayerizeDesignSeedream55MultipartBody = z.object({
+    async: z.boolean().optional().default(false),
+    editable_text: z.boolean().optional().default(false),
+    image: z.string(),
+    prompt: z.string().max(3000).optional(),
+    resolution_tier: zSeedreamLayerizeResolutionTier.optional().default('auto'),
+    webhook_url: z.url().max(2048).optional()
+});
+
+export const zGenerationResponseDataInnerDiscriminatorMappingSvgGenerationMimeType = z.enum(['image/svg+xml']);
+
+export const zImageJudgmentBox = z.object({
+    x0: z.int(),
+    x1: z.int(),
+    y0: z.int(),
+    y1: z.int()
+});
+
+export const zImageJudgmentIssueCategory = z.enum([
+    'bodies_hands',
+    'product_built',
+    'product_look',
+    'logo_text',
+    'scene_geometry',
+    'lighting_realism',
+    'image_quality',
+    'edit_leftovers',
+    'other'
 ]);
 
-export const zGenerationErrorResponse = z.object({
-    error: z.string(),
-    max_inflight_requests: z.int().gte(1).optional(),
-    reject_reason: zGenerationRejectReason,
-    task_completion_speed: z.enum(['fast', 'slow']).optional()
+export const zImageJudgmentIssueSeverity = z.enum([
+    'obvious',
+    'subtle',
+    'acceptable'
+]);
+
+export const zImageJudgmentIssue = z.object({
+    box: zImageJudgmentBox.optional(),
+    category: zImageJudgmentIssueCategory,
+    confidence: z.number().gte(0).lte(1),
+    reason: z.string(),
+    severity: zImageJudgmentIssueSeverity
 });
 
-export const zImageObjectWithoutPromptOrSeed = z.object({
-    asset_id: z.string().nullish(),
-    is_image_safe: z.boolean(),
-    object_type: z.enum(['image.without-prompt-or-seed']),
-    resolution: z.string(),
-    url: z.url().nullish()
-});
+export const zGenerationResponseDataInnerDiscriminatorMapping3dGenerationFormat = z.enum(['glb']);
 
-export const zSvgGenerationObject = z.object({
-    asset_id: z.string(),
-    height: z.int().gte(1),
-    mime_type: z.enum(['image/svg+xml']),
-    object_type: z.enum(['svg.generation']),
-    url: z.url(),
-    width: z.int().gte(1)
-});
+export const zGenerationResponseDataInner = z.union([
+    z.object({
+        asset_id: z.string().nullish(),
+        is_image_safe: z.boolean(),
+        object_type: z.enum(['image.without-prompt-or-seed']),
+        resolution: z.string(),
+        url: z.url().nullish()
+    }),
+    z.object({
+        asset_id: z.string(),
+        height: z.int().gte(1),
+        mime_type: zGenerationResponseDataInnerDiscriminatorMappingSvgGenerationMimeType,
+        object_type: z.enum(['svg.generation']),
+        url: z.url(),
+        width: z.int().gte(1)
+    }),
+    z.object({
+        asset_id: z.string().nullish(),
+        is_image_safe: z.boolean(),
+        object_type: z.enum(['image.generation']).optional(),
+        prompt: z.string(),
+        resolution: z.string(),
+        seed: z.int().gte(0).lte(2147483647),
+        url: z.url().nullish()
+    }),
+    z.object({
+        aspect_ratio: z.string(),
+        asset_id: z.string().optional(),
+        duration: z.int(),
+        object_type: z.enum(['video.generation']),
+        prompt: z.string(),
+        resolution: z.string(),
+        url: z.url().nullish()
+    }),
+    z.object({
+        base_image_url: z.url().nullish(),
+        is_image_safe: z.boolean(),
+        object_type: z.enum(['layerized_image']),
+        resolution: z.string(),
+        seed: z.int().gte(0).lte(2147483647),
+        text_blocks: z.array(zDetectedTextBlock),
+        url: z.url().nullish()
+    }),
+    z.object({
+        asset_identifier: zLayerizeAssetIdentifier.optional(),
+        base_image_url: z.url().nullish(),
+        document: zLayerizeDocument.optional(),
+        html_url: z.url().nullish(),
+        image_layers: z.array(zLayerizedImageLayer).optional(),
+        is_image_safe: z.boolean(),
+        layered_asset_id: z.string().optional(),
+        layerize_id: z.string().optional(),
+        object_type: z.enum(['layerized_design.generation']),
+        resolution: z.string().optional(),
+        seed: z.int().gte(0).lte(2147483647),
+        svg_url: z.url().optional(),
+        text_blocks: z.array(zLayerizedTextBlock).optional(),
+        url: z.url().nullish()
+    }),
+    z.object({
+        issues: z.array(zImageJudgmentIssue),
+        judge_version: z.int(),
+        note: z.string().optional(),
+        object_type: z.enum(['image_judgment.result'])
+    }),
+    z.object({
+        asset_id: z.string(),
+        format: zGenerationResponseDataInnerDiscriminatorMapping3dGenerationFormat,
+        object_type: z.enum(['3d.generation']),
+        prompt: z.string().nullish(),
+        url: z.url()
+    }),
+    z.object({
+        asset_id: z.string(),
+        object_type: z.enum(['text.generation']),
+        prompt: z.string(),
+        text: z.string()
+    })
+]);
 
-export const zVideoObject = z.object({
-    aspect_ratio: z.string(),
-    duration: z.int(),
-    object_type: z.enum(['video.generation']).optional(),
-    prompt: z.string(),
-    resolution: z.string(),
-    url: z.url().nullish()
-});
+export const zGenerationResponseResponseType = z.enum(['url', 'text']);
 
-export const zTextColorSpan = z.object({
-    color: z.string().regex(/^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$/),
-    text: z.string()
-});
-
-export const zLayerizedTextBlock = zDetectedTextBlock.and(z.object({
-    layer_id: z.string(),
-    spans: z.array(zTextColorSpan).nullish()
-}));
-
-export const zTextLayerizerResultObject = z.object({
-    base_image_url: z.url().nullish(),
-    html_url: z.url().nullish(),
-    is_image_safe: z.boolean(),
-    object_type: z.enum(['layerized_design.generation']),
-    resolution: z.string(),
-    seed: z.int().gte(0).lte(2147483647),
-    text_blocks: z.array(zLayerizedTextBlock),
-    url: z.url().nullish()
-});
-
-export const zGenerationResponseDataInner = z.discriminatedUnion('object_type', [
-    zImageObjectWithoutPromptOrSeed.extend({ object_type: z.literal('image.without-prompt-or-seed') }),
-    zSvgGenerationObject.extend({ object_type: z.literal('svg.generation') }),
-    zImageGenerationObject.extend({ object_type: z.literal('image.generation') }),
-    zVideoObject.extend({ object_type: z.literal('video.generation') }),
-    zLayerizedImageObject.extend({ object_type: z.literal('layerized_image') }),
-    zTextLayerizerResultObject.extend({ object_type: z.literal('layerized_design.generation') })
+export const zGenerationResponseStatus = z.enum([
+    'pending',
+    'completed',
+    'failed'
 ]);
 
 export const zGenerationResponse = z.object({
@@ -1303,18 +2062,19 @@ export const zGenerationResponse = z.object({
     data: z.array(zGenerationResponseDataInner).optional(),
     failure_reason: z.string().optional(),
     generation_id: z.string(),
-    response_type: z.enum(['url']).optional(),
-    status: z.enum([
-        'pending',
-        'completed',
-        'failed'
-    ]),
+    response_type: zGenerationResponseResponseType.optional(),
+    status: zGenerationResponseStatus,
     usage_cost_usd_micros: z.coerce.bigint().gte(BigInt(0)).max(BigInt('9223372036854775807'), { error: 'Invalid value: Expected int64 to be <= 9223372036854775807' }).optional()
 });
 
 export const zDescribeImageIdeogramV3Request = z.object({
     image: z.string().optional(),
-    image_asset_identifier: zAssetIdentifier.optional()
+    image_asset_identifier: zAssetIdentifierUnlisted.optional()
+});
+
+export const zPostDescribeImageIdeogramV3MultipartBody = z.object({
+    image: z.string().optional(),
+    image_asset_identifier: zAssetIdentifierUnlisted.optional()
 });
 
 export const zGeneratedDescription = z.object({
@@ -1333,7 +2093,15 @@ export const zImageSafetyError = z.object({
 
 export const zDescribeImageIdeogramV4Request = z.object({
     image: z.string().optional(),
-    image_asset_identifier: zAssetIdentifier.optional(),
+    image_asset_identifier: zAssetIdentifierUnlisted.optional(),
+    include_bbox: z.boolean().optional().default(true),
+    include_style_descriptions: z.boolean().optional().default(false),
+    include_tags: z.boolean().optional().default(false)
+});
+
+export const zPostDescribeImageIdeogramV4MultipartBody = z.object({
+    image: z.string().optional(),
+    image_asset_identifier: zAssetIdentifierUnlisted.optional(),
     include_bbox: z.boolean().optional().default(true),
     include_style_descriptions: z.boolean().optional().default(false),
     include_tags: z.boolean().optional().default(false)
@@ -1345,7 +2113,7 @@ export const zDescribeImageIdeogramV4Response = z.object({
     json_prompt: zV4JsonPrompt
 });
 
-export const zMagicPromptMode = z.enum([
+export const zMagicPromptModeUnlisted = z.enum([
     'auto',
     'on',
     'off'
@@ -1355,9 +2123,9 @@ export const zGenerateImageV2AutoRequest = z.object({
     aspect_ratio: z.string().regex(/^(auto|[1-9][0-9]{0,4}x[1-9][0-9]{0,4})$/).optional().default('auto'),
     async: z.boolean().optional().default(false),
     category_id: z.string().length(22).regex(/^[A-Za-z0-9_-]{22}$/).optional(),
-    image_asset_identifiers: z.array(zAssetIdentifier).min(1).max(10).optional(),
+    image_asset_identifiers: z.array(zAssetIdentifierUnlisted).min(1).max(10).optional(),
     images: z.array(z.string()).max(10).optional(),
-    magic_prompt: zMagicPromptMode.optional(),
+    magic_prompt: zMagicPromptModeUnlisted.optional().default('auto'),
     negative_prompt: z.string().max(10000).optional(),
     num_images: z.int().gte(1).lte(8).optional().default(1),
     private: z.boolean().optional(),
@@ -1369,7 +2137,78 @@ export const zGenerateImageV2AutoRequest = z.object({
         '4k'
     ]).optional(),
     seed: z.int().gte(0).lte(2147483647).optional(),
-    style_reference_asset_identifiers: z.array(zAssetIdentifier).min(1).max(10).optional(),
+    style_reference_asset_identifiers: z.array(zAssetIdentifierUnlisted).min(1).max(10).optional(),
+    target_collection_id: z.string().optional()
+});
+
+export const zIdeogramColorPalettePresetName = z.enum([
+    'ember',
+    'fresh',
+    'jungle',
+    'magic',
+    'melon',
+    'mosaic',
+    'pastel',
+    'ultramarine'
+]);
+
+export const zIdeogramColorPaletteWithPresetName = z.object({
+    name: zIdeogramColorPalettePresetName
+});
+
+export const zColorPaletteMember = z.object({
+    color_hex: z.string().regex(/^#(?:[0-9a-fA-F]{3}){1,2}$/),
+    color_weight: z.number().gte(0.05).lte(1).optional()
+});
+
+export const zColorPaletteWithMembers = z.object({
+    members: z.array(zColorPaletteMember)
+});
+
+export const zIdeogramColorPalette = z.union([
+    zIdeogramColorPaletteWithPresetName,
+    zColorPaletteWithMembers
+]);
+
+export const zMagicPromptMode = z.enum([
+    'auto',
+    'on',
+    'off'
+]);
+
+export const zV2ImageGenerateAutoPostRequestBodyContentMultipartFormDataSchemaResolutionTier = z.enum([
+    '1k',
+    '2k',
+    '4k'
+]);
+
+export const zIdeogramV3StyleType = z.enum([
+    'auto',
+    'general',
+    'realistic',
+    'design',
+    'custom',
+    'fiction',
+    'stylized'
+]);
+
+export const zPostGenerateImageV2AutoMultipartBody = z.object({
+    aspect_ratio: z.string().regex(/^(auto|[1-9][0-9]{0,4}x[1-9][0-9]{0,4})$/).optional().default('auto'),
+    async: z.boolean().optional().default(false),
+    category_id: z.string().length(22).regex(/^[A-Za-z0-9_-]{22}$/).optional(),
+    color_palette: zIdeogramColorPalette.optional(),
+    image_asset_identifiers: z.array(zAssetIdentifierUnlisted).min(1).max(10).optional(),
+    images: z.array(z.string()).optional(),
+    magic_prompt: zMagicPromptMode.optional().default('auto'),
+    negative_prompt: z.string().max(10000).optional(),
+    num_images: z.int().gte(1).lte(8).optional().default(1),
+    private: z.boolean().optional(),
+    prompt: z.string().min(1).max(10000),
+    resolution: z.string().regex(/^[1-9][0-9]{1,4}x[1-9][0-9]{1,4}$/).optional(),
+    resolution_tier: zV2ImageGenerateAutoPostRequestBodyContentMultipartFormDataSchemaResolutionTier.optional(),
+    seed: z.int().gte(0).lte(2147483647).optional(),
+    style_reference_asset_identifiers: z.array(zAssetIdentifierUnlisted).min(1).max(10).optional(),
+    style_type: zIdeogramV3StyleType.optional(),
     target_collection_id: z.string().optional()
 });
 
@@ -1390,8 +2229,23 @@ export const zGenerateImageV2AutoResponse = z.object({
 export const zGenerateImageGptImage2Request = z.object({
     aspect_ratio: z.string().optional(),
     async: z.boolean().optional().default(false),
-    image_asset_identifiers: z.array(zAssetIdentifier).min(1).max(16).optional(),
+    image_asset_identifiers: z.array(zAssetIdentifierUnlisted).min(1).max(16).optional(),
     images: z.array(z.string()).max(16).optional(),
+    num_images: z.int().gte(1).lte(8).optional().default(1),
+    private: z.boolean().nullish(),
+    prompt: z.string().min(1).max(10000),
+    resolution: z.string().optional(),
+    seed: z.int().gte(0).lte(2147483647).optional(),
+    target_collection_id: z.string().optional(),
+    webhook_url: z.url().max(2048).optional()
+});
+
+export const zPostGenerateImageV2GptImage2MultipartBody = z.object({
+    aspect_ratio: z.string().optional().default('auto'),
+    async: z.boolean().optional().default(false),
+    image_asset_identifiers: z.array(zAssetIdentifierUnlisted).min(1).max(16).optional(),
+    images: z.array(z.string()).optional(),
+    mask: z.string().optional(),
     num_images: z.int().gte(1).lte(8).optional().default(1),
     private: z.boolean().nullish(),
     prompt: z.string().min(1).max(10000),
@@ -1415,7 +2269,7 @@ export const zGenerateImageGptImage25FlareRequest = z.object({
         'transparent',
         'opaque'
     ]).optional().default('auto'),
-    image_asset_identifiers: z.array(zAssetIdentifier).min(1).max(16).optional(),
+    image_asset_identifiers: z.array(zAssetIdentifierUnlisted).min(1).max(16).optional(),
     images: z.array(z.string()).max(16).optional(),
     mask: z.string().optional(),
     num_images: z.int().gte(1).lte(8).optional().default(1),
@@ -1427,6 +2281,36 @@ export const zGenerateImageGptImage25FlareRequest = z.object({
         'medium',
         'high'
     ]).optional().default('auto'),
+    resolution: z.string().optional(),
+    seed: z.int().gte(0).lte(2147483647).optional(),
+    target_collection_id: z.string().optional(),
+    webhook_url: z.url().max(2048).optional()
+});
+
+export const zV2ImageGenerateGptImage25FlarePostRequestBodyContentMultipartFormDataSchemaBackground = z.enum([
+    'auto',
+    'transparent',
+    'opaque'
+]).default('auto');
+
+export const zV2ImageGenerateGptImage25FlarePostRequestBodyContentMultipartFormDataSchemaQuality = z.enum([
+    'auto',
+    'low',
+    'medium',
+    'high'
+]).default('auto');
+
+export const zPostGenerateImageV2GptImage25FlareMultipartBody = z.object({
+    aspect_ratio: z.string().optional().default('auto'),
+    async: z.boolean().optional().default(false),
+    background: zV2ImageGenerateGptImage25FlarePostRequestBodyContentMultipartFormDataSchemaBackground.optional().default('auto'),
+    image_asset_identifiers: z.array(zAssetIdentifierUnlisted).min(1).max(16).optional(),
+    images: z.array(z.string()).optional(),
+    mask: z.string().optional(),
+    num_images: z.int().gte(1).lte(8).optional().default(1),
+    private: z.boolean().nullish(),
+    prompt: z.string().min(1).max(10000),
+    quality: zV2ImageGenerateGptImage25FlarePostRequestBodyContentMultipartFormDataSchemaQuality.optional().default('auto'),
     resolution: z.string().optional(),
     seed: z.int().gte(0).lte(2147483647).optional(),
     target_collection_id: z.string().optional(),
@@ -1447,7 +2331,7 @@ export const zGenerateImageGptImage25SunburstRequest = z.object({
         'transparent',
         'opaque'
     ]).optional().default('auto'),
-    image_asset_identifiers: z.array(zAssetIdentifier).min(1).max(16).optional(),
+    image_asset_identifiers: z.array(zAssetIdentifierUnlisted).min(1).max(16).optional(),
     images: z.array(z.string()).max(16).optional(),
     mask: z.string().optional(),
     num_images: z.int().gte(1).lte(8).optional().default(1),
@@ -1465,7 +2349,119 @@ export const zGenerateImageGptImage25SunburstRequest = z.object({
     webhook_url: z.url().max(2048).optional()
 });
 
+export const zV2ImageGenerateGptImage25SunburstPostRequestBodyContentMultipartFormDataSchemaBackground = z.enum([
+    'auto',
+    'transparent',
+    'opaque'
+]).default('auto');
+
+export const zV2ImageGenerateGptImage25SunburstPostRequestBodyContentMultipartFormDataSchemaQuality = z.enum([
+    'auto',
+    'low',
+    'medium',
+    'high'
+]).default('auto');
+
+export const zPostGenerateImageV2GptImage25SunburstMultipartBody = z.object({
+    aspect_ratio: z.string().optional().default('auto'),
+    async: z.boolean().optional().default(false),
+    background: zV2ImageGenerateGptImage25SunburstPostRequestBodyContentMultipartFormDataSchemaBackground.optional().default('auto'),
+    image_asset_identifiers: z.array(zAssetIdentifierUnlisted).min(1).max(16).optional(),
+    images: z.array(z.string()).optional(),
+    mask: z.string().optional(),
+    num_images: z.int().gte(1).lte(8).optional().default(1),
+    private: z.boolean().nullish(),
+    prompt: z.string().min(1).max(10000),
+    quality: zV2ImageGenerateGptImage25SunburstPostRequestBodyContentMultipartFormDataSchemaQuality.optional().default('auto'),
+    resolution: z.string().optional(),
+    seed: z.int().gte(0).lte(2147483647).optional(),
+    target_collection_id: z.string().optional(),
+    webhook_url: z.url().max(2048).optional()
+});
+
 export const zGenerateImageGptImage25SunburstResponse = z.object({
+    data: z.array(zGeneratedImageObject).optional(),
+    generation_id: z.string(),
+    seed: z.int().gte(0).lte(2147483647)
+});
+
+export const zV2ImageGenerateGptImage26FlarePostRequestBodyContentMultipartFormDataSchemaBackground = z.enum([
+    'auto',
+    'transparent',
+    'opaque'
+]).default('auto');
+
+export const zV2ImageGenerateGptImage26FlarePostRequestBodyContentMultipartFormDataSchemaQuality = z.enum([
+    'auto',
+    'low',
+    'medium',
+    'high',
+    'xhigh',
+    'max'
+]).default('auto');
+
+export const zV2ImageGenerateGptImage26FlarePostRequestBodyContentMultipartFormDataSchemaThinkingLevel = z.enum([
+    'low',
+    'medium',
+    'high'
+]).default('high');
+
+export const zImagesGeneratePostGenerateImageV2GptImage26FlareMultipartBody = z.object({
+    aspect_ratio: z.string().optional().default('auto'),
+    async: z.boolean().optional().default(false),
+    background: zV2ImageGenerateGptImage26FlarePostRequestBodyContentMultipartFormDataSchemaBackground.optional().default('auto'),
+    images: z.array(z.string()).optional(),
+    mask: z.string().optional(),
+    num_images: z.int().gte(1).lte(8).optional().default(1),
+    prompt: z.string().min(1).max(10000),
+    quality: zV2ImageGenerateGptImage26FlarePostRequestBodyContentMultipartFormDataSchemaQuality.optional().default('auto'),
+    resolution: z.string().optional(),
+    thinking_level: zV2ImageGenerateGptImage26FlarePostRequestBodyContentMultipartFormDataSchemaThinkingLevel.optional().default('high'),
+    webhook_url: z.url().max(2048).optional()
+});
+
+export const zGenerateImageGptImage26FlareResponse = z.object({
+    data: z.array(zGeneratedImageObject).optional(),
+    generation_id: z.string(),
+    seed: z.int().gte(0).lte(2147483647)
+});
+
+export const zV2ImageGenerateGptImage26SunburstPostRequestBodyContentMultipartFormDataSchemaBackground = z.enum([
+    'auto',
+    'transparent',
+    'opaque'
+]).default('auto');
+
+export const zV2ImageGenerateGptImage26SunburstPostRequestBodyContentMultipartFormDataSchemaQuality = z.enum([
+    'auto',
+    'low',
+    'medium',
+    'high',
+    'xhigh',
+    'max'
+]).default('auto');
+
+export const zV2ImageGenerateGptImage26SunburstPostRequestBodyContentMultipartFormDataSchemaThinkingLevel = z.enum([
+    'low',
+    'medium',
+    'high'
+]).default('high');
+
+export const zImagesGeneratePostGenerateImageV2GptImage26SunburstMultipartBody = z.object({
+    aspect_ratio: z.string().optional().default('auto'),
+    async: z.boolean().optional().default(false),
+    background: zV2ImageGenerateGptImage26SunburstPostRequestBodyContentMultipartFormDataSchemaBackground.optional().default('auto'),
+    images: z.array(z.string()).optional(),
+    mask: z.string().optional(),
+    num_images: z.int().gte(1).lte(8).optional().default(1),
+    prompt: z.string().min(1).max(10000),
+    quality: zV2ImageGenerateGptImage26SunburstPostRequestBodyContentMultipartFormDataSchemaQuality.optional().default('auto'),
+    resolution: z.string().optional(),
+    thinking_level: zV2ImageGenerateGptImage26SunburstPostRequestBodyContentMultipartFormDataSchemaThinkingLevel.optional().default('high'),
+    webhook_url: z.url().max(2048).optional()
+});
+
+export const zGenerateImageGptImage26SunburstResponse = z.object({
     data: z.array(zGeneratedImageObject).optional(),
     generation_id: z.string(),
     seed: z.int().gte(0).lte(2147483647)
@@ -1490,6 +2486,12 @@ export const zIdeogramV3AspectRatio = z.enum([
     '1x1'
 ]);
 
+export const zGenerateImageIdeogramV2RequestRenderingSpeed = z.enum([
+    'turbo',
+    'default',
+    'quality'
+]).default('default');
+
 export const zIdeogramV2StyleType = z.enum([
     'auto',
     'general',
@@ -1503,16 +2505,12 @@ export const zGenerateImageIdeogramV2Request = z.object({
     aspect_ratio: zIdeogramV3AspectRatio.optional(),
     async: z.boolean().optional().default(false),
     enable_copyright_detection: z.boolean().nullish(),
-    magic_prompt: zMagicPromptMode.optional(),
+    magic_prompt: zMagicPromptMode.optional().default('auto'),
     negative_prompt: z.string().max(10000).optional(),
     num_images: z.int().gte(1).lte(8).optional().default(1),
     private: z.boolean().nullish(),
     prompt: z.string().min(1).max(10000),
-    rendering_speed: z.enum([
-        'turbo',
-        'default',
-        'quality'
-    ]).optional().default('default'),
+    rendering_speed: zGenerateImageIdeogramV2RequestRenderingSpeed.optional().default('default'),
     seed: z.int().gte(0).lte(2147483647).optional(),
     style_type: zIdeogramV2StyleType.optional(),
     target_collection_id: z.string().optional(),
@@ -1525,19 +2523,21 @@ export const zGenerateImageIdeogramV2Response = z.object({
     seed: z.int().gte(0).lte(2147483647)
 });
 
+export const zGenerateImageIdeogramV2aRequestRenderingSpeed = z.enum([
+    'turbo',
+    'default',
+    'quality'
+]).default('default');
+
 export const zGenerateImageIdeogramV2aRequest = z.object({
     aspect_ratio: zIdeogramV3AspectRatio.optional(),
     async: z.boolean().optional().default(false),
     enable_copyright_detection: z.boolean().nullish(),
-    magic_prompt: zMagicPromptMode.optional(),
+    magic_prompt: zMagicPromptMode.optional().default('auto'),
     num_images: z.int().gte(1).lte(8).optional().default(1),
     private: z.boolean().nullish(),
     prompt: z.string().min(1).max(10000),
-    rendering_speed: z.enum([
-        'turbo',
-        'default',
-        'quality'
-    ]).optional().default('default'),
+    rendering_speed: zGenerateImageIdeogramV2aRequestRenderingSpeed.optional().default('default'),
     seed: z.int().gte(0).lte(2147483647).optional(),
     style_type: zIdeogramV2StyleType.optional(),
     target_collection_id: z.string().optional(),
@@ -1550,7 +2550,26 @@ export const zGenerateImageIdeogramV2aResponse = z.object({
     seed: z.int().gte(0).lte(2147483647)
 });
 
-export const zIdeogramColorPalettePresetName = z.enum([
+export const zIdeogramV3AspectRatioUnlisted = z.enum([
+    'auto',
+    '1x3',
+    '3x1',
+    '1x2',
+    '2x1',
+    '9x16',
+    '16x9',
+    '10x16',
+    '16x10',
+    '2x3',
+    '3x2',
+    '3x4',
+    '4x3',
+    '4x5',
+    '5x4',
+    '1x1'
+]);
+
+export const zIdeogramColorPalettePresetNameUnlisted = z.enum([
     'ember',
     'fresh',
     'jungle',
@@ -1561,14 +2580,125 @@ export const zIdeogramColorPalettePresetName = z.enum([
     'ultramarine'
 ]);
 
-export const zIdeogramColorPaletteWithPresetName = z.object({
-    name: zIdeogramColorPalettePresetName
+export const zIdeogramColorPaletteWithPresetNameUnlisted = z.object({
+    name: zIdeogramColorPalettePresetNameUnlisted
 });
 
-export const zIdeogramColorPalette = z.union([
-    zIdeogramColorPaletteWithPresetName,
-    zColorPaletteWithMembers
+export const zIdeogramColorPaletteUnlisted = z.union([
+    zIdeogramColorPaletteWithPresetNameUnlisted,
+    zColorPaletteWithMembersUnlisted
 ]);
+
+export const zIdeogramV3StylePresetUnlisted = z.enum([
+    '80s_illustration',
+    '90s_nostalgia',
+    'abstract_organic',
+    'analog_nostalgia',
+    'art_brut',
+    'art_deco',
+    'art_poster',
+    'aura',
+    'avant_garde',
+    'bauhaus',
+    'blueprint',
+    'blurry_motion',
+    'bright_art',
+    'c4d_cartoon',
+    'childrens_book',
+    'collage',
+    'coloring_book_i',
+    'coloring_book_ii',
+    'cubism',
+    'dark_aura',
+    'doodle',
+    'double_exposure',
+    'dramatic_cinema',
+    'editorial',
+    'emotional_minimal',
+    'ethereal_party',
+    'expired_film',
+    'flat_art',
+    'flat_vector',
+    'forest_reverie',
+    'geo_minimalist',
+    'glass_prism',
+    'golden_hour',
+    'graffiti_i',
+    'graffiti_ii',
+    'halftone_print',
+    'high_contrast',
+    'hippie_era',
+    'iconic',
+    'japandi_fusion',
+    'jazzy',
+    'long_exposure',
+    'magazine_editorial',
+    'minimal_illustration',
+    'mixed_media',
+    'monochrome',
+    'nightlife',
+    'oil_painting',
+    'old_cartoons',
+    'paint_gesture',
+    'pop_art',
+    'retro_etching',
+    'riviera_pop',
+    'spotlight_80s',
+    'stylized_red',
+    'surreal_collage',
+    'travel_poster',
+    'vintage_geo',
+    'vintage_poster',
+    'watercolor',
+    'weird',
+    'woodblock_print'
+]);
+
+export const zIdeogramV3StyleTypeUnlisted = z.enum([
+    'auto',
+    'general',
+    'realistic',
+    'design',
+    'custom',
+    'fiction',
+    'stylized'
+]).default('general');
+
+export const zGenerateImageIdeogramV3Request = z.object({
+    aspect_ratio: zIdeogramV3AspectRatioUnlisted.optional(),
+    async: z.boolean().optional().default(false),
+    color_palette: zIdeogramColorPaletteUnlisted.optional(),
+    enable_copyright_detection: z.boolean().nullish(),
+    magic_prompt: zMagicPromptModeUnlisted.optional().default('auto'),
+    negative_prompt: z.string().max(10000).optional(),
+    num_images: z.int().gte(1).lte(8).optional().default(1),
+    private: z.boolean().nullish(),
+    prompt: z.string().min(1).max(10000),
+    rendering_speed: z.enum([
+        'turbo',
+        'default',
+        'quality'
+    ]).optional().default('default'),
+    resolution: zResolutionV3Unlisted.optional(),
+    seed: z.int().gte(0).lte(2147483647).optional(),
+    style_codes: z.array(zStyleCodeUnlisted).optional(),
+    style_preset: zIdeogramV3StylePresetUnlisted.optional(),
+    style_reference_asset_identifiers: z.array(zAssetIdentifierUnlisted).min(1).max(10).optional(),
+    style_reference_collection_id: z.string().optional(),
+    style_reference_collection_version_id: z.string().optional(),
+    style_reference_images: z.array(z.string()).max(10).optional(),
+    style_type: zIdeogramV3StyleTypeUnlisted.optional(),
+    target_collection_id: z.string().optional(),
+    webhook_url: z.url().max(2048).optional()
+});
+
+export const zV2ImageGenerateIdeogram3PostRequestBodyContentMultipartFormDataSchemaRenderingSpeed = z.enum([
+    'turbo',
+    'default',
+    'quality'
+]).default('default');
+
+export const zStyleCode = z.string().regex(/^[0-9a-fA-F]{8}$/);
 
 export const zIdeogramV3StylePreset = z.enum([
     '80s_illustration',
@@ -1635,40 +2765,26 @@ export const zIdeogramV3StylePreset = z.enum([
     'woodblock_print'
 ]);
 
-export const zIdeogramV3StyleType = z.enum([
-    'auto',
-    'general',
-    'realistic',
-    'design',
-    'custom',
-    'fiction',
-    'stylized'
-]).default('general');
-
-export const zGenerateImageIdeogramV3Request = z.object({
+export const zPostGenerateImageV2IdeogramV3MultipartBody = z.object({
     aspect_ratio: zIdeogramV3AspectRatio.optional(),
     async: z.boolean().optional().default(false),
     color_palette: zIdeogramColorPalette.optional(),
     enable_copyright_detection: z.boolean().nullish(),
-    magic_prompt: zMagicPromptMode.optional(),
+    magic_prompt: zMagicPromptMode.optional().default('auto'),
     negative_prompt: z.string().max(10000).optional(),
     num_images: z.int().gte(1).lte(8).optional().default(1),
     private: z.boolean().nullish(),
     prompt: z.string().min(1).max(10000),
-    rendering_speed: z.enum([
-        'turbo',
-        'default',
-        'quality'
-    ]).optional().default('default'),
+    rendering_speed: zV2ImageGenerateIdeogram3PostRequestBodyContentMultipartFormDataSchemaRenderingSpeed.optional().default('default'),
     resolution: zResolutionV3.optional(),
     seed: z.int().gte(0).lte(2147483647).optional(),
     style_codes: z.array(zStyleCode).optional(),
     style_preset: zIdeogramV3StylePreset.optional(),
-    style_reference_asset_identifiers: z.array(zAssetIdentifier).min(1).max(10).optional(),
+    style_reference_asset_identifiers: z.array(zAssetIdentifierUnlisted).min(1).max(10).optional(),
     style_reference_collection_id: z.string().optional(),
     style_reference_collection_version_id: z.string().optional(),
-    style_reference_images: z.array(z.string()).max(10).optional(),
-    style_type: zIdeogramV3StyleType.optional(),
+    style_reference_images: z.array(z.string()).optional(),
+    style_type: zIdeogramV3StyleType.optional().default('general'),
     target_collection_id: z.string().optional(),
     webhook_url: z.url().max(2048).optional()
 });
@@ -1680,15 +2796,15 @@ export const zGenerateImageIdeogramV3Response = z.object({
 });
 
 export const zGenerateImageIdeogramV3CharacterRequest = z.object({
-    aspect_ratio: zIdeogramV3AspectRatio.optional(),
+    aspect_ratio: zIdeogramV3AspectRatioUnlisted.optional(),
     async: z.boolean().optional().default(false),
-    character_reference_asset_identifiers: z.tuple([zAssetIdentifier]).optional(),
+    character_reference_asset_identifiers: z.tuple([zAssetIdentifierUnlisted]).optional(),
     character_reference_collection_id: z.string().optional(),
     character_reference_collection_version_id: z.string().optional(),
     character_reference_images: z.array(z.string()).max(1).optional(),
     character_reference_mask: z.string().optional(),
     enable_copyright_detection: z.boolean().nullish(),
-    magic_prompt: zMagicPromptMode.optional(),
+    magic_prompt: zMagicPromptModeUnlisted.optional().default('auto'),
     negative_prompt: z.string().max(10000).optional(),
     num_images: z.int().gte(1).lte(8).optional().default(1),
     private: z.boolean().nullish(),
@@ -1698,9 +2814,9 @@ export const zGenerateImageIdeogramV3CharacterRequest = z.object({
         'default',
         'quality'
     ]).optional().default('default'),
-    resolution: zResolutionV3.optional(),
+    resolution: zResolutionV3Unlisted.optional(),
     seed: z.int().gte(0).lte(2147483647).optional(),
-    style_reference_asset_identifiers: z.array(zAssetIdentifier).min(1).max(10).optional(),
+    style_reference_asset_identifiers: z.array(zAssetIdentifierUnlisted).min(1).max(10).optional(),
     style_reference_collection_id: z.string().optional(),
     style_reference_collection_version_id: z.string().optional(),
     style_reference_images: z.array(z.string()).max(10).optional(),
@@ -1713,6 +2829,44 @@ export const zGenerateImageIdeogramV3CharacterRequest = z.object({
     webhook_url: z.url().max(2048).optional()
 });
 
+export const zV2ImageGenerateIdeogram3CharacterPostRequestBodyContentMultipartFormDataSchemaRenderingSpeed = z.enum([
+    'turbo',
+    'default',
+    'quality'
+]).default('default');
+
+export const zV2ImageGenerateIdeogram3CharacterPostRequestBodyContentMultipartFormDataSchemaStyleType = z.enum([
+    'auto',
+    'realistic',
+    'fiction'
+]).default('auto');
+
+export const zPostGenerateImageV2IdeogramV3CharacterMultipartBody = z.object({
+    aspect_ratio: zIdeogramV3AspectRatio.optional(),
+    async: z.boolean().optional().default(false),
+    character_reference_asset_identifiers: z.tuple([zAssetIdentifierUnlisted]).optional(),
+    character_reference_collection_id: z.string().optional(),
+    character_reference_collection_version_id: z.string().optional(),
+    character_reference_images: z.array(z.string()).optional(),
+    character_reference_mask: z.string().optional(),
+    enable_copyright_detection: z.boolean().nullish(),
+    magic_prompt: zMagicPromptMode.optional().default('auto'),
+    negative_prompt: z.string().max(10000).optional(),
+    num_images: z.int().gte(1).lte(8).optional().default(1),
+    private: z.boolean().nullish(),
+    prompt: z.string().min(1).max(10000),
+    rendering_speed: zV2ImageGenerateIdeogram3CharacterPostRequestBodyContentMultipartFormDataSchemaRenderingSpeed.optional().default('default'),
+    resolution: zResolutionV3.optional(),
+    seed: z.int().gte(0).lte(2147483647).optional(),
+    style_reference_asset_identifiers: z.array(zAssetIdentifierUnlisted).min(1).max(10).optional(),
+    style_reference_collection_id: z.string().optional(),
+    style_reference_collection_version_id: z.string().optional(),
+    style_reference_images: z.array(z.string()).optional(),
+    style_type: zV2ImageGenerateIdeogram3CharacterPostRequestBodyContentMultipartFormDataSchemaStyleType.optional().default('auto'),
+    target_collection_id: z.string().optional(),
+    webhook_url: z.url().max(2048).optional()
+});
+
 export const zGenerateImageIdeogramV3CharacterResponse = z.object({
     data: z.array(zGeneratedImageObject).optional(),
     generation_id: z.string(),
@@ -1720,12 +2874,12 @@ export const zGenerateImageIdeogramV3CharacterResponse = z.object({
 });
 
 export const zGenerateImageIdeogramV3CustomModelRequest = z.object({
-    aspect_ratio: zIdeogramV3AspectRatio.optional(),
+    aspect_ratio: zIdeogramV3AspectRatioUnlisted.optional(),
     async: z.boolean().optional().default(false),
-    color_palette: zIdeogramColorPalette.optional(),
+    color_palette: zIdeogramColorPaletteUnlisted.optional(),
     custom_model_uri: z.string().min(1).max(512).regex(/^model\/[^\/]+\/version\/[^\/]+$/),
     enable_copyright_detection: z.boolean().nullish(),
-    magic_prompt: zMagicPromptMode.optional(),
+    magic_prompt: zMagicPromptModeUnlisted.optional().default('auto'),
     negative_prompt: z.string().max(10000).optional(),
     num_images: z.int().gte(1).lte(8).optional().default(1),
     private: z.boolean().nullish(),
@@ -1735,13 +2889,42 @@ export const zGenerateImageIdeogramV3CustomModelRequest = z.object({
         'default',
         'quality'
     ]).optional(),
+    resolution: zResolutionV3Unlisted.optional(),
+    seed: z.int().gte(0).lte(2147483647).optional(),
+    style_codes: z.array(zStyleCodeUnlisted).optional(),
+    style_preset: zIdeogramV3StylePresetUnlisted.optional(),
+    style_reference_asset_identifiers: z.array(zAssetIdentifierUnlisted).min(1).max(10).optional(),
+    style_reference_images: z.array(z.string()).max(10).optional(),
+    target_collection_id: z.string().optional(),
+    webhook_url: z.url().max(2048).optional()
+});
+
+export const zV2ImageGenerateIdeogram3CustomModelPostRequestBodyContentMultipartFormDataSchemaRenderingSpeed = z.enum([
+    'turbo',
+    'default',
+    'quality'
+]);
+
+export const zPostGenerateImageV2IdeogramV3CustomModelMultipartBody = z.object({
+    aspect_ratio: zIdeogramV3AspectRatio.optional(),
+    async: z.boolean().optional().default(false),
+    color_palette: zIdeogramColorPalette.optional(),
+    custom_model_uri: z.string().min(1).max(512).regex(/^model\/[^\/]+\/version\/[^\/]+$/),
+    enable_copyright_detection: z.boolean().nullish(),
+    magic_prompt: zMagicPromptMode.optional().default('auto'),
+    negative_prompt: z.string().max(10000).optional(),
+    num_images: z.int().gte(1).lte(8).optional().default(1),
+    private: z.boolean().nullish(),
+    prompt: z.string().min(1).max(10000),
+    rendering_speed: zV2ImageGenerateIdeogram3CustomModelPostRequestBodyContentMultipartFormDataSchemaRenderingSpeed.optional(),
     resolution: zResolutionV3.optional(),
     seed: z.int().gte(0).lte(2147483647).optional(),
     style_codes: z.array(zStyleCode).optional(),
     style_preset: zIdeogramV3StylePreset.optional(),
-    style_reference_asset_identifiers: z.array(zAssetIdentifier).min(1).max(10).optional(),
-    style_reference_images: z.array(z.string()).max(10).optional(),
+    style_reference_asset_identifiers: z.array(zAssetIdentifierUnlisted).min(1).max(10).optional(),
+    style_reference_images: z.array(z.string()).optional(),
     target_collection_id: z.string().optional(),
+    transparent_background: z.boolean().optional().default(false),
     webhook_url: z.url().max(2048).optional()
 });
 
@@ -1751,27 +2934,31 @@ export const zGenerateImageIdeogramV3CustomModelResponse = z.object({
     seed: z.int().gte(0).lte(2147483647)
 });
 
+export const zGenerateImageIdeogramV3TransparentRequestRenderingSpeed = z.enum([
+    'turbo',
+    'default',
+    'quality'
+]).default('default');
+
+export const zGenerateImageIdeogramV3TransparentRequestUpscaleFactor = z.enum([
+    'x1',
+    'x2',
+    'x4'
+]).default('x1');
+
 export const zGenerateImageIdeogramV3TransparentRequest = z.object({
     aspect_ratio: zIdeogramV3AspectRatio.optional(),
     async: z.boolean().optional().default(false),
     enable_copyright_detection: z.boolean().nullish(),
-    magic_prompt: zMagicPromptMode.optional(),
+    magic_prompt: zMagicPromptMode.optional().default('auto'),
     negative_prompt: z.string().max(10000).optional(),
     num_images: z.int().gte(1).lte(8).optional().default(1),
     private: z.boolean().nullish(),
     prompt: z.string().min(1).max(10000),
-    rendering_speed: z.enum([
-        'turbo',
-        'default',
-        'quality'
-    ]).optional().default('default'),
+    rendering_speed: zGenerateImageIdeogramV3TransparentRequestRenderingSpeed.optional().default('default'),
     seed: z.int().gte(0).lte(2147483647).optional(),
     target_collection_id: z.string().optional(),
-    upscale_factor: z.enum([
-        'x1',
-        'x2',
-        'x4'
-    ]).optional().default('x1'),
+    upscale_factor: zGenerateImageIdeogramV3TransparentRequestUpscaleFactor.optional().default('x1'),
     webhook_url: z.url().max(2048).optional()
 });
 
@@ -1781,18 +2968,61 @@ export const zGenerateImageIdeogramV3TransparentResponse = z.object({
     seed: z.int().gte(0).lte(2147483647)
 });
 
+export const zGenerateImageIdeogramV4RequestRenderingSpeed = z.enum([
+    'turbo',
+    'default',
+    'quality'
+]).default('default');
+
+export const zResolutionV4 = z.enum([
+    '2048x2048',
+    '1440x2880',
+    '2880x1440',
+    '1664x2496',
+    '2496x1664',
+    '1792x2240',
+    '2240x1792',
+    '1440x2560',
+    '2560x1440',
+    '1600x2560',
+    '2560x1600',
+    '1728x2304',
+    '2304x1728',
+    '1296x3168',
+    '3168x1296',
+    '1152x2944',
+    '2944x1152',
+    '1248x3328',
+    '3328x1248',
+    '1280x3072',
+    '3072x1280',
+    '1024x3072',
+    '3072x1024',
+    '1024x1024',
+    '896x1120',
+    '1120x896',
+    '864x1152',
+    '1152x864',
+    '832x1248',
+    '1248x832',
+    '800x1280',
+    '1280x800',
+    '720x1280',
+    '1280x720',
+    '720x1440',
+    '1440x720',
+    '512x1536',
+    '1536x512'
+]);
+
 export const zGenerateImageIdeogramV4Request = z.object({
     async: z.boolean().optional().default(false),
     enable_copyright_detection: z.boolean().nullish(),
-    magic_prompt: zMagicPromptMode.optional(),
+    magic_prompt: zMagicPromptMode.optional().default('auto'),
     num_images: z.int().gte(1).lte(8).optional().default(1),
     private: z.boolean().nullish(),
     prompt: z.string().min(1).max(10000),
-    rendering_speed: z.enum([
-        'turbo',
-        'default',
-        'quality'
-    ]).optional().default('default'),
+    rendering_speed: zGenerateImageIdeogramV4RequestRenderingSpeed.optional().default('default'),
     resolution: zResolutionV4.optional(),
     seed: z.int().gte(0).lte(2147483647).optional(),
     target_collection_id: z.string().optional(),
@@ -1808,9 +3038,9 @@ export const zGenerateImageIdeogramV4Response = z.object({
 export const zGenerateImageIdeogram45Request = z.object({
     async: z.boolean().optional().default(false),
     enable_copyright_detection: z.boolean().nullish(),
-    image_asset_identifiers: z.array(zAssetIdentifier).min(1).max(5).optional(),
+    image_asset_identifiers: z.array(zAssetIdentifierUnlisted).min(1).max(5).optional(),
     images: z.array(z.string()).max(5).optional(),
-    magic_prompt: zMagicPromptMode.optional(),
+    magic_prompt: zMagicPromptModeUnlisted.optional().default('auto'),
     mask: z.string().optional(),
     num_images: z.int().gte(1).lte(8).optional().default(1),
     private: z.boolean().nullish(),
@@ -1827,6 +3057,37 @@ export const zGenerateImageIdeogram45Request = z.object({
     webhook_url: z.url().max(2048).optional()
 });
 
+export const zV2ImageGenerateIdeogram45PostRequestBodyContentMultipartFormDataSchemaBackground = z.enum([
+    'auto',
+    'transparent',
+    'opaque'
+]).default('auto');
+
+export const zV2ImageGenerateIdeogram45PostRequestBodyContentMultipartFormDataSchemaQuality = z.enum([
+    'very_low',
+    'low',
+    'medium',
+    'high'
+]);
+
+export const zPostGenerateImageV2Ideogram45MultipartBody = z.object({
+    async: z.boolean().optional().default(false),
+    background: zV2ImageGenerateIdeogram45PostRequestBodyContentMultipartFormDataSchemaBackground.optional().default('auto'),
+    enable_copyright_detection: z.boolean().nullish(),
+    image_asset_identifiers: z.array(zAssetIdentifierUnlisted).min(1).max(5).optional(),
+    images: z.array(z.string()).optional(),
+    magic_prompt: zMagicPromptMode.optional().default('auto'),
+    mask: z.string().optional(),
+    num_images: z.int().gte(1).lte(8).optional().default(1),
+    private: z.boolean().nullish(),
+    prompt: z.string().min(1).max(10000),
+    quality: zV2ImageGenerateIdeogram45PostRequestBodyContentMultipartFormDataSchemaQuality.optional(),
+    seed: z.int().gte(0).lte(2147483647).optional(),
+    size: z.string().nullish().default('auto'),
+    target_collection_id: z.string().optional(),
+    webhook_url: z.url().max(2048).optional()
+});
+
 export const zGenerationKind = z.enum(['sampling', 'workflow']);
 
 export const zGenerateImageIdeogram45Response = z.object({
@@ -1835,6 +3096,47 @@ export const zGenerateImageIdeogram45Response = z.object({
     generation_kind: zGenerationKind,
     seed: z.int().gte(0).lte(2147483647)
 });
+
+export const zV2ImageGenerateIdeogram46PostRequestBodyContentMultipartFormDataSchemaBackground = z.enum([
+    'auto',
+    'transparent',
+    'opaque'
+]).default('auto');
+
+export const zV2ImageGenerateIdeogram46PostRequestBodyContentMultipartFormDataSchemaQuality = z.enum([
+    'very_low',
+    'low',
+    'medium',
+    'high'
+]);
+
+export const zImagesGeneratePostGenerateImageV2Ideogram46MultipartBody = z.object({
+    async: z.boolean().optional().default(false),
+    background: zV2ImageGenerateIdeogram46PostRequestBodyContentMultipartFormDataSchemaBackground.optional().default('auto'),
+    enable_copyright_detection: z.boolean().nullish(),
+    images: z.array(z.string()).optional(),
+    magic_prompt: zMagicPromptMode.optional().default('auto'),
+    mask: z.string().optional(),
+    num_images: z.int().gte(1).lte(8).optional().default(1),
+    prompt: z.string().min(1).max(10000),
+    quality: zV2ImageGenerateIdeogram46PostRequestBodyContentMultipartFormDataSchemaQuality.optional(),
+    seed: z.int().gte(0).lte(2147483647).optional(),
+    size: z.string().nullish().default('auto'),
+    webhook_url: z.url().max(2048).optional()
+});
+
+export const zGenerateImageIdeogram46Response = z.object({
+    data: z.array(zGeneratedImageObject).optional(),
+    generation_id: z.string(),
+    generation_kind: zGenerationKind,
+    seed: z.int().gte(0).lte(2147483647)
+});
+
+export const zGenerateImageIdeogramV4CustomModelRequestRenderingSpeed = z.enum([
+    'turbo',
+    'default',
+    'quality'
+]);
 
 export const zStackedCustomModel = z.object({
     custom_model_uri: z.string().min(1).max(512).regex(/^model\/[^\/]+\/version\/[^\/]+$/),
@@ -1845,19 +3147,16 @@ export const zGenerateImageIdeogramV4CustomModelRequest = z.object({
     async: z.boolean().optional().default(false),
     custom_model_uri: z.string().min(1).max(512).regex(/^model\/[^\/]+\/version\/[^\/]+$/),
     enable_copyright_detection: z.boolean().nullish(),
-    magic_prompt: zMagicPromptMode.optional(),
+    magic_prompt: zMagicPromptMode.optional().default('auto'),
     num_images: z.int().gte(1).lte(8).optional().default(1),
     private: z.boolean().nullish(),
     prompt: z.string().min(1).max(10000),
-    rendering_speed: z.enum([
-        'turbo',
-        'default',
-        'quality'
-    ]).optional(),
+    rendering_speed: zGenerateImageIdeogramV4CustomModelRequestRenderingSpeed.optional(),
     resolution: zResolutionV4.optional(),
     seed: z.int().gte(0).lte(2147483647).optional(),
     stacked_custom_models: z.array(zStackedCustomModel).min(1).max(4).optional(),
     target_collection_id: z.string().optional(),
+    transparent_background: z.boolean().optional().default(false),
     webhook_url: z.url().max(2048).optional()
 });
 
@@ -1888,25 +3187,29 @@ export const zIdeogramV4AspectRatio = z.enum([
     '4x1'
 ]).default('auto');
 
+export const zGenerateImageIdeogramV4TransparentRequestOutputResolution = z.enum([
+    '1k',
+    '2k',
+    '4k',
+    '8k'
+]).default('1k');
+
+export const zGenerateImageIdeogramV4TransparentRequestRenderingSpeed = z.enum([
+    'turbo',
+    'default',
+    'quality'
+]).default('default');
+
 export const zGenerateImageIdeogramV4TransparentRequest = z.object({
-    aspect_ratio: zIdeogramV4AspectRatio.optional(),
+    aspect_ratio: zIdeogramV4AspectRatio.optional().default('auto'),
     async: z.boolean().optional().default(false),
     enable_copyright_detection: z.boolean().nullish(),
-    magic_prompt: zMagicPromptMode.optional(),
+    magic_prompt: zMagicPromptMode.optional().default('auto'),
     num_images: z.int().gte(1).lte(8).optional().default(1),
-    output_resolution: z.enum([
-        '1k',
-        '2k',
-        '4k',
-        '8k'
-    ]).optional().default('1k'),
+    output_resolution: zGenerateImageIdeogramV4TransparentRequestOutputResolution.optional().default('1k'),
     private: z.boolean().nullish(),
     prompt: z.string().min(1).max(10000),
-    rendering_speed: z.enum([
-        'turbo',
-        'default',
-        'quality'
-    ]).optional().default('default'),
+    rendering_speed: zGenerateImageIdeogramV4TransparentRequestRenderingSpeed.optional().default('default'),
     seed: z.int().gte(0).lte(2147483647).optional(),
     target_collection_id: z.string().optional(),
     webhook_url: z.url().max(2048).optional()
@@ -1939,7 +3242,7 @@ export const zNanoBanana2AspectRatio = z.enum([
 export const zGenerateImageNanoBanana2Request = z.object({
     aspect_ratio: zNanoBanana2AspectRatio.optional(),
     async: z.boolean().optional().default(false),
-    image_asset_identifiers: z.array(zAssetIdentifier).min(1).max(10).optional(),
+    image_asset_identifiers: z.array(zAssetIdentifierUnlisted).min(1).max(10).optional(),
     images: z.array(z.string()).max(10).optional(),
     num_images: z.int().gte(1).lte(8).optional().default(1),
     private: z.boolean().nullish(),
@@ -1954,7 +3257,97 @@ export const zGenerateImageNanoBanana2Request = z.object({
     webhook_url: z.url().max(2048).optional()
 });
 
+export const zV2ImageGenerateNanoBanana2PostRequestBodyContentMultipartFormDataSchemaResolutionTier = z.enum([
+    '1K',
+    '2K',
+    '4K'
+]).default('1K');
+
+export const zPostGenerateImageV2NanoBanana2MultipartBody = z.object({
+    aspect_ratio: zNanoBanana2AspectRatio.optional().default('auto'),
+    async: z.boolean().optional().default(false),
+    image_asset_identifiers: z.array(zAssetIdentifierUnlisted).min(1).max(10).optional(),
+    images: z.array(z.string()).optional(),
+    num_images: z.int().gte(1).lte(8).optional().default(1),
+    private: z.boolean().nullish(),
+    prompt: z.string().min(1).max(10000),
+    resolution_tier: zV2ImageGenerateNanoBanana2PostRequestBodyContentMultipartFormDataSchemaResolutionTier.optional().default('1K'),
+    seed: z.int().gte(0).lte(2147483647).optional(),
+    target_collection_id: z.string().optional(),
+    webhook_url: z.url().max(2048).optional()
+});
+
 export const zGenerateImageNanoBanana2Response = z.object({
+    data: z.array(zGeneratedImageObject).optional(),
+    generation_id: z.string(),
+    seed: z.int().gte(0).lte(2147483647)
+});
+
+export const zNanoBanana21AspectRatio = z.enum([
+    'auto',
+    '1:1',
+    '3:2',
+    '2:3',
+    '4:3',
+    '3:4',
+    '5:4',
+    '4:5',
+    '16:9',
+    '9:16',
+    '21:9',
+    '4:1',
+    '1:4',
+    '8:1',
+    '1:8'
+]).default('auto');
+
+export const zV2ImageGenerateNanoBanana21PostRequestBodyContentMultipartFormDataSchemaResolutionTier = z.enum([
+    '1K',
+    '2K',
+    '4K'
+]).default('1K');
+
+export const zImagesGeneratePostGenerateImageV2NanoBanana21MultipartBody = z.object({
+    aspect_ratio: zNanoBanana21AspectRatio.optional().default('auto'),
+    async: z.boolean().optional().default(false),
+    images: z.array(z.string()).optional(),
+    num_images: z.int().gte(1).lte(8).optional().default(1),
+    prompt: z.string().min(1).max(10000),
+    resolution_tier: zV2ImageGenerateNanoBanana21PostRequestBodyContentMultipartFormDataSchemaResolutionTier.optional().default('1K'),
+    webhook_url: z.url().max(2048).optional()
+});
+
+export const zGenerateImageNanoBanana21Response = z.object({
+    data: z.array(zGeneratedImageObject).optional(),
+    generation_id: z.string(),
+    seed: z.int().gte(0).lte(2147483647)
+});
+
+export const zV2ImageGenerateNanoBanana3PostRequestBodyContentMultipartFormDataSchemaBackground = z.enum([
+    'auto',
+    'transparent',
+    'opaque'
+]).default('auto');
+
+export const zV2ImageGenerateNanoBanana3PostRequestBodyContentMultipartFormDataSchemaResolutionTier = z.enum([
+    '1K',
+    '2K',
+    '4K',
+    '8K'
+]).default('1K');
+
+export const zImagesGeneratePostGenerateImageV2NanoBanana3MultipartBody = z.object({
+    aspect_ratio: zNanoBanana3AspectRatio.optional().default('auto'),
+    async: z.boolean().optional().default(false),
+    background: zV2ImageGenerateNanoBanana3PostRequestBodyContentMultipartFormDataSchemaBackground.optional().default('auto'),
+    images: z.array(z.string()).optional(),
+    num_images: z.int().gte(1).lte(8).optional().default(1),
+    prompt: z.string().min(1).max(10000),
+    resolution_tier: zV2ImageGenerateNanoBanana3PostRequestBodyContentMultipartFormDataSchemaResolutionTier.optional().default('1K'),
+    webhook_url: z.url().max(2048).optional()
+});
+
+export const zGenerateImageNanoBanana3Response = z.object({
     data: z.array(zGeneratedImageObject).optional(),
     generation_id: z.string(),
     seed: z.int().gte(0).lte(2147483647)
@@ -1977,7 +3370,7 @@ export const zNanoBananaProAspectRatio = z.enum([
 export const zGenerateImageNanoBananaProRequest = z.object({
     aspect_ratio: zNanoBananaProAspectRatio.optional(),
     async: z.boolean().optional().default(false),
-    image_asset_identifiers: z.array(zAssetIdentifier).min(1).max(10).optional(),
+    image_asset_identifiers: z.array(zAssetIdentifierUnlisted).min(1).max(10).optional(),
     images: z.array(z.string()).max(10).optional(),
     num_images: z.int().gte(1).lte(8).optional().default(1),
     private: z.boolean().nullish(),
@@ -1987,6 +3380,26 @@ export const zGenerateImageNanoBananaProRequest = z.object({
         '2K',
         '4K'
     ]).optional().default('1K'),
+    seed: z.int().gte(0).lte(2147483647).optional(),
+    target_collection_id: z.string().optional(),
+    webhook_url: z.url().max(2048).optional()
+});
+
+export const zV2ImageGenerateNanoBananaProPostRequestBodyContentMultipartFormDataSchemaResolutionTier = z.enum([
+    '1K',
+    '2K',
+    '4K'
+]).default('1K');
+
+export const zPostGenerateImageV2NanoBananaProMultipartBody = z.object({
+    aspect_ratio: zNanoBananaProAspectRatio.optional().default('auto'),
+    async: z.boolean().optional().default(false),
+    image_asset_identifiers: z.array(zAssetIdentifierUnlisted).min(1).max(10).optional(),
+    images: z.array(z.string()).optional(),
+    num_images: z.int().gte(1).lte(8).optional().default(1),
+    private: z.boolean().nullish(),
+    prompt: z.string().min(1).max(10000),
+    resolution_tier: zV2ImageGenerateNanoBananaProPostRequestBodyContentMultipartFormDataSchemaResolutionTier.optional().default('1K'),
     seed: z.int().gte(0).lte(2147483647).optional(),
     target_collection_id: z.string().optional(),
     webhook_url: z.url().max(2048).optional()
@@ -2006,24 +3419,56 @@ export const zGenerationQuality = z.enum([
     'very_high'
 ]);
 
+export const zGenerateImagePImageIdeogramRequestResolution = z.enum(['1k', '2k']);
+
 export const zGenerateImagePImageIdeogramRequest = z.object({
-    aspect_ratio: zAspectRatioV3.optional(),
+    aspect_ratio: zAspectRatioV3.optional().default('1x1'),
     async: z.boolean().optional().default(false),
     custom_height: z.int().nullish(),
     custom_width: z.int().nullish(),
     enable_copyright_detection: z.boolean().nullish(),
-    magic_prompt: zMagicPromptMode.optional(),
+    magic_prompt: zMagicPromptMode.optional().default('auto'),
     num_images: z.int().gte(1).lte(8).optional().default(1),
     private: z.boolean().nullish(),
     prompt: z.string().min(1).max(10000),
-    quality: zGenerationQuality.optional(),
-    resolution: z.enum(['1k', '2k']).optional(),
+    quality: zGenerationQuality.optional().default('medium'),
+    resolution: zGenerateImagePImageIdeogramRequestResolution.nullish(),
     seed: z.int().gte(0).lte(2147483647).optional(),
     target_collection_id: z.string().optional(),
     webhook_url: z.url().max(2048).optional()
 });
 
 export const zGenerateImagePImageIdeogramResponse = z.object({
+    data: z.array(zGeneratedImageObject).optional(),
+    generation_id: z.string(),
+    seed: z.int().gte(0).lte(2147483647)
+});
+
+export const zV2ImageGenerateSeedream55PostRequestBodyContentMultipartFormDataSchemaBackground = z.enum([
+    'auto',
+    'transparent',
+    'opaque'
+]).default('auto');
+
+export const zV2ImageGenerateSeedream55PostRequestBodyContentMultipartFormDataSchemaResolutionTier = z.enum([
+    '1K',
+    '1.5K',
+    '2K'
+]);
+
+export const zImagesGeneratePostGenerateImageV2Seedream55MultipartBody = z.object({
+    aspect_ratio: z.string().optional(),
+    async: z.boolean().optional().default(false),
+    background: zV2ImageGenerateSeedream55PostRequestBodyContentMultipartFormDataSchemaBackground.optional().default('auto'),
+    images: z.array(z.string()).optional(),
+    num_images: z.int().gte(1).lte(20).optional().default(1),
+    prompt: z.string().min(1).max(3000),
+    resolution: z.string().optional(),
+    resolution_tier: zV2ImageGenerateSeedream55PostRequestBodyContentMultipartFormDataSchemaResolutionTier.optional(),
+    webhook_url: z.url().max(2048).optional()
+});
+
+export const zGenerateImageSeedream55Response = z.object({
     data: z.array(zGeneratedImageObject).optional(),
     generation_id: z.string(),
     seed: z.int().gte(0).lte(2147483647)
@@ -2051,10 +3496,10 @@ export const zInpaintImageIdeogramV3Request = z.object({
     async: z.boolean().optional().default(false),
     enable_copyright_detection: z.boolean().nullish(),
     image: z.string().optional(),
-    image_asset_identifier: zAssetIdentifier.optional(),
-    magic_prompt: zMagicPromptMode.optional(),
+    image_asset_identifier: zAssetIdentifierUnlisted.optional(),
+    magic_prompt: zMagicPromptModeUnlisted.optional().default('auto'),
     mask: z.string().optional(),
-    mask_asset_identifier: zAssetIdentifier.optional(),
+    mask_asset_identifier: zAssetIdentifierUnlisted.optional(),
     num_images: z.int().gte(1).lte(8).optional().default(1),
     private: z.boolean().nullish(),
     prompt: z.string().min(1).max(10000),
@@ -2064,13 +3509,43 @@ export const zInpaintImageIdeogramV3Request = z.object({
         'quality'
     ]).optional().default('default'),
     seed: z.int().gte(0).lte(2147483647).optional(),
-    style_codes: z.array(zStyleCode).optional(),
-    style_preset: zIdeogramV3StylePreset.optional(),
-    style_reference_asset_identifiers: z.array(zAssetIdentifier).min(1).max(10).optional(),
+    style_codes: z.array(zStyleCodeUnlisted).optional(),
+    style_preset: zIdeogramV3StylePresetUnlisted.optional(),
+    style_reference_asset_identifiers: z.array(zAssetIdentifierUnlisted).min(1).max(10).optional(),
     style_reference_collection_id: z.string().optional(),
     style_reference_collection_version_id: z.string().optional(),
     style_reference_images: z.array(z.string()).max(10).optional(),
-    style_type: zIdeogramV3StyleType.optional(),
+    style_type: zIdeogramV3StyleTypeUnlisted.optional(),
+    target_collection_id: z.string().optional(),
+    webhook_url: z.url().max(2048).optional()
+});
+
+export const zV2ImageInpaintIdeogram3PostRequestBodyContentMultipartFormDataSchemaRenderingSpeed = z.enum([
+    'turbo',
+    'default',
+    'quality'
+]).default('default');
+
+export const zPostInpaintImageV2IdeogramV3MultipartBody = z.object({
+    async: z.boolean().optional().default(false),
+    enable_copyright_detection: z.boolean().nullish(),
+    image: z.string().optional(),
+    image_asset_identifier: zAssetIdentifierUnlisted.optional(),
+    magic_prompt: zMagicPromptMode.optional().default('auto'),
+    mask: z.string().optional(),
+    mask_asset_identifier: zAssetIdentifierUnlisted.optional(),
+    num_images: z.int().gte(1).lte(8).optional().default(1),
+    private: z.boolean().nullish(),
+    prompt: z.string().min(1).max(10000),
+    rendering_speed: zV2ImageInpaintIdeogram3PostRequestBodyContentMultipartFormDataSchemaRenderingSpeed.optional().default('default'),
+    seed: z.int().gte(0).lte(2147483647).optional(),
+    style_codes: z.array(zStyleCode).optional(),
+    style_preset: zIdeogramV3StylePreset.optional(),
+    style_reference_asset_identifiers: z.array(zAssetIdentifierUnlisted).min(1).max(10).optional(),
+    style_reference_collection_id: z.string().optional(),
+    style_reference_collection_version_id: z.string().optional(),
+    style_reference_images: z.array(z.string()).optional(),
+    style_type: zIdeogramV3StyleType.optional().default('general'),
     target_collection_id: z.string().optional(),
     webhook_url: z.url().max(2048).optional()
 });
@@ -2093,17 +3568,17 @@ export const zInpaintImageIdeogramV3Response = z.object({
 
 export const zInpaintImageIdeogramV3CharacterRequest = z.object({
     async: z.boolean().optional().default(false),
-    character_reference_asset_identifiers: z.tuple([zAssetIdentifier]).optional(),
+    character_reference_asset_identifiers: z.tuple([zAssetIdentifierUnlisted]).optional(),
     character_reference_collection_id: z.string().optional(),
     character_reference_collection_version_id: z.string().optional(),
     character_reference_images: z.array(z.string()).max(1).optional(),
     character_reference_mask: z.string().optional(),
     enable_copyright_detection: z.boolean().nullish(),
     image: z.string().optional(),
-    image_asset_identifier: zAssetIdentifier.optional(),
-    magic_prompt: zMagicPromptMode.optional(),
+    image_asset_identifier: zAssetIdentifierUnlisted.optional(),
+    magic_prompt: zMagicPromptModeUnlisted.optional().default('auto'),
     mask: z.string().optional(),
-    mask_asset_identifier: zAssetIdentifier.optional(),
+    mask_asset_identifier: zAssetIdentifierUnlisted.optional(),
     num_images: z.int().gte(1).lte(8).optional().default(1),
     private: z.boolean().nullish(),
     prompt: z.string().min(1).max(10000),
@@ -2113,8 +3588,8 @@ export const zInpaintImageIdeogramV3CharacterRequest = z.object({
         'quality'
     ]).optional().default('default'),
     seed: z.int().gte(0).lte(2147483647).optional(),
-    style_codes: z.array(zStyleCode).optional(),
-    style_reference_asset_identifiers: z.array(zAssetIdentifier).min(1).max(10).optional(),
+    style_codes: z.array(zStyleCodeUnlisted).optional(),
+    style_reference_asset_identifiers: z.array(zAssetIdentifierUnlisted).min(1).max(10).optional(),
     style_reference_collection_id: z.string().optional(),
     style_reference_collection_version_id: z.string().optional(),
     style_reference_images: z.array(z.string()).max(10).optional(),
@@ -2123,6 +3598,46 @@ export const zInpaintImageIdeogramV3CharacterRequest = z.object({
         'realistic',
         'fiction'
     ]).optional().default('auto'),
+    target_collection_id: z.string().optional(),
+    webhook_url: z.url().max(2048).optional()
+});
+
+export const zV2ImageInpaintIdeogram3CharacterPostRequestBodyContentMultipartFormDataSchemaRenderingSpeed = z.enum([
+    'turbo',
+    'default',
+    'quality'
+]).default('default');
+
+export const zV2ImageInpaintIdeogram3CharacterPostRequestBodyContentMultipartFormDataSchemaStyleType = z.enum([
+    'auto',
+    'realistic',
+    'fiction'
+]).default('auto');
+
+export const zPostInpaintImageV2IdeogramV3CharacterMultipartBody = z.object({
+    async: z.boolean().optional().default(false),
+    character_reference_asset_identifiers: z.tuple([zAssetIdentifierUnlisted]).optional(),
+    character_reference_collection_id: z.string().optional(),
+    character_reference_collection_version_id: z.string().optional(),
+    character_reference_images: z.array(z.string()).optional(),
+    character_reference_mask: z.string().optional(),
+    enable_copyright_detection: z.boolean().nullish(),
+    image: z.string().optional(),
+    image_asset_identifier: zAssetIdentifierUnlisted.optional(),
+    magic_prompt: zMagicPromptMode.optional().default('auto'),
+    mask: z.string().optional(),
+    mask_asset_identifier: zAssetIdentifierUnlisted.optional(),
+    num_images: z.int().gte(1).lte(8).optional().default(1),
+    private: z.boolean().nullish(),
+    prompt: z.string().min(1).max(10000),
+    rendering_speed: zV2ImageInpaintIdeogram3CharacterPostRequestBodyContentMultipartFormDataSchemaRenderingSpeed.optional().default('default'),
+    seed: z.int().gte(0).lte(2147483647).optional(),
+    style_codes: z.array(zStyleCode).optional(),
+    style_reference_asset_identifiers: z.array(zAssetIdentifierUnlisted).min(1).max(10).optional(),
+    style_reference_collection_id: z.string().optional(),
+    style_reference_collection_version_id: z.string().optional(),
+    style_reference_images: z.array(z.string()).optional(),
+    style_type: zV2ImageInpaintIdeogram3CharacterPostRequestBodyContentMultipartFormDataSchemaStyleType.optional().default('auto'),
     target_collection_id: z.string().optional(),
     webhook_url: z.url().max(2048).optional()
 });
@@ -2140,10 +3655,10 @@ export const zInpaintImageIdeogramV3CustomModelRequest = z.object({
     custom_model_uri: z.string().min(1).max(512).regex(/^model\/[^\/]+\/version\/[^\/]+$/),
     enable_copyright_detection: z.boolean().nullish(),
     image: z.string().optional(),
-    image_asset_identifier: zAssetIdentifier.optional(),
-    magic_prompt: zMagicPromptMode.optional(),
+    image_asset_identifier: zAssetIdentifierUnlisted.optional(),
+    magic_prompt: zMagicPromptModeUnlisted.optional().default('auto'),
     mask: z.string().optional(),
-    mask_asset_identifier: zAssetIdentifier.optional(),
+    mask_asset_identifier: zAssetIdentifierUnlisted.optional(),
     num_images: z.int().gte(1).lte(8).optional().default(1),
     private: z.boolean().nullish(),
     prompt: z.string().min(1).max(10000),
@@ -2153,12 +3668,41 @@ export const zInpaintImageIdeogramV3CustomModelRequest = z.object({
         'quality'
     ]).optional(),
     seed: z.int().gte(0).lte(2147483647).optional(),
-    style_codes: z.array(zStyleCode).optional(),
-    style_preset: zIdeogramV3StylePreset.optional(),
-    style_reference_asset_identifiers: z.array(zAssetIdentifier).min(1).max(10).optional(),
+    style_codes: z.array(zStyleCodeUnlisted).optional(),
+    style_preset: zIdeogramV3StylePresetUnlisted.optional(),
+    style_reference_asset_identifiers: z.array(zAssetIdentifierUnlisted).min(1).max(10).optional(),
     style_reference_collection_id: z.string().optional(),
     style_reference_collection_version_id: z.string().optional(),
     style_reference_images: z.array(z.string()).max(10).optional(),
+    target_collection_id: z.string().optional()
+});
+
+export const zV2ImageInpaintIdeogram3CustomModelPostRequestBodyContentMultipartFormDataSchemaRenderingSpeed = z.enum([
+    'turbo',
+    'default',
+    'quality'
+]);
+
+export const zPostInpaintImageV2IdeogramV3CustomModelMultipartBody = z.object({
+    async: z.boolean().optional().default(false),
+    custom_model_uri: z.string().min(1).max(512).regex(/^model\/[^\/]+\/version\/[^\/]+$/),
+    enable_copyright_detection: z.boolean().nullish(),
+    image: z.string().optional(),
+    image_asset_identifier: zAssetIdentifierUnlisted.optional(),
+    magic_prompt: zMagicPromptMode.optional().default('auto'),
+    mask: z.string().optional(),
+    mask_asset_identifier: zAssetIdentifierUnlisted.optional(),
+    num_images: z.int().gte(1).lte(8).optional().default(1),
+    private: z.boolean().nullish(),
+    prompt: z.string().min(1).max(10000),
+    rendering_speed: zV2ImageInpaintIdeogram3CustomModelPostRequestBodyContentMultipartFormDataSchemaRenderingSpeed.optional(),
+    seed: z.int().gte(0).lte(2147483647).optional(),
+    style_codes: z.array(zStyleCode).optional(),
+    style_preset: zIdeogramV3StylePreset.optional(),
+    style_reference_asset_identifiers: z.array(zAssetIdentifierUnlisted).min(1).max(10).optional(),
+    style_reference_collection_id: z.string().optional(),
+    style_reference_collection_version_id: z.string().optional(),
+    style_reference_images: z.array(z.string()).optional(),
     target_collection_id: z.string().optional()
 });
 
@@ -2170,12 +3714,40 @@ export const zInpaintImageIdeogramV3CustomModelResponse = z.object({
     width: z.int()
 });
 
+export const zV2ImagePreciseEditAutoPostRequestBodyContentMultipartFormDataSchemaQuality = z.enum([
+    'very_low',
+    'low',
+    'medium',
+    'high'
+]).default('medium');
+
+export const zImagesPreciseEditPostPreciseEditImageV2AutoMultipartBody = z.object({
+    async: z.boolean().optional().default(false),
+    context_window: z.string().regex(/^(none|auto|[0-9]+,[0-9]+,[0-9]+,[0-9]+)$/).optional().default('auto'),
+    enable_copyright_detection: z.boolean().nullish(),
+    image: z.string(),
+    mask: z.string().optional(),
+    num_images: z.int().gte(1).lte(8).optional().default(1),
+    prompt: z.string().min(1).max(10000),
+    quality: zV2ImagePreciseEditAutoPostRequestBodyContentMultipartFormDataSchemaQuality.optional().default('medium'),
+    reference_images: z.array(z.string()).optional(),
+    seed: z.int().gte(0).lte(2147483647).optional(),
+    webhook_url: z.url().max(2048).optional()
+});
+
+export const zPreciseEditImageAutoResponse = z.object({
+    data: z.array(zGeneratedImageObject).optional(),
+    generation_id: z.string().optional(),
+    generation_kind: zGenerationKind,
+    seed: z.int().optional()
+});
+
 export const zPreciseEditImageIdeogram45Request = z.object({
     async: z.boolean().optional().default(false),
     context_window: z.string().regex(/^(none|auto|[0-9]+,[0-9]+,[0-9]+,[0-9]+)$/).optional().default('none'),
     enable_copyright_detection: z.boolean().nullish(),
     image: z.string().optional(),
-    image_asset_identifier: zAssetIdentifier.optional(),
+    image_asset_identifier: zAssetIdentifierUnlisted.optional(),
     mask: z.string().optional(),
     num_images: z.int().gte(1).lte(8).optional().default(1),
     private: z.boolean().nullish(),
@@ -2186,8 +3758,33 @@ export const zPreciseEditImageIdeogram45Request = z.object({
         'medium',
         'high'
     ]).optional().default('medium'),
-    reference_image_asset_identifiers: z.array(zAssetIdentifier).min(1).max(4).optional(),
+    reference_image_asset_identifiers: z.array(zAssetIdentifierUnlisted).min(1).max(4).optional(),
     reference_images: z.array(z.string()).max(4).optional(),
+    seed: z.int().gte(0).lte(2147483647).optional(),
+    target_collection_id: z.string().optional(),
+    webhook_url: z.url().max(2048).optional()
+});
+
+export const zV2ImagePreciseEditIdeogram45PostRequestBodyContentMultipartFormDataSchemaQuality = z.enum([
+    'very_low',
+    'low',
+    'medium',
+    'high'
+]).default('medium');
+
+export const zPostPreciseEditImageV2Ideogram45MultipartBody = z.object({
+    async: z.boolean().optional().default(false),
+    context_window: z.string().regex(/^(none|auto|[0-9]+,[0-9]+,[0-9]+,[0-9]+)$/).optional().default('auto'),
+    enable_copyright_detection: z.boolean().nullish(),
+    image: z.string().optional(),
+    image_asset_identifier: zAssetIdentifierUnlisted.optional(),
+    mask: z.string().optional(),
+    num_images: z.int().gte(1).lte(8).optional().default(1),
+    private: z.boolean().nullish(),
+    prompt: z.string().min(1).max(10000),
+    quality: zV2ImagePreciseEditIdeogram45PostRequestBodyContentMultipartFormDataSchemaQuality.optional().default('medium'),
+    reference_image_asset_identifiers: z.array(zAssetIdentifierUnlisted).min(1).max(4).optional(),
+    reference_images: z.array(z.string()).optional(),
     seed: z.int().gte(0).lte(2147483647).optional(),
     target_collection_id: z.string().optional(),
     webhook_url: z.url().max(2048).optional()
@@ -2200,10 +3797,47 @@ export const zPreciseEditImageIdeogram45Response = z.object({
     seed: z.int().optional()
 });
 
+export const zV2ImagePreciseEditIdeogram46PostRequestBodyContentMultipartFormDataSchemaQuality = z.enum([
+    'very_low',
+    'low',
+    'medium',
+    'high'
+]).default('medium');
+
+export const zImagesPreciseEditPostPreciseEditImageV2Ideogram46MultipartBody = z.object({
+    async: z.boolean().optional().default(false),
+    context_window: z.string().regex(/^(none|auto|[0-9]+,[0-9]+,[0-9]+,[0-9]+)$/).optional().default('auto'),
+    enable_copyright_detection: z.boolean().nullish(),
+    image: z.string(),
+    mask: z.string().optional(),
+    num_images: z.int().gte(1).lte(8).optional().default(1),
+    prompt: z.string().min(1).max(10000),
+    quality: zV2ImagePreciseEditIdeogram46PostRequestBodyContentMultipartFormDataSchemaQuality.optional().default('medium'),
+    reference_images: z.array(z.string()).optional(),
+    seed: z.int().gte(0).lte(2147483647).optional(),
+    webhook_url: z.url().max(2048).optional()
+});
+
+export const zPreciseEditImageIdeogram46Response = z.object({
+    data: z.array(zGeneratedImageObject).optional(),
+    generation_id: z.string().optional(),
+    generation_kind: zGenerationKind,
+    seed: z.int().optional()
+});
+
 export const zReframeImageAutoRequest = z.object({
     aspect_ratio: z.string().min(3).max(21).regex(/^[1-9][0-9]*:[1-9][0-9]*$/),
     image: z.string().optional(),
-    image_asset_identifier: zAssetIdentifier.optional(),
+    image_asset_identifier: zAssetIdentifierUnlisted.optional(),
+    num_images: z.int().gte(1).lte(4).optional().default(1),
+    private: z.boolean().optional(),
+    seed: z.int().gte(0).lte(2147483647).optional()
+});
+
+export const zPostReframeImageAutoMultipartBody = z.object({
+    aspect_ratio: z.string().min(3).max(21).regex(/^[1-9][0-9]*:[1-9][0-9]*$/),
+    image: z.string().optional(),
+    image_asset_identifier: zAssetIdentifierUnlisted.optional(),
     num_images: z.int().gte(1).lte(4).optional().default(1),
     private: z.boolean().optional(),
     seed: z.int().gte(0).lte(2147483647).optional()
@@ -2219,7 +3853,7 @@ export const zReframeImageAutoResponse = z.object({
 export const zReframeImageBriaExpandRequest = z.object({
     aspect_ratio: z.string().min(3).max(21).regex(/^[1-9][0-9]*:[1-9][0-9]*$/),
     image: z.string().optional(),
-    image_asset_identifier: zAssetIdentifier.optional(),
+    image_asset_identifier: zAssetIdentifierUnlisted.optional(),
     private: z.boolean().optional(),
     seed: z.int().gte(0).lte(2147483647).optional()
 });
@@ -2231,10 +3865,26 @@ export const zReframeImageBriaExpandResponse = z.object({
     width: z.int()
 });
 
+export const zGenerationRejectReasonUnlisted = z.enum([
+    'insufficient_funds',
+    'subscription_required',
+    'daily_limit',
+    'priority_credit_required',
+    'inflight_limit',
+    'feature_limit'
+]);
+
+export const zGenerationErrorResponseUnlisted = z.object({
+    error: z.string(),
+    max_inflight_requests: z.int().gte(1).optional(),
+    reject_reason: zGenerationRejectReasonUnlisted,
+    task_completion_speed: z.enum(['fast', 'slow']).optional()
+});
+
 export const zReframeImageGptImage25FlareRequest = z.object({
     aspect_ratio: z.string().min(3).max(21).regex(/^[1-9][0-9]*:[1-9][0-9]*$/),
     image: z.string().optional(),
-    image_asset_identifier: zAssetIdentifier.optional(),
+    image_asset_identifier: zAssetIdentifierUnlisted.optional(),
     num_images: z.int().gte(1).lte(4).optional().default(1),
     private: z.boolean().optional(),
     quality: z.enum([
@@ -2255,21 +3905,42 @@ export const zReframeImageGptImage25FlareResponse = z.object({
 
 export const zReframeImageIdeogramV3Request = z.object({
     async: z.boolean().optional().default(false),
-    color_palette: zIdeogramColorPalette.optional(),
+    color_palette: zIdeogramColorPaletteUnlisted.optional(),
     image: z.string().optional(),
-    image_asset_identifier: zAssetIdentifier.optional(),
+    image_asset_identifier: zAssetIdentifierUnlisted.optional(),
     num_images: z.int().gte(1).lte(8).optional().default(1),
     rendering_speed: z.enum([
         'turbo',
         'default',
         'quality'
     ]).optional().default('default'),
+    resolution: zResolutionV3Unlisted,
+    seed: z.int().gte(0).lte(2147483647).optional(),
+    style_codes: z.array(zStyleCodeUnlisted).optional(),
+    style_preset: zIdeogramV3StylePresetUnlisted.optional(),
+    style_reference_asset_identifiers: z.array(zAssetIdentifierUnlisted).min(1).max(10).optional(),
+    style_reference_images: z.array(z.string()).min(1).max(10).optional()
+});
+
+export const zV2ImageReframeIdeogram3PostRequestBodyContentMultipartFormDataSchemaRenderingSpeed = z.enum([
+    'turbo',
+    'default',
+    'quality'
+]).default('default');
+
+export const zPostReframeImageV2IdeogramV3MultipartBody = z.object({
+    async: z.boolean().optional().default(false),
+    color_palette: zIdeogramColorPalette.optional(),
+    image: z.string().optional(),
+    image_asset_identifier: zAssetIdentifierUnlisted.optional(),
+    num_images: z.int().gte(1).lte(8).optional().default(1),
+    rendering_speed: zV2ImageReframeIdeogram3PostRequestBodyContentMultipartFormDataSchemaRenderingSpeed.optional().default('default'),
     resolution: zResolutionV3,
     seed: z.int().gte(0).lte(2147483647).optional(),
     style_codes: z.array(zStyleCode).optional(),
     style_preset: zIdeogramV3StylePreset.optional(),
-    style_reference_asset_identifiers: z.array(zAssetIdentifier).min(1).max(10).optional(),
-    style_reference_images: z.array(z.string()).min(1).max(10).optional()
+    style_reference_asset_identifiers: z.array(zAssetIdentifierUnlisted).min(1).max(10).optional(),
+    style_reference_images: z.array(z.string()).optional()
 });
 
 export const zReframeImageIdeogramV3Response = z.object({
@@ -2298,7 +3969,16 @@ export const zNanoBanana2ReframeAspectRatio = z.enum([
 export const zReframeImageNanoBanana2Request = z.object({
     aspect_ratio: zNanoBanana2ReframeAspectRatio,
     image: z.string().optional(),
-    image_asset_identifier: zAssetIdentifier.optional(),
+    image_asset_identifier: zAssetIdentifierUnlisted.optional(),
+    num_images: z.int().gte(1).lte(4).optional().default(1),
+    private: z.boolean().optional(),
+    seed: z.int().gte(0).lte(2147483647).optional()
+});
+
+export const zPostReframeImageNanoBanana2MultipartBody = z.object({
+    aspect_ratio: zNanoBanana2ReframeAspectRatio,
+    image: z.string().optional(),
+    image_asset_identifier: zAssetIdentifierUnlisted.optional(),
     num_images: z.int().gte(1).lte(4).optional().default(1),
     private: z.boolean().optional(),
     seed: z.int().gte(0).lte(2147483647).optional()
@@ -2327,7 +4007,7 @@ export const zNanoBananaProReframeAspectRatio = z.enum([
 export const zReframeImageNanoBananaProRequest = z.object({
     aspect_ratio: zNanoBananaProReframeAspectRatio,
     image: z.string().optional(),
-    image_asset_identifier: zAssetIdentifier.optional(),
+    image_asset_identifier: zAssetIdentifierUnlisted.optional(),
     num_images: z.int().gte(1).lte(4).optional().default(1),
     private: z.boolean().optional(),
     resolution_tier: z.enum([
@@ -2348,12 +4028,12 @@ export const zReframeImageNanoBananaProResponse = z.object({
 export const zToolRemixRequest = z.object({
     aspect_ratio: zIdeogramV4AspectRatio.optional(),
     async: z.boolean().optional().default(false),
-    color_palette: zIdeogramColorPalette.optional(),
+    color_palette: zIdeogramColorPaletteUnlisted.optional(),
     enable_copyright_detection: z.boolean().nullish(),
     image: z.string().optional(),
-    image_asset_identifier: zAssetIdentifier.optional(),
+    image_asset_identifier: zAssetIdentifierUnlisted.optional(),
     image_weight: z.int().gte(1).lte(100).optional(),
-    magic_prompt: zMagicPromptMode.optional(),
+    magic_prompt: zMagicPromptModeUnlisted.optional().default('auto'),
     negative_prompt: z.string().max(10000).optional(),
     num_images: z.int().gte(1).lte(8).optional().default(1),
     private: z.boolean().nullish(),
@@ -2361,9 +4041,37 @@ export const zToolRemixRequest = z.object({
     resolution: z.string().regex(/^[1-9][0-9]{1,4}x[1-9][0-9]{1,4}$/).optional(),
     resolution_tier: z.enum(['1k', '2k']).optional(),
     seed: z.int().gte(0).lte(2147483647).optional(),
+    style_codes: z.array(zStyleCodeUnlisted).optional(),
+    style_preset: zIdeogramV3StylePresetUnlisted.optional(),
+    style_reference_asset_identifiers: z.array(zAssetIdentifierUnlisted).min(1).max(10).optional(),
+    style_reference_collection_id: z.string().optional(),
+    style_reference_collection_version_id: z.string().optional(),
+    style_type: zIdeogramV3StyleTypeUnlisted.optional(),
+    target_collection_id: z.string().optional(),
+    webhook_url: z.url().max(2048).optional()
+});
+
+export const zV2ImageRemixAutoPostRequestBodyContentMultipartFormDataSchemaResolutionTier = z.enum(['1k', '2k']);
+
+export const zPostToolRemixMultipartBody = z.object({
+    aspect_ratio: zIdeogramV4AspectRatio.optional(),
+    async: z.boolean().optional().default(false),
+    color_palette: zIdeogramColorPalette.optional(),
+    enable_copyright_detection: z.boolean().nullish(),
+    image: z.string().optional(),
+    image_asset_identifier: zAssetIdentifierUnlisted.optional(),
+    image_weight: z.int().gte(1).lte(100).optional(),
+    magic_prompt: zMagicPromptMode.optional().default('auto'),
+    negative_prompt: z.string().max(10000).optional(),
+    num_images: z.int().gte(1).lte(8).optional().default(1),
+    private: z.boolean().nullish(),
+    prompt: z.string().min(1).max(10000),
+    resolution: z.string().regex(/^[1-9][0-9]{1,4}x[1-9][0-9]{1,4}$/).optional(),
+    resolution_tier: zV2ImageRemixAutoPostRequestBodyContentMultipartFormDataSchemaResolutionTier.optional(),
+    seed: z.int().gte(0).lte(2147483647).optional(),
     style_codes: z.array(zStyleCode).optional(),
     style_preset: zIdeogramV3StylePreset.optional(),
-    style_reference_asset_identifiers: z.array(zAssetIdentifier).min(1).max(10).optional(),
+    style_reference_asset_identifiers: z.array(zAssetIdentifierUnlisted).min(1).max(10).optional(),
     style_reference_collection_id: z.string().optional(),
     style_reference_collection_version_id: z.string().optional(),
     style_type: zIdeogramV3StyleType.optional(),
@@ -2371,40 +4079,33 @@ export const zToolRemixRequest = z.object({
     webhook_url: z.url().max(2048).optional()
 });
 
+export const zSeed = z.int().gte(0).lte(2147483647);
+
 export const zToolRemixResponse = z.object({
     data: z.array(zGeneratedImageObject).optional(),
     generation_id: z.string(),
     seed: zSeed
 });
 
-export const zRemixImageIdeogramV3Request = z.object({
+export const zV2ImageRemixIdeogram2PostRequestBodyContentMultipartFormDataSchemaRenderingSpeed = z.enum([
+    'turbo',
+    'default',
+    'quality'
+]).default('default');
+
+export const zImagesRemixPostRemixImageV2IdeogramV2MultipartBody = z.object({
     aspect_ratio: zAspectRatioV3.optional(),
     async: z.boolean().optional().default(false),
-    color_palette: zIdeogramColorPalette.optional(),
     enable_copyright_detection: z.boolean().nullish(),
-    image: z.string().optional(),
-    image_asset_identifier: zAssetIdentifier.optional(),
+    image: z.string(),
     image_weight: z.int().gte(1).lte(100).optional(),
-    magic_prompt: zMagicPromptMode.optional(),
+    magic_prompt: zMagicPromptMode.optional().default('auto'),
     negative_prompt: z.string().max(10000).optional(),
     num_images: z.int().gte(1).lte(8).optional().default(1),
-    private: z.boolean().nullish(),
     prompt: z.string().min(1).max(10000),
-    rendering_speed: z.enum([
-        'turbo',
-        'default',
-        'quality'
-    ]).optional().default('default'),
-    resolution: zResolutionV3.optional(),
+    rendering_speed: zV2ImageRemixIdeogram2PostRequestBodyContentMultipartFormDataSchemaRenderingSpeed.optional().default('default'),
     seed: z.int().gte(0).lte(2147483647).optional(),
-    style_codes: z.array(zStyleCode).optional(),
-    style_preset: zIdeogramV3StylePreset.optional(),
-    style_reference_asset_identifiers: z.array(zAssetIdentifier).min(1).max(10).optional(),
-    style_reference_collection_id: z.string().optional(),
-    style_reference_collection_version_id: z.string().optional(),
-    style_reference_images: z.array(z.string()).max(10).optional(),
-    style_type: zIdeogramV3StyleType.optional(),
-    target_collection_id: z.string().optional(),
+    style_type: zIdeogramV2StyleType.optional(),
     webhook_url: z.url().max(2048).optional()
 });
 
@@ -2416,25 +4117,48 @@ export const zRemixedImageObject = z.object({
     url: z.url().nullish()
 });
 
-export const zRemixImageIdeogramV3Response = z.object({
+export const zRemixImageIdeogramV2Response = z.object({
     data: z.array(zRemixedImageObject).optional(),
     generation_id: z.string(),
     seed: z.int().gte(0).lte(2147483647)
 });
 
-export const zRemixImageIdeogramV3CharacterRequest = z.object({
+export const zV2ImageRemixIdeogram2aPostRequestBodyContentMultipartFormDataSchemaRenderingSpeed = z.enum([
+    'turbo',
+    'default',
+    'quality'
+]).default('default');
+
+export const zImagesRemixPostRemixImageV2IdeogramV2aMultipartBody = z.object({
     aspect_ratio: zAspectRatioV3.optional(),
     async: z.boolean().optional().default(false),
-    character_reference_asset_identifiers: z.tuple([zAssetIdentifier]).optional(),
-    character_reference_collection_id: z.string().optional(),
-    character_reference_collection_version_id: z.string().optional(),
-    character_reference_images: z.array(z.string()).max(1).optional(),
-    character_reference_mask: z.string().optional(),
+    enable_copyright_detection: z.boolean().nullish(),
+    image: z.string(),
+    image_weight: z.int().gte(1).lte(100).optional(),
+    magic_prompt: zMagicPromptMode.optional().default('auto'),
+    num_images: z.int().gte(1).lte(8).optional().default(1),
+    prompt: z.string().min(1).max(10000),
+    rendering_speed: zV2ImageRemixIdeogram2aPostRequestBodyContentMultipartFormDataSchemaRenderingSpeed.optional().default('default'),
+    seed: z.int().gte(0).lte(2147483647).optional(),
+    style_type: zIdeogramV2StyleType.optional(),
+    webhook_url: z.url().max(2048).optional()
+});
+
+export const zRemixImageIdeogramV2aResponse = z.object({
+    data: z.array(zRemixedImageObject).optional(),
+    generation_id: z.string(),
+    seed: z.int().gte(0).lte(2147483647)
+});
+
+export const zRemixImageIdeogramV3Request = z.object({
+    aspect_ratio: zAspectRatioV3Unlisted.optional(),
+    async: z.boolean().optional().default(false),
+    color_palette: zIdeogramColorPaletteUnlisted.optional(),
     enable_copyright_detection: z.boolean().nullish(),
     image: z.string().optional(),
-    image_asset_identifier: zAssetIdentifier.optional(),
+    image_asset_identifier: zAssetIdentifierUnlisted.optional(),
     image_weight: z.int().gte(1).lte(100).optional(),
-    magic_prompt: zMagicPromptMode.optional(),
+    magic_prompt: zMagicPromptModeUnlisted.optional().default('auto'),
     negative_prompt: z.string().max(10000).optional(),
     num_images: z.int().gte(1).lte(8).optional().default(1),
     private: z.boolean().nullish(),
@@ -2444,9 +4168,83 @@ export const zRemixImageIdeogramV3CharacterRequest = z.object({
         'default',
         'quality'
     ]).optional().default('default'),
+    resolution: zResolutionV3Unlisted.optional(),
+    seed: z.int().gte(0).lte(2147483647).optional(),
+    style_codes: z.array(zStyleCodeUnlisted).optional(),
+    style_preset: zIdeogramV3StylePresetUnlisted.optional(),
+    style_reference_asset_identifiers: z.array(zAssetIdentifierUnlisted).min(1).max(10).optional(),
+    style_reference_collection_id: z.string().optional(),
+    style_reference_collection_version_id: z.string().optional(),
+    style_reference_images: z.array(z.string()).max(10).optional(),
+    style_type: zIdeogramV3StyleTypeUnlisted.optional(),
+    target_collection_id: z.string().optional(),
+    webhook_url: z.url().max(2048).optional()
+});
+
+export const zV2ImageRemixIdeogram3PostRequestBodyContentMultipartFormDataSchemaRenderingSpeed = z.enum([
+    'turbo',
+    'default',
+    'quality'
+]).default('default');
+
+export const zPostRemixImageV2IdeogramV3MultipartBody = z.object({
+    aspect_ratio: zAspectRatioV3.optional(),
+    async: z.boolean().optional().default(false),
+    color_palette: zIdeogramColorPalette.optional(),
+    enable_copyright_detection: z.boolean().nullish(),
+    image: z.string().optional(),
+    image_asset_identifier: zAssetIdentifierUnlisted.optional(),
+    image_weight: z.int().gte(1).lte(100).optional(),
+    magic_prompt: zMagicPromptMode.optional().default('auto'),
+    negative_prompt: z.string().max(10000).optional(),
+    num_images: z.int().gte(1).lte(8).optional().default(1),
+    private: z.boolean().nullish(),
+    prompt: z.string().min(1).max(10000),
+    rendering_speed: zV2ImageRemixIdeogram3PostRequestBodyContentMultipartFormDataSchemaRenderingSpeed.optional().default('default'),
     resolution: zResolutionV3.optional(),
     seed: z.int().gte(0).lte(2147483647).optional(),
-    style_reference_asset_identifiers: z.array(zAssetIdentifier).min(1).max(10).optional(),
+    style_codes: z.array(zStyleCode).optional(),
+    style_preset: zIdeogramV3StylePreset.optional(),
+    style_reference_asset_identifiers: z.array(zAssetIdentifierUnlisted).min(1).max(10).optional(),
+    style_reference_collection_id: z.string().optional(),
+    style_reference_collection_version_id: z.string().optional(),
+    style_reference_images: z.array(z.string()).optional(),
+    style_type: zIdeogramV3StyleType.optional().default('general'),
+    target_collection_id: z.string().optional(),
+    webhook_url: z.url().max(2048).optional()
+});
+
+export const zRemixImageIdeogramV3Response = z.object({
+    data: z.array(zRemixedImageObject).optional(),
+    generation_id: z.string(),
+    seed: z.int().gte(0).lte(2147483647)
+});
+
+export const zRemixImageIdeogramV3CharacterRequest = z.object({
+    aspect_ratio: zAspectRatioV3Unlisted.optional(),
+    async: z.boolean().optional().default(false),
+    character_reference_asset_identifiers: z.tuple([zAssetIdentifierUnlisted]).optional(),
+    character_reference_collection_id: z.string().optional(),
+    character_reference_collection_version_id: z.string().optional(),
+    character_reference_images: z.array(z.string()).max(1).optional(),
+    character_reference_mask: z.string().optional(),
+    enable_copyright_detection: z.boolean().nullish(),
+    image: z.string().optional(),
+    image_asset_identifier: zAssetIdentifierUnlisted.optional(),
+    image_weight: z.int().gte(1).lte(100).optional(),
+    magic_prompt: zMagicPromptModeUnlisted.optional().default('auto'),
+    negative_prompt: z.string().max(10000).optional(),
+    num_images: z.int().gte(1).lte(8).optional().default(1),
+    private: z.boolean().nullish(),
+    prompt: z.string().min(1).max(10000),
+    rendering_speed: z.enum([
+        'turbo',
+        'default',
+        'quality'
+    ]).optional().default('default'),
+    resolution: zResolutionV3Unlisted.optional(),
+    seed: z.int().gte(0).lte(2147483647).optional(),
+    style_reference_asset_identifiers: z.array(zAssetIdentifierUnlisted).min(1).max(10).optional(),
     style_reference_collection_id: z.string().optional(),
     style_reference_collection_version_id: z.string().optional(),
     style_reference_images: z.array(z.string()).max(10).optional(),
@@ -2459,6 +4257,47 @@ export const zRemixImageIdeogramV3CharacterRequest = z.object({
     webhook_url: z.url().max(2048).optional()
 });
 
+export const zV2ImageRemixIdeogram3CharacterPostRequestBodyContentMultipartFormDataSchemaRenderingSpeed = z.enum([
+    'turbo',
+    'default',
+    'quality'
+]).default('default');
+
+export const zV2ImageRemixIdeogram3CharacterPostRequestBodyContentMultipartFormDataSchemaStyleType = z.enum([
+    'auto',
+    'realistic',
+    'fiction'
+]).default('auto');
+
+export const zPostRemixImageV2IdeogramV3CharacterMultipartBody = z.object({
+    aspect_ratio: zAspectRatioV3.optional(),
+    async: z.boolean().optional().default(false),
+    character_reference_asset_identifiers: z.tuple([zAssetIdentifierUnlisted]).optional(),
+    character_reference_collection_id: z.string().optional(),
+    character_reference_collection_version_id: z.string().optional(),
+    character_reference_images: z.array(z.string()).optional(),
+    character_reference_mask: z.string().optional(),
+    enable_copyright_detection: z.boolean().nullish(),
+    image: z.string().optional(),
+    image_asset_identifier: zAssetIdentifierUnlisted.optional(),
+    image_weight: z.int().gte(1).lte(100).optional(),
+    magic_prompt: zMagicPromptMode.optional().default('auto'),
+    negative_prompt: z.string().max(10000).optional(),
+    num_images: z.int().gte(1).lte(8).optional().default(1),
+    private: z.boolean().nullish(),
+    prompt: z.string().min(1).max(10000),
+    rendering_speed: zV2ImageRemixIdeogram3CharacterPostRequestBodyContentMultipartFormDataSchemaRenderingSpeed.optional().default('default'),
+    resolution: zResolutionV3.optional(),
+    seed: z.int().gte(0).lte(2147483647).optional(),
+    style_reference_asset_identifiers: z.array(zAssetIdentifierUnlisted).min(1).max(10).optional(),
+    style_reference_collection_id: z.string().optional(),
+    style_reference_collection_version_id: z.string().optional(),
+    style_reference_images: z.array(z.string()).optional(),
+    style_type: zV2ImageRemixIdeogram3CharacterPostRequestBodyContentMultipartFormDataSchemaStyleType.optional().default('auto'),
+    target_collection_id: z.string().optional(),
+    webhook_url: z.url().max(2048).optional()
+});
+
 export const zRemixImageIdeogramV3CharacterResponse = z.object({
     data: z.array(zRemixedImageObject).optional(),
     generation_id: z.string(),
@@ -2466,15 +4305,15 @@ export const zRemixImageIdeogramV3CharacterResponse = z.object({
 });
 
 export const zRemixImageIdeogramV3CustomModelRequest = z.object({
-    aspect_ratio: zAspectRatioV3.optional(),
+    aspect_ratio: zAspectRatioV3Unlisted.optional(),
     async: z.boolean().optional().default(false),
-    color_palette: zIdeogramColorPalette.optional(),
+    color_palette: zIdeogramColorPaletteUnlisted.optional(),
     custom_model_uri: z.string().min(1).max(512).regex(/^model\/[^\/]+\/version\/[^\/]+$/),
     enable_copyright_detection: z.boolean().nullish(),
     image: z.string().optional(),
-    image_asset_identifier: zAssetIdentifier.optional(),
+    image_asset_identifier: zAssetIdentifierUnlisted.optional(),
     image_weight: z.int().gte(1).lte(100).optional(),
-    magic_prompt: zMagicPromptMode.optional(),
+    magic_prompt: zMagicPromptModeUnlisted.optional().default('auto'),
     negative_prompt: z.string().max(10000).optional(),
     num_images: z.int().gte(1).lte(8).optional().default(1),
     private: z.boolean().nullish(),
@@ -2484,12 +4323,43 @@ export const zRemixImageIdeogramV3CustomModelRequest = z.object({
         'default',
         'quality'
     ]).optional(),
+    resolution: zResolutionV3Unlisted.optional(),
+    seed: z.int().gte(0).lte(2147483647).optional(),
+    style_codes: z.array(zStyleCodeUnlisted).optional(),
+    style_preset: zIdeogramV3StylePresetUnlisted.optional(),
+    style_reference_asset_identifiers: z.array(zAssetIdentifierUnlisted).min(1).max(10).optional(),
+    style_reference_images: z.array(z.string()).max(10).optional(),
+    target_collection_id: z.string().optional(),
+    webhook_url: z.url().max(2048).optional()
+});
+
+export const zV2ImageRemixIdeogram3CustomModelPostRequestBodyContentMultipartFormDataSchemaRenderingSpeed = z.enum([
+    'turbo',
+    'default',
+    'quality'
+]);
+
+export const zPostRemixImageV2IdeogramV3CustomModelMultipartBody = z.object({
+    aspect_ratio: zAspectRatioV3.optional(),
+    async: z.boolean().optional().default(false),
+    color_palette: zIdeogramColorPalette.optional(),
+    custom_model_uri: z.string().min(1).max(512).regex(/^model\/[^\/]+\/version\/[^\/]+$/),
+    enable_copyright_detection: z.boolean().nullish(),
+    image: z.string().optional(),
+    image_asset_identifier: zAssetIdentifierUnlisted.optional(),
+    image_weight: z.int().gte(1).lte(100).optional(),
+    magic_prompt: zMagicPromptMode.optional().default('auto'),
+    negative_prompt: z.string().max(10000).optional(),
+    num_images: z.int().gte(1).lte(8).optional().default(1),
+    private: z.boolean().nullish(),
+    prompt: z.string().min(1).max(10000),
+    rendering_speed: zV2ImageRemixIdeogram3CustomModelPostRequestBodyContentMultipartFormDataSchemaRenderingSpeed.optional(),
     resolution: zResolutionV3.optional(),
     seed: z.int().gte(0).lte(2147483647).optional(),
     style_codes: z.array(zStyleCode).optional(),
     style_preset: zIdeogramV3StylePreset.optional(),
-    style_reference_asset_identifiers: z.array(zAssetIdentifier).min(1).max(10).optional(),
-    style_reference_images: z.array(z.string()).max(10).optional(),
+    style_reference_asset_identifiers: z.array(zAssetIdentifierUnlisted).min(1).max(10).optional(),
+    style_reference_images: z.array(z.string()).optional(),
     target_collection_id: z.string().optional(),
     webhook_url: z.url().max(2048).optional()
 });
@@ -2504,7 +4374,7 @@ export const zRemixImageIdeogramV4Request = z.object({
     async: z.boolean().optional().default(false),
     enable_copyright_detection: z.boolean().nullish(),
     image: z.string().optional(),
-    image_asset_identifier: zAssetIdentifier.optional(),
+    image_asset_identifier: zAssetIdentifierUnlisted.optional(),
     image_weight: z.int().gte(1).lte(100).optional(),
     num_images: z.int().gte(1).lte(8).optional().default(1),
     private: z.boolean().nullish(),
@@ -2514,6 +4384,27 @@ export const zRemixImageIdeogramV4Request = z.object({
         'default',
         'quality'
     ]).optional().default('default'),
+    resolution: zResolutionV4Unlisted.optional(),
+    target_collection_id: z.string().optional(),
+    webhook_url: z.url().max(2048).optional()
+});
+
+export const zV2ImageRemixIdeogram4PostRequestBodyContentMultipartFormDataSchemaRenderingSpeed = z.enum([
+    'turbo',
+    'default',
+    'quality'
+]).default('default');
+
+export const zPostRemixImageV2IdeogramV4MultipartBody = z.object({
+    async: z.boolean().optional().default(false),
+    enable_copyright_detection: z.boolean().nullish(),
+    image: z.string().optional(),
+    image_asset_identifier: zAssetIdentifierUnlisted.optional(),
+    image_weight: z.int().gte(1).lte(100).optional(),
+    num_images: z.int().gte(1).lte(8).optional().default(1),
+    private: z.boolean().nullish(),
+    prompt: z.string().min(1).max(10000),
+    rendering_speed: zV2ImageRemixIdeogram4PostRequestBodyContentMultipartFormDataSchemaRenderingSpeed.optional().default('default'),
     resolution: zResolutionV4.optional(),
     target_collection_id: z.string().optional(),
     webhook_url: z.url().max(2048).optional()
@@ -2525,17 +4416,71 @@ export const zRemixImageIdeogramV4Response = z.object({
     seed: z.int().gte(0).lte(2147483647)
 });
 
+export const zV2ImageRemixIdeogram45PostRequestBodyContentMultipartFormDataSchemaQuality = z.enum([
+    'low',
+    'medium',
+    'high'
+]).default('high');
+
+export const zImagesRemixPostRemixImageV2Ideogram45MultipartBody = z.object({
+    async: z.boolean().optional().default(false),
+    enable_copyright_detection: z.boolean().nullish(),
+    image: z.string().optional(),
+    image_asset_identifier: zAssetIdentifier.optional(),
+    image_weight: z.int().gte(1).lte(100).optional(),
+    num_images: z.int().gte(1).lte(8).optional().default(1),
+    prompt: z.string().min(1).max(10000),
+    quality: zV2ImageRemixIdeogram45PostRequestBodyContentMultipartFormDataSchemaQuality.optional().default('high'),
+    reference_image_asset_identifiers: z.array(zAssetIdentifier).optional(),
+    reference_images: z.array(z.string()).optional(),
+    size: z.string().nullish().default('source'),
+    webhook_url: z.url().max(2048).optional()
+});
+
+export const zRemixImageIdeogram45Response = z.object({
+    data: z.array(zRemixedImageObject).optional(),
+    generation_id: z.string(),
+    seed: z.int().gte(0).lte(2147483647)
+});
+
+export const zV2ImageRemixIdeogram46PostRequestBodyContentMultipartFormDataSchemaQuality = z.enum([
+    'low',
+    'medium',
+    'high'
+]).default('high');
+
+export const zImagesRemixPostRemixImageV2Ideogram46MultipartBody = z.object({
+    async: z.boolean().optional().default(false),
+    enable_copyright_detection: z.boolean().nullish(),
+    image: z.string().optional(),
+    image_asset_identifier: zAssetIdentifier.optional(),
+    image_weight: z.int().gte(1).lte(100).optional(),
+    num_images: z.int().gte(1).lte(8).optional().default(1),
+    prompt: z.string().min(1).max(10000),
+    quality: zV2ImageRemixIdeogram46PostRequestBodyContentMultipartFormDataSchemaQuality.optional().default('high'),
+    reference_image_asset_identifiers: z.array(zAssetIdentifier).optional(),
+    reference_images: z.array(z.string()).optional(),
+    size: z.string().nullish().default('source'),
+    webhook_url: z.url().max(2048).optional()
+});
+
+export const zRemixImageIdeogram46Response = z.object({
+    data: z.array(zRemixedImageObject).optional(),
+    generation_id: z.string(),
+    seed: z.int().gte(0).lte(2147483647)
+});
+
 export const zRemoveBackgroundV2AssetRequest = z.object({
     async: z.boolean().optional().default(false),
-    image_asset_identifier: zAssetIdentifier,
+    image_asset_identifier: zAssetIdentifierUnlisted,
     private: z.boolean().optional(),
     target_collection_id: z.string().optional()
 });
 
-export const zRemoveBackgroundV2Request = z.object({
+export const zPostRemoveBackgroundV2MultipartBody = z.object({
     async: z.boolean().optional().default(false),
     image: z.string().optional(),
-    image_asset_identifier: zAssetIdentifier.optional(),
+    image_asset_identifier: zAssetIdentifierUnlisted.optional(),
     private: z.boolean().optional(),
     target_collection_id: z.string().optional()
 });
@@ -2546,7 +4491,7 @@ export const zBackgroundRemovedImageObject = z.object({
 });
 
 export const zRemoveBackgroundV2Response = z.object({
-    data: z.tuple([zBackgroundRemovedImageObject]).optional(),
+    data: z.array(zBackgroundRemovedImageObject).optional(),
     error: z.string().optional(),
     generation_id: z.string().optional(),
     status_code: z.int().optional()
@@ -2554,9 +4499,19 @@ export const zRemoveBackgroundV2Response = z.object({
 
 export const zRemoveObjectFromV2AssetsRequest = z.object({
     image: z.string().optional(),
-    image_asset_identifier: zAssetIdentifier.optional(),
+    image_asset_identifier: zAssetIdentifierUnlisted.optional(),
     mask: z.string().optional(),
-    mask_asset_identifier: zAssetIdentifier.optional(),
+    mask_asset_identifier: zAssetIdentifierUnlisted.optional(),
+    seed: z.int().gte(0).lte(2147483647).optional(),
+    store_assets: z.boolean().optional().default(false),
+    target_collection_id: z.string().optional()
+});
+
+export const zPostRemoveObjectFromV2AssetsMultipartBody = z.object({
+    image: z.string().optional(),
+    image_asset_identifier: zAssetIdentifierUnlisted.optional(),
+    mask: z.string().optional(),
+    mask_asset_identifier: zAssetIdentifierUnlisted.optional(),
     seed: z.int().gte(0).lte(2147483647).optional(),
     store_assets: z.boolean().optional().default(false),
     target_collection_id: z.string().optional()
@@ -2574,11 +4529,21 @@ export const zReplaceBackgroundQuality = z.enum([
 
 export const zReplaceBackgroundRequest = z.object({
     image: z.string().optional(),
-    image_asset_identifier: zAssetIdentifier.optional(),
+    image_asset_identifier: zAssetIdentifierUnlisted.optional(),
     num_images: z.int().gte(1).lte(8).optional().default(1),
     private: z.boolean().optional(),
     prompt: z.string().min(1).max(4000).regex(/\S/),
-    quality: zReplaceBackgroundQuality.optional(),
+    quality: zReplaceBackgroundQuality.optional().default('high'),
+    webhook_url: z.url().max(2048).optional()
+});
+
+export const zPostReplaceBackgroundMultipartBody = z.object({
+    image: z.string().optional(),
+    image_asset_identifier: zAssetIdentifierUnlisted.optional(),
+    num_images: z.int().gte(1).lte(8).optional().default(1),
+    private: z.boolean().optional(),
+    prompt: z.string().min(1).max(4000).regex(/\S/),
+    quality: zReplaceBackgroundQuality.optional().default('high'),
     webhook_url: z.url().max(2048).optional()
 });
 
@@ -2588,7 +4553,7 @@ export const zReplaceBackgroundResponse = z.object({
 
 export const zReplaceBackgroundIdeogramV3Request = z.object({
     image: z.string().optional(),
-    image_asset_identifier: zAssetIdentifier.optional(),
+    image_asset_identifier: zAssetIdentifierUnlisted.optional(),
     num_images: z.int().gte(1).lte(8).optional().default(1),
     private: z.boolean().optional(),
     prompt: z.string().min(1).max(4000).regex(/\S/),
@@ -2600,10 +4565,62 @@ export const zReplaceBackgroundIdeogramV3Request = z.object({
     webhook_url: z.url().max(2048).optional()
 });
 
+export const zV2ImageReplaceBackgroundIdeogram3PostRequestBodyContentMultipartFormDataSchemaRenderingSpeed = z.enum([
+    'turbo',
+    'default',
+    'quality'
+]).default('default');
+
+export const zPostReplaceBackgroundIdeogramV3MultipartBody = z.object({
+    image: z.string().optional(),
+    image_asset_identifier: zAssetIdentifierUnlisted.optional(),
+    num_images: z.int().gte(1).lte(8).optional().default(1),
+    private: z.boolean().optional(),
+    prompt: z.string().min(1).max(4000).regex(/\S/),
+    rendering_speed: zV2ImageReplaceBackgroundIdeogram3PostRequestBodyContentMultipartFormDataSchemaRenderingSpeed.optional().default('default'),
+    webhook_url: z.url().max(2048).optional()
+});
+
+export const zToolReplaceBackgroundIdeogram45MultipartBody = z.object({
+    background_reference: z.string(),
+    image: z.string(),
+    num_images: z.int().gte(1).lte(4).optional().default(1),
+    private: z.boolean().optional(),
+    webhook_url: z.url().max(2048).optional()
+});
+
+export const zSegmentPointScope = z.enum(['whole', 'part']).default('whole');
+
+export const zSegmentPoint = z.object({
+    scope: zSegmentPointScope.optional().default('whole'),
+    x: z.int().gte(0),
+    y: z.int().gte(0)
+});
+
+export const zImagesSegmentPostSegmentImageSam3MultipartBody = z.object({
+    image: z.string(),
+    instruction: z.string().min(1).max(1000).optional(),
+    point: zSegmentPoint.optional(),
+    prompts: z.array(z.string().min(1).max(100)).optional()
+});
+
+export const zSegmentPromptMatch = z.object({
+    match_count: z.int().gte(0),
+    prompt: z.string()
+});
+
+export const zSegmentImageSam3Response = z.object({
+    generation_id: z.string().optional(),
+    height: z.int(),
+    mask_url: z.url(),
+    prompt_matches: z.array(zSegmentPromptMatch).optional(),
+    width: z.int()
+});
+
 export const zUpscaleToolRequest = z.object({
     async: z.boolean().optional().default(false),
     image: z.string().optional(),
-    image_asset_identifier: zAssetIdentifier.optional(),
+    image_asset_identifier: zAssetIdentifierUnlisted.optional(),
     internal: z.boolean().optional().default(false),
     private: z.boolean().nullish(),
     seed: z.int().gte(0).lte(2147483647).optional(),
@@ -2613,6 +4630,24 @@ export const zUpscaleToolRequest = z.object({
         'x4',
         'x8'
     ]).optional().default('x2'),
+    webhook_url: z.url().max(2048).optional()
+});
+
+export const zV2ImageUpscaleAutoPostRequestBodyContentMultipartFormDataSchemaUpscaleFactor = z.enum([
+    'x2',
+    'x4',
+    'x8'
+]).default('x2');
+
+export const zPostUpscaleMultipartBody = z.object({
+    async: z.boolean().optional().default(false),
+    image: z.string().optional(),
+    image_asset_identifier: zAssetIdentifierUnlisted.optional(),
+    internal: z.boolean().optional().default(false),
+    private: z.boolean().nullish(),
+    seed: z.int().gte(0).lte(2147483647).optional(),
+    target_collection_id: z.string().optional(),
+    upscale_factor: zV2ImageUpscaleAutoPostRequestBodyContentMultipartFormDataSchemaUpscaleFactor.optional().default('x2'),
     webhook_url: z.url().max(2048).optional()
 });
 
@@ -2634,7 +4669,7 @@ export const zUpscaleToolResponse = z.object({
 export const zUpscaleImageNanoBananaProRequest = z.object({
     async: z.boolean().optional().default(false),
     image: z.string().optional(),
-    image_asset_identifier: zAssetIdentifier.optional(),
+    image_asset_identifier: zAssetIdentifierUnlisted.optional(),
     private: z.boolean().nullish(),
     prompt: z.string().max(2000).optional(),
     resolution_tier: z.enum([
@@ -2642,6 +4677,24 @@ export const zUpscaleImageNanoBananaProRequest = z.object({
         '2K',
         '4K'
     ]).optional().default('2K'),
+    seed: z.int().gte(0).lte(2147483647).optional(),
+    target_collection_id: z.string().optional(),
+    webhook_url: z.url().max(2048).optional()
+});
+
+export const zV2ImageUpscaleNanoBananaProPostRequestBodyContentMultipartFormDataSchemaResolutionTier = z.enum([
+    '1K',
+    '2K',
+    '4K'
+]).default('2K');
+
+export const zPostUpscaleImageNanoBananaProMultipartBody = z.object({
+    async: z.boolean().optional().default(false),
+    image: z.string().optional(),
+    image_asset_identifier: zAssetIdentifierUnlisted.optional(),
+    private: z.boolean().nullish(),
+    prompt: z.string().max(2000).optional(),
+    resolution_tier: zV2ImageUpscaleNanoBananaProPostRequestBodyContentMultipartFormDataSchemaResolutionTier.optional().default('2K'),
     seed: z.int().gte(0).lte(2147483647).optional(),
     target_collection_id: z.string().optional(),
     webhook_url: z.url().max(2048).optional()
@@ -2660,7 +4713,7 @@ export const zUpscaleImageTopazBloom2Request = z.object({
     color_preservation: z.boolean().optional().default(true),
     creativity: z.int().gte(1).lte(9).optional().default(3),
     image: z.string().optional(),
-    image_asset_identifier: zAssetIdentifier.optional(),
+    image_asset_identifier: zAssetIdentifierUnlisted.optional(),
     private: z.boolean().nullish(),
     prompt: z.string().max(1024).optional().default(''),
     seed: z.int().gte(0).lte(2147483647).optional(),
@@ -2670,6 +4723,26 @@ export const zUpscaleImageTopazBloom2Request = z.object({
         'x4',
         'x8'
     ]).optional().default('x2'),
+    webhook_url: z.url().max(2048).optional()
+});
+
+export const zV2ImageUpscaleTopazBloom2PostRequestBodyContentMultipartFormDataSchemaUpscaleFactor = z.enum([
+    'x2',
+    'x4',
+    'x8'
+]).default('x2');
+
+export const zPostUpscaleImageTopazBloom2MultipartBody = z.object({
+    async: z.boolean().optional().default(false),
+    color_preservation: z.boolean().optional().default(true),
+    creativity: z.int().gte(1).lte(9).optional().default(3),
+    image: z.string().optional(),
+    image_asset_identifier: zAssetIdentifierUnlisted.optional(),
+    private: z.boolean().nullish(),
+    prompt: z.string().max(1024).optional().default(''),
+    seed: z.int().gte(0).lte(2147483647).optional(),
+    target_collection_id: z.string().optional(),
+    upscale_factor: zV2ImageUpscaleTopazBloom2PostRequestBodyContentMultipartFormDataSchemaUpscaleFactor.optional().default('x2'),
     webhook_url: z.url().max(2048).optional()
 });
 
@@ -2692,7 +4765,7 @@ export const zUpscaleImageTopazRedefineRequest = z.object({
     face_enhancement_creativity: z.number().gte(0).lte(1).optional(),
     face_enhancement_strength: z.number().gte(0).lte(1).optional(),
     image: z.string().optional(),
-    image_asset_identifier: zAssetIdentifier.optional(),
+    image_asset_identifier: zAssetIdentifierUnlisted.optional(),
     private: z.boolean().nullish(),
     prompt: z.string().max(1024).optional().default(''),
     seed: z.int().gte(0).lte(2147483647).optional(),
@@ -2712,6 +4785,41 @@ export const zUpscaleImageTopazRedefineRequest = z.object({
     webhook_url: z.url().max(2048).optional()
 });
 
+export const zV2ImageUpscaleTopazRedefinePostRequestBodyContentMultipartFormDataSchemaSubjectDetection = z.enum([
+    'all',
+    'foreground',
+    'background'
+]);
+
+export const zV2ImageUpscaleTopazRedefinePostRequestBodyContentMultipartFormDataSchemaUpscaleFactor = z.enum([
+    'x2',
+    'x4',
+    'x8'
+]).default('x2');
+
+export const zPostUpscaleImageTopazRedefineMultipartBody = z.object({
+    async: z.boolean().optional().default(false),
+    autoprompt: z.boolean().optional().default(false),
+    creativity: z.int().gte(1).lte(6).optional().default(3),
+    denoise: z.number().optional(),
+    detail: z.boolean().optional(),
+    detail_strength: z.number().optional(),
+    face_enhancement: z.boolean().optional(),
+    face_enhancement_creativity: z.number().optional(),
+    face_enhancement_strength: z.number().optional(),
+    image: z.string().optional(),
+    image_asset_identifier: zAssetIdentifierUnlisted.optional(),
+    private: z.boolean().nullish(),
+    prompt: z.string().max(1024).optional().default(''),
+    seed: z.int().gte(0).lte(2147483647).optional(),
+    sharpen: z.number().optional(),
+    subject_detection: zV2ImageUpscaleTopazRedefinePostRequestBodyContentMultipartFormDataSchemaSubjectDetection.optional(),
+    target_collection_id: z.string().optional(),
+    texture: z.int().gte(1).lte(5).optional().default(1),
+    upscale_factor: zV2ImageUpscaleTopazRedefinePostRequestBodyContentMultipartFormDataSchemaUpscaleFactor.optional().default('x2'),
+    webhook_url: z.url().max(2048).optional()
+});
+
 export const zUpscaleImageTopazRedefineResponse = z.object({
     data: z.array(zUpscaleImageObject).optional(),
     generation_id: z.string(),
@@ -2728,7 +4836,7 @@ export const zUpscaleImageTopazStandardV2Request = z.object({
     face_enhancement_strength: z.number().gte(0).lte(1).optional(),
     fix_compression: z.number().gte(0).lte(1).optional(),
     image: z.string().optional(),
-    image_asset_identifier: zAssetIdentifier.optional(),
+    image_asset_identifier: zAssetIdentifierUnlisted.optional(),
     private: z.boolean().nullish(),
     sharpen: z.number().gte(0).lte(1).optional(),
     strength: z.number().gte(0.01).lte(1).optional(),
@@ -2743,6 +4851,36 @@ export const zUpscaleImageTopazStandardV2Request = z.object({
         'x4',
         'x8'
     ]).optional().default('x2'),
+    webhook_url: z.url().max(2048).optional()
+});
+
+export const zV2ImageUpscaleTopazStandard2PostRequestBodyContentMultipartFormDataSchemaSubjectDetection = z.enum([
+    'all',
+    'foreground',
+    'background'
+]);
+
+export const zV2ImageUpscaleTopazStandard2PostRequestBodyContentMultipartFormDataSchemaUpscaleFactor = z.enum([
+    'x2',
+    'x4',
+    'x8'
+]).default('x2');
+
+export const zPostUpscaleImageTopazStandardV2MultipartBody = z.object({
+    async: z.boolean().optional().default(false),
+    denoise: z.number().optional(),
+    face_enhancement: z.boolean().optional(),
+    face_enhancement_creativity: z.number().optional(),
+    face_enhancement_strength: z.number().optional(),
+    fix_compression: z.number().optional(),
+    image: z.string().optional(),
+    image_asset_identifier: zAssetIdentifierUnlisted.optional(),
+    private: z.boolean().nullish(),
+    sharpen: z.number().optional(),
+    strength: z.number().optional(),
+    subject_detection: zV2ImageUpscaleTopazStandard2PostRequestBodyContentMultipartFormDataSchemaSubjectDetection.optional(),
+    target_collection_id: z.string().optional(),
+    upscale_factor: zV2ImageUpscaleTopazStandard2PostRequestBodyContentMultipartFormDataSchemaUpscaleFactor.optional().default('x2'),
     webhook_url: z.url().max(2048).optional()
 });
 
@@ -2762,7 +4900,7 @@ export const zUpscaleImageTopazTextRefineRequest = z.object({
     face_enhancement_strength: z.number().gte(0).lte(1).optional(),
     fix_compression: z.number().gte(0).lte(1).optional(),
     image: z.string().optional(),
-    image_asset_identifier: zAssetIdentifier.optional(),
+    image_asset_identifier: zAssetIdentifierUnlisted.optional(),
     private: z.boolean().nullish(),
     seed: z.int().gte(0).lte(2147483647).optional(),
     sharpen: z.number().gte(0).lte(1).optional(),
@@ -2778,6 +4916,37 @@ export const zUpscaleImageTopazTextRefineRequest = z.object({
         'x4',
         'x8'
     ]).optional().default('x2'),
+    webhook_url: z.url().max(2048).optional()
+});
+
+export const zV2ImageUpscaleTopazTextRefinePostRequestBodyContentMultipartFormDataSchemaSubjectDetection = z.enum([
+    'all',
+    'foreground',
+    'background'
+]);
+
+export const zV2ImageUpscaleTopazTextRefinePostRequestBodyContentMultipartFormDataSchemaUpscaleFactor = z.enum([
+    'x2',
+    'x4',
+    'x8'
+]).default('x2');
+
+export const zPostUpscaleImageTopazTextRefineMultipartBody = z.object({
+    async: z.boolean().optional().default(false),
+    denoise: z.number().optional(),
+    face_enhancement: z.boolean().optional(),
+    face_enhancement_creativity: z.number().optional(),
+    face_enhancement_strength: z.number().optional(),
+    fix_compression: z.number().optional(),
+    image: z.string().optional(),
+    image_asset_identifier: zAssetIdentifierUnlisted.optional(),
+    private: z.boolean().nullish(),
+    seed: z.int().gte(0).lte(2147483647).optional(),
+    sharpen: z.number().optional(),
+    strength: z.number().optional(),
+    subject_detection: zV2ImageUpscaleTopazTextRefinePostRequestBodyContentMultipartFormDataSchemaSubjectDetection.optional(),
+    target_collection_id: z.string().optional(),
+    upscale_factor: zV2ImageUpscaleTopazTextRefinePostRequestBodyContentMultipartFormDataSchemaUpscaleFactor.optional().default('x2'),
     webhook_url: z.url().max(2048).optional()
 });
 
@@ -2797,7 +4966,7 @@ export const zUpscaleImageTopazWonder35Request = z.object({
         'high'
     ]).optional().default('high'),
     image: z.string().optional(),
-    image_asset_identifier: zAssetIdentifier.optional(),
+    image_asset_identifier: zAssetIdentifierUnlisted.optional(),
     private: z.boolean().nullish(),
     seed: z.int().gte(0).lte(2147483647).optional(),
     target_collection_id: z.string().optional(),
@@ -2809,12 +4978,154 @@ export const zUpscaleImageTopazWonder35Request = z.object({
     webhook_url: z.url().max(2048).optional()
 });
 
+export const zV2ImageUpscaleTopazWonder35PostRequestBodyContentMultipartFormDataSchemaEnhancementStrength = z.enum([
+    'low',
+    'medium',
+    'high'
+]).default('high');
+
+export const zV2ImageUpscaleTopazWonder35PostRequestBodyContentMultipartFormDataSchemaUpscaleFactor = z.enum([
+    'x2',
+    'x4',
+    'x8'
+]).default('x2');
+
+export const zPostUpscaleImageTopazWonder35MultipartBody = z.object({
+    async: z.boolean().optional().default(false),
+    enhancement_strength: zV2ImageUpscaleTopazWonder35PostRequestBodyContentMultipartFormDataSchemaEnhancementStrength.optional().default('high'),
+    image: z.string().optional(),
+    image_asset_identifier: zAssetIdentifierUnlisted.optional(),
+    private: z.boolean().nullish(),
+    seed: z.int().gte(0).lte(2147483647).optional(),
+    target_collection_id: z.string().optional(),
+    upscale_factor: zV2ImageUpscaleTopazWonder35PostRequestBodyContentMultipartFormDataSchemaUpscaleFactor.optional().default('x2'),
+    webhook_url: z.url().max(2048).optional()
+});
+
 export const zUpscaleImageTopazWonder35Response = z.object({
     data: z.array(zUpscaleImageObject).optional(),
     generation_id: z.string(),
     height: z.int(),
     seed: z.int().gte(0).lte(2147483647),
     width: z.int()
+});
+
+export const zV2ImageUpscaleTopazWonder4PostRequestBodyContentMultipartFormDataSchemaUpscaleFactor = z.enum(['x2', 'x4']).default('x2');
+
+export const zImagesUpscalePostUpscaleImageTopazWonder4MultipartBody = z.object({
+    async: z.boolean().optional().default(false),
+    image: z.string(),
+    upscale_factor: zV2ImageUpscaleTopazWonder4PostRequestBodyContentMultipartFormDataSchemaUpscaleFactor.optional().default('x2'),
+    webhook_url: z.url().max(2048).optional()
+});
+
+export const zUpscaleImageTopazWonder4Response = z.object({
+    data: z.array(zUpscaleImageObject).optional(),
+    generation_id: z.string(),
+    height: z.int(),
+    seed: z.int().gte(0).lte(2147483647),
+    width: z.int()
+});
+
+export const zGenerateSvgGptImage26FlareRequestQuality = z.enum([
+    'auto',
+    'low',
+    'medium',
+    'high',
+    'xhigh',
+    'max'
+]).default('auto');
+
+export const zGenerateSvgGptImage26FlareRequestThinkingLevel = z.enum([
+    'low',
+    'medium',
+    'high'
+]).default('high');
+
+export const zGenerateSvgGptImage26FlareRequest = z.object({
+    aspect_ratio: z.string().optional().default('auto'),
+    num_images: z.int().gte(1).lte(8).optional().default(1),
+    private: z.boolean().optional(),
+    prompt: z.string().min(1).max(9500),
+    quality: zGenerateSvgGptImage26FlareRequestQuality.optional().default('auto'),
+    seed: z.int().gte(0).lte(2147483647).optional(),
+    target_collection_id: z.string().optional(),
+    thinking_level: zGenerateSvgGptImage26FlareRequestThinkingLevel.optional().default('high'),
+    webhook_url: z.url().max(2048).optional()
+});
+
+export const zGenerateSvgResponse = z.object({
+    generation_id: z.string(),
+    generation_kind: zGenerationKind
+});
+
+export const zGenerateSvgGptImage26SunburstRequestQuality = z.enum([
+    'auto',
+    'low',
+    'medium',
+    'high',
+    'xhigh',
+    'max'
+]).default('auto');
+
+export const zGenerateSvgGptImage26SunburstRequestThinkingLevel = z.enum([
+    'low',
+    'medium',
+    'high'
+]).default('high');
+
+export const zGenerateSvgGptImage26SunburstRequest = z.object({
+    aspect_ratio: z.string().optional().default('auto'),
+    num_images: z.int().gte(1).lte(8).optional().default(1),
+    private: z.boolean().optional(),
+    prompt: z.string().min(1).max(9500),
+    quality: zGenerateSvgGptImage26SunburstRequestQuality.optional().default('auto'),
+    seed: z.int().gte(0).lte(2147483647).optional(),
+    target_collection_id: z.string().optional(),
+    thinking_level: zGenerateSvgGptImage26SunburstRequestThinkingLevel.optional().default('high'),
+    webhook_url: z.url().max(2048).optional()
+});
+
+export const zV2SvgGenerateIdeogramVector1PostRequestBodyContentMultipartFormDataSchemaQuality = z.enum([
+    'low',
+    'medium',
+    'high'
+]).default('medium');
+
+export const zSvgGeneratePostGenerateSvgMultipartBody = z.object({
+    aspect_ratio: zIdeogramV4AspectRatio.optional().default('auto'),
+    image_asset_identifiers: z.array(zAssetIdentifier).optional(),
+    images: z.array(z.string()).optional(),
+    num_images: z.int().gte(1).lte(8).optional().default(1),
+    private: z.boolean().optional(),
+    prompt: z.string().min(1).max(9500),
+    quality: zV2SvgGenerateIdeogramVector1PostRequestBodyContentMultipartFormDataSchemaQuality.optional().default('medium'),
+    seed: z.int().gte(0).lte(2147483647).optional(),
+    target_collection_id: z.string().optional(),
+    use_gradient: z.boolean().optional().default(true),
+    webhook_url: z.url().max(2048).optional()
+});
+
+export const zV2SvgVectorizeIdeogramVector1PostRequestBodyContentMultipartFormDataSchemaMode = z.enum([
+    'simple',
+    'detailed',
+    'auto'
+]).default('auto');
+
+export const zSvgGeneratePostVectorizerMultipartBody = z.object({
+    color_variety: z.number().optional().default(7),
+    image: z.string().optional(),
+    image_asset_identifier: zAssetIdentifier.optional(),
+    mode: zV2SvgVectorizeIdeogramVector1PostRequestBodyContentMultipartFormDataSchemaMode.optional().default('auto'),
+    private: z.boolean().optional(),
+    shape_density: z.number().optional().default(14),
+    target_collection_id: z.string().optional(),
+    use_gradient: z.boolean().optional().default(true),
+    webhook_url: z.url().max(2048).optional()
+});
+
+export const zVectorizerResponse = z.object({
+    generation_id: z.string()
 });
 
 export const zAdLocalizerQuality = z.enum([
@@ -2826,7 +5137,7 @@ export const zAdLocalizerQuality = z.enum([
 export const zAdLocalizerRequest = z.object({
     exact_copy: z.string().max(4000).optional(),
     image: z.string().optional(),
-    image_asset_identifier: zAssetIdentifier.optional(),
+    image_asset_identifier: zAssetIdentifierUnlisted.optional(),
     language: z.enum([
         'ar',
         'cs',
@@ -2867,7 +5178,7 @@ export const zAdResizerQuality = z.enum([
 
 export const zAdResizerRequest = z.object({
     image: z.string().optional(),
-    image_asset_identifier: zAssetIdentifier.optional(),
+    image_asset_identifier: zAssetIdentifierUnlisted.optional(),
     num_images: z.int().gte(1).lte(4).optional().default(1),
     platform: z.enum([
         'google',
@@ -2917,6 +5228,62 @@ export const zAdResizerRequest = z.object({
     webhook_url: z.url().max(2048).optional()
 });
 
+export const zV2ToolAdResizerPostRequestBodyContentMultipartFormDataSchemaPlatform = z.enum([
+    'google',
+    'meta',
+    'meta_reels',
+    'meta_stories',
+    'snapchat',
+    'tiktok'
+]);
+
+export const zV2ToolAdResizerPostRequestBodyContentMultipartFormDataSchemaResolution = z.enum([
+    '300x250',
+    '336x280',
+    '300x600',
+    '1080x1080',
+    '1080x1350',
+    '1080x1920',
+    '1920x1080',
+    '728x90',
+    '160x600',
+    '970x250',
+    '320x50',
+    '300x50',
+    '320x100',
+    '1800x900',
+    '2400x2400',
+    '1200x3500',
+    '2880x2880',
+    '2560x3200',
+    '3200x2560',
+    '2448x3264',
+    '3264x2448',
+    '2336x3504',
+    '3504x2336',
+    '2240x3584',
+    '3584x2240',
+    '2160x3840',
+    '3840x2160',
+    '1920x3840',
+    '3840x1920',
+    '1280x3840',
+    '3840x1280'
+]);
+
+export const zPostAdResizerMultipartBody = z.object({
+    image: z.string().optional(),
+    image_asset_identifier: zAssetIdentifierUnlisted.optional(),
+    num_images: z.int().gte(1).lte(4).optional().default(1),
+    platform: zV2ToolAdResizerPostRequestBodyContentMultipartFormDataSchemaPlatform.optional(),
+    private: z.boolean().optional(),
+    prompt: z.string().optional(),
+    quality: zAdResizerQuality.optional(),
+    resolution: zV2ToolAdResizerPostRequestBodyContentMultipartFormDataSchemaResolution,
+    target_collection_id: z.string().optional(),
+    webhook_url: z.url().max(2048).optional()
+});
+
 export const zAdResizerResponse = z.object({
     generation_id: z.string()
 });
@@ -2929,7 +5296,7 @@ export const zAdVariationsQuality = z.enum([
 
 export const zAdVariationsRequest = z.object({
     image: z.string().optional(),
-    image_asset_identifier: zAssetIdentifier.optional(),
+    image_asset_identifier: zAssetIdentifierUnlisted.optional(),
     num_images: z.int().gte(1).lte(4).optional().default(1),
     private: z.boolean().optional(),
     prompt: z.string().optional(),
@@ -2957,9 +5324,22 @@ export const zColorwaysRequest = z.object({
     aspect_ratio: z.string().regex(/^(1:1|3:4|4:3|16:9|9:16)$/).optional(),
     colors: z.array(z.string().regex(/^#[0-9a-fA-F]{6}$/)).min(1).max(4),
     image: z.string().optional(),
-    image_asset_identifier: zAssetIdentifier.optional(),
-    mask_asset_identifiers: z.array(zAssetIdentifier).min(1).max(4).optional(),
+    image_asset_identifier: zAssetIdentifierUnlisted.optional(),
+    mask_asset_identifiers: z.array(zAssetIdentifierUnlisted).min(1).max(4).optional(),
     masks: z.array(z.string()).min(1).max(4).optional(),
+    private: z.boolean().optional(),
+    quality: zColorwaysQuality.optional(),
+    target_collection_id: z.string().optional(),
+    webhook_url: z.url().max(2048).optional()
+});
+
+export const zPostColorwaysMultipartBody = z.object({
+    aspect_ratio: z.string().regex(/^(1:1|3:4|4:3|16:9|9:16)$/).optional(),
+    colors: z.array(z.string().regex(/^#[0-9a-fA-F]{6}$/)),
+    image: z.string().optional(),
+    image_asset_identifier: zAssetIdentifierUnlisted.optional(),
+    mask_asset_identifiers: z.array(zAssetIdentifierUnlisted).min(1).max(4).optional(),
+    masks: z.array(z.string()).optional(),
     private: z.boolean().optional(),
     quality: zColorwaysQuality.optional(),
     target_collection_id: z.string().optional(),
@@ -2978,31 +5358,65 @@ export const zGhostMannequinQuality = z.enum([
 
 export const zGhostMannequinRequest = z.object({
     aspect_ratio: z.string().regex(/^(1:1|3:4|4:3|16:9|9:16)$/).optional(),
-    back_asset_identifier: zAssetIdentifier.optional(),
+    back_asset_identifier: zAssetIdentifierUnlisted.optional(),
     back_image: z.string().optional(),
-    bottom_asset_identifier: zAssetIdentifier.optional(),
+    bottom_asset_identifier: zAssetIdentifierUnlisted.optional(),
     bottom_image: z.string().optional(),
-    front_asset_identifier: zAssetIdentifier.optional(),
+    front_asset_identifier: zAssetIdentifierUnlisted.optional(),
     front_image: z.string().optional(),
-    garment_asset_identifiers: z.array(zAssetIdentifier).min(1).max(15).optional(),
+    garment_asset_identifiers: z.array(zAssetIdentifierUnlisted).min(1).max(15).optional(),
     garment_images: z.array(z.string()).min(1).max(15).optional(),
     instruction: z.string().max(2000).optional(),
-    left_asset_identifier: zAssetIdentifier.optional(),
+    left_asset_identifier: zAssetIdentifierUnlisted.optional(),
     left_image: z.string().optional(),
     metadata: z.string().max(8000).optional(),
     private: z.boolean().optional(),
     quality: zGhostMannequinQuality.optional(),
-    right_asset_identifier: zAssetIdentifier.optional(),
+    right_asset_identifier: zAssetIdentifierUnlisted.optional(),
     right_image: z.string().optional(),
     seed: z.int().gte(0).lte(2147483647).optional(),
     target_collection_id: z.string().optional(),
-    top_asset_identifier: zAssetIdentifier.optional(),
+    top_asset_identifier: zAssetIdentifierUnlisted.optional(),
     top_image: z.string().optional(),
     view: z.enum([
         'front',
         'three_quarter',
         'back'
     ]),
+    webhook_url: z.url().max(2048).optional()
+});
+
+export const zV2ToolGhostMannequinPostRequestBodyContentMultipartFormDataSchemaView = z.enum([
+    'front',
+    'three_quarter',
+    'back'
+]);
+
+export const zPostGhostMannequinMultipartBody = z.object({
+    aspect_ratio: z.string().regex(/^(1:1|3:4|4:3|16:9|9:16)$/).optional(),
+    back_asset_identifier: zAssetIdentifierUnlisted.optional(),
+    back_image: z.string().optional(),
+    bottom_asset_identifier: zAssetIdentifierUnlisted.optional(),
+    bottom_image: z.string().optional(),
+    front_asset_identifier: zAssetIdentifierUnlisted.optional(),
+    front_image: z.string().optional(),
+    garment_asset_identifiers: z.array(zAssetIdentifierUnlisted).min(1).max(15).optional(),
+    garment_images: z.array(z.string()).optional(),
+    instruction: z.string().max(2000).optional(),
+    left_asset_identifier: zAssetIdentifierUnlisted.optional(),
+    left_image: z.string().optional(),
+    metadata: z.string().max(8000).optional(),
+    output_reference_asset_identifier: zAssetIdentifier.optional(),
+    output_reference_image: z.string().optional(),
+    private: z.boolean().optional(),
+    quality: zGhostMannequinQuality.optional(),
+    right_asset_identifier: zAssetIdentifierUnlisted.optional(),
+    right_image: z.string().optional(),
+    seed: z.int().gte(0).lte(2147483647).optional(),
+    target_collection_id: z.string().optional(),
+    top_asset_identifier: zAssetIdentifierUnlisted.optional(),
+    top_image: z.string().optional(),
+    view: zV2ToolGhostMannequinPostRequestBodyContentMultipartFormDataSchemaView,
     webhook_url: z.url().max(2048).optional()
 });
 
@@ -3014,7 +5428,7 @@ export const zLivingImageQuality = z.enum(['standard', 'high']).default('standar
 
 export const zLivingImageRequest = z.object({
     duration: z.int().gte(5).lte(15).optional().default(8),
-    image_asset_identifier: zAssetIdentifier,
+    image_asset_identifier: zAssetIdentifierUnlisted,
     quality: zLivingImageQuality.optional(),
     target_collection_id: z.string().optional()
 });
@@ -3033,11 +5447,25 @@ export const zMaterialSwapQuality = z.enum([
 export const zMaterialSwapRequest = z.object({
     aspect_ratio: z.string().regex(/^(1:1|3:4|4:3|16:9|9:16)$/).optional(),
     image: z.string().optional(),
-    image_asset_identifier: zAssetIdentifier.optional(),
-    mask_asset_identifiers: z.array(zAssetIdentifier).min(1).max(4).optional(),
+    image_asset_identifier: zAssetIdentifierUnlisted.optional(),
+    mask_asset_identifiers: z.array(zAssetIdentifierUnlisted).min(1).max(4).optional(),
     masks: z.array(z.string()).min(1).max(4).optional(),
-    material_asset_identifiers: z.array(zAssetIdentifier).min(1).max(4).optional(),
+    material_asset_identifiers: z.array(zAssetIdentifierUnlisted).min(1).max(4).optional(),
     materials: z.array(z.string()).min(1).max(4).optional(),
+    private: z.boolean().optional(),
+    quality: zMaterialSwapQuality.optional(),
+    target_collection_id: z.string().optional(),
+    webhook_url: z.url().max(2048).optional()
+});
+
+export const zPostMaterialSwapMultipartBody = z.object({
+    aspect_ratio: z.string().regex(/^(1:1|3:4|4:3|16:9|9:16)$/).optional(),
+    image: z.string().optional(),
+    image_asset_identifier: zAssetIdentifierUnlisted.optional(),
+    mask_asset_identifiers: z.array(zAssetIdentifierUnlisted).min(1).max(4).optional(),
+    masks: z.array(z.string()).optional(),
+    material_asset_identifiers: z.array(zAssetIdentifierUnlisted).min(1).max(4).optional(),
+    materials: z.array(z.string()).optional(),
     private: z.boolean().optional(),
     quality: zMaterialSwapQuality.optional(),
     target_collection_id: z.string().optional(),
@@ -3058,11 +5486,11 @@ export const zModelPoseVariantsRequest = z.object({
     aspect_ratio: z.string().regex(/^(1:1|3:4|4:3|16:9|9:16)$/).optional(),
     instruction: z.string().min(1).max(4000),
     num_images: z.int().gte(1).lte(8).optional().default(1),
-    pose_reference_asset_identifier: zAssetIdentifier.optional(),
+    pose_reference_asset_identifier: zAssetIdentifierUnlisted.optional(),
     private: z.boolean().optional(),
     quality: zModelPoseVariantsQuality.optional(),
     seed: z.int().gte(0).lte(2147483647).optional(),
-    source_asset_identifier: zAssetIdentifier.optional(),
+    source_asset_identifier: zAssetIdentifierUnlisted.optional(),
     source_image: z.string().optional(),
     webhook_url: z.url().max(2048).optional()
 });
@@ -3080,12 +5508,12 @@ export const zModelSwapQuality = z.enum([
 export const zModelSwapRequest = z.object({
     aspect_ratio: z.string().regex(/^(1:1|3:4|4:3|16:9|9:16)$/).optional(),
     instruction: z.string().max(2000).optional(),
-    model_asset_identifiers: z.array(zAssetIdentifier).min(1).max(4),
+    model_asset_identifiers: z.array(zAssetIdentifierUnlisted).min(1).max(4),
     num_images: z.int().gte(1).lte(8).optional().default(1),
     private: z.boolean().optional(),
     quality: zModelSwapQuality.optional(),
     seed: z.int().gte(0).lte(2147483647).optional(),
-    source_asset_identifier: zAssetIdentifier.optional(),
+    source_asset_identifier: zAssetIdentifierUnlisted.optional(),
     source_image: z.string().optional(),
     webhook_url: z.url().max(2048).optional()
 });
@@ -3111,9 +5539,9 @@ export const zPackshotsRequest = z.object({
     aspect_ratio: z.string().regex(/^(1:1|3:4|4:3|16:9|9:16)$/).optional(),
     instruction: z.string().max(2000).optional(),
     private: z.boolean().optional(),
-    product_asset_identifiers: z.array(zAssetIdentifier).min(1).max(15),
+    product_asset_identifiers: z.array(zAssetIdentifierUnlisted).min(1).max(15),
     quality: zPackshotsQuality.optional(),
-    style_reference_asset_identifier: zAssetIdentifier.optional(),
+    style_reference_asset_identifier: zAssetIdentifierUnlisted.optional(),
     view: zPackshotView,
     webhook_url: z.url().max(2048).optional()
 });
@@ -3124,7 +5552,7 @@ export const zPackshotsResponse = z.object({
 
 export const zProduct360VideoDirection = z.enum(['clockwise', 'counter-clockwise']);
 
-export const zSeedDance25Resolution = z.enum([
+export const zSeedDance25ResolutionUnlisted = z.enum([
     '480p',
     '720p',
     '1080p'
@@ -3133,13 +5561,13 @@ export const zSeedDance25Resolution = z.enum([
 export const zProduct360VideoRequest = z.object({
     direction: zProduct360VideoDirection,
     duration: z.int().gte(4).lte(30).optional(),
-    image_asset_identifier: zAssetIdentifier,
+    image_asset_identifier: zAssetIdentifierUnlisted,
     product_description: z.string().max(200).optional(),
-    resolution: zSeedDance25Resolution.optional(),
+    resolution: zSeedDance25ResolutionUnlisted.optional(),
     target_collection_id: z.string().optional()
 });
 
-export const zGenerateVideoSeedDance25Response = z.object({
+export const zGenerateVideoSeedDance25ResponseUnlisted = z.object({
     created: z.iso.datetime({ offset: true }),
     generation_id: z.string()
 });
@@ -3158,7 +5586,7 @@ export const zSkechersStyleEditRequest = z.object({
         '3:4',
         '9:16'
     ]).optional(),
-    base_asset_identifier: zAssetIdentifier,
+    base_asset_identifier: zAssetIdentifierUnlisted,
     base_description: z.string().max(1000).optional(),
     base_generation_size: z.enum([
         '1k',
@@ -3172,7 +5600,7 @@ export const zSkechersStyleEditRequest = z.object({
     ]).optional().default(1),
     private: z.boolean().optional(),
     quality: zSkechersStyleEditQuality.optional(),
-    reference_asset_identifiers: z.array(zAssetIdentifier).max(7).optional(),
+    reference_asset_identifiers: z.array(zAssetIdentifierUnlisted).max(7).optional(),
     reference_descriptions: z.array(z.string().min(1).max(1000)).max(7).optional(),
     resolved_instruction: z.string().min(1).max(4000),
     webhook_url: z.url().max(2048).optional()
@@ -3195,7 +5623,7 @@ export const zSketchToRenderRequest = z.object({
     private: z.boolean().optional(),
     quality: zSketchToRenderQuality.optional(),
     seed: z.int().gte(0).lte(2147483647).optional(),
-    sketch_asset_identifier: zAssetIdentifier.optional(),
+    sketch_asset_identifier: zAssetIdentifierUnlisted.optional(),
     sketch_image: z.string().optional(),
     webhook_url: z.url().max(2048).optional()
 });
@@ -3212,7 +5640,7 @@ export const zSoleSwapQuality = z.enum([
 
 export const zSoleSwapRequest = z.object({
     aspect_ratio: z.string().regex(/^(1:1|3:4|4:3|16:9|9:16)$/).optional(),
-    base_asset_identifier: zAssetIdentifier,
+    base_asset_identifier: zAssetIdentifierUnlisted,
     base_generation_size: z.enum([
         '1k',
         '2k',
@@ -3227,7 +5655,7 @@ export const zSoleSwapRequest = z.object({
     private: z.boolean().optional(),
     quality: zSoleSwapQuality.optional(),
     seed: z.int().gte(0).lte(2147483647).optional(),
-    upper_asset_identifiers: z.array(zAssetIdentifier).min(1).max(7),
+    upper_asset_identifiers: z.array(zAssetIdentifierUnlisted).min(1).max(7),
     webhook_url: z.url().max(2048).optional()
 });
 
@@ -3243,14 +5671,14 @@ export const zSwanSLogoQuality = z.enum([
 
 export const zSwanSLogoDesignRequest = z.object({
     design_variant: z.enum(['split_coverage', 'full_coverage']).optional(),
-    flat_silhouette_asset_identifier: zAssetIdentifier.optional(),
-    geometry_hero_asset_identifier: zAssetIdentifier.optional(),
-    logo_specification_asset_identifier: zAssetIdentifier.optional(),
+    flat_silhouette_asset_identifier: zAssetIdentifierUnlisted.optional(),
+    geometry_hero_asset_identifier: zAssetIdentifierUnlisted.optional(),
+    logo_specification_asset_identifier: zAssetIdentifierUnlisted.optional(),
     logo_style: z.enum(['3d', 'flat']),
     private: z.boolean().optional(),
     quality: zSwanSLogoQuality.optional(),
     source_mode: z.enum(['shoe_swatch', 'user_reference']),
-    style_source_asset_identifier: zAssetIdentifier,
+    style_source_asset_identifier: zAssetIdentifierUnlisted,
     webhook_url: z.url().max(2048).optional()
 });
 
@@ -3260,8 +5688,8 @@ export const zSwanSLogoDesignResponse = z.object({
 
 export const zSwanSLogoInstallRequest = z.object({
     aspect_ratio: z.string().regex(/^(1:1|3:4|9:16)$/),
-    logo_asset_identifier: zAssetIdentifier,
-    logo_specification_asset_identifier: zAssetIdentifier.optional(),
+    logo_asset_identifier: zAssetIdentifierUnlisted,
+    logo_specification_asset_identifier: zAssetIdentifierUnlisted.optional(),
     logo_style: z.enum(['3d', 'flat']),
     num_images: z.union([
         z.literal(1),
@@ -3270,7 +5698,7 @@ export const zSwanSLogoInstallRequest = z.object({
     ]).optional().default(4),
     private: z.boolean().optional(),
     quality: zSwanSLogoQuality.optional(),
-    shoe_asset_identifiers: z.array(zAssetIdentifier).min(1).max(6),
+    shoe_asset_identifiers: z.array(zAssetIdentifierUnlisted).min(1).max(6),
     webhook_url: z.url().max(2048).optional()
 });
 
@@ -3299,9 +5727,9 @@ export const zSwapProductRequest = z.object({
         z.literal(8)
     ]).optional().default(1),
     private: z.boolean().optional(),
-    product_asset_identifiers: z.array(zAssetIdentifier).min(1).max(7),
+    product_asset_identifiers: z.array(zAssetIdentifierUnlisted).min(1).max(7),
     quality: zSwapProductQuality.optional(),
-    source_asset_identifier: zAssetIdentifier,
+    source_asset_identifier: zAssetIdentifierUnlisted,
     webhook_url: z.url().max(2048).optional()
 });
 
@@ -3309,36 +5737,9 @@ export const zSwapProductResponse = z.object({
     generation_id: z.string()
 });
 
-export const zTextLayerizerRequest = z.object({
-    font_candidate_files: z.array(z.string()).max(5).optional(),
-    image: z.string().optional(),
-    image_asset_identifier: zAssetIdentifier.optional(),
-    private: z.boolean().optional(),
-    prompt: z.string().max(10000).nullish(),
-    seed: z.int().gte(0).lte(2147483647).optional(),
-    target_collection_id: z.string().optional(),
-    webhook_url: z.url().max(2048).optional()
-});
-
-export const zTextLayerizerResponse = z.object({
-    generation_id: z.string()
-});
-
-export const zVectorizerRequest = z.object({
-    image: z.string().optional(),
-    image_asset_identifier: zAssetIdentifier.optional(),
-    private: z.boolean().optional(),
-    target_collection_id: z.string().optional(),
-    webhook_url: z.url().max(2048).optional()
-});
-
-export const zVectorizerResponse = z.object({
-    generation_id: z.string()
-});
-
 export const zVideoFrameTimeSeconds = z.number().gte(0);
 
-export const zSeedDance2Resolution = z.enum(['480p', '720p']).default('720p');
+export const zSeedDance2ResolutionUnlisted = z.enum(['480p', '720p']).default('720p');
 
 export const zEditVideoSeedDance2Request = z.object({
     duration: z.int().gte(4).lte(15).optional(),
@@ -3348,37 +5749,119 @@ export const zEditVideoSeedDance2Request = z.object({
     is_start_frame_included: z.boolean().optional().default(true),
     private: z.boolean().nullish(),
     prompt: z.string().min(1).max(2000),
-    resolution: zSeedDance2Resolution.optional(),
+    resolution: zSeedDance2ResolutionUnlisted.optional(),
     start_frame_time: zVideoFrameTimeSeconds,
     target_collection_id: z.string().optional(),
-    video_asset_identifier: zAssetIdentifier,
+    video_asset_identifier: zAssetIdentifierUnlisted,
     webhook_url: z.url().max(2048).optional()
 });
 
-export const zGenerateVideoSeedDance2Response = z.object({
+export const zGenerateVideoSeedDance2ResponseUnlisted = z.object({
     created: z.iso.datetime({ offset: true }),
     generation_id: z.string()
 });
 
-export const zKlingV3ShotType = z.enum(['customize', 'intelligent']).default('customize');
+export const zGenerateVideoAutoAspectRatio = z.enum([
+    'auto',
+    '21x9',
+    '16x9',
+    '4x3',
+    '1x1',
+    '3x4',
+    '9x16'
+]).default('auto');
 
-export const zGenerateVideoKlingV3StandardImageToVideoRequest = z.object({
-    cfg_scale: z.number().gte(0).lte(1).optional(),
-    duration: z.int().gte(3).lte(15).optional(),
+export const zGenerateVideoAutoResolution = z.enum([
+    '480p',
+    '720p',
+    '1080p',
+    '4k'
+]).default('720p');
+
+export const zAutoModelPostGenerateVideoAutoMultipartBody = z.object({
+    aspect_ratio: zGenerateVideoAutoAspectRatio.optional().default('auto'),
+    duration: z.int().gte(4).lte(30).optional(),
     end_image: z.string().optional(),
     end_image_asset_identifier: zAssetIdentifier.optional(),
     generate_audio: z.boolean().optional().default(false),
     image: z.string().optional(),
     image_asset_identifier: zAssetIdentifier.optional(),
-    negative_prompt: z.string().max(2000).optional(),
-    private: z.boolean().nullish(),
-    prompt: z.string().min(1).max(2000),
-    shot_type: zKlingV3ShotType.optional(),
-    target_collection_id: z.string().optional(),
+    prompt: z.string().min(1).max(30000),
+    reference_audios: z.array(z.string()).optional(),
+    reference_image_asset_identifiers: z.array(zAssetIdentifier).optional(),
+    reference_images: z.array(z.string()).optional(),
+    reference_video_asset_identifiers: z.array(zAssetIdentifier).optional(),
+    resolution: zGenerateVideoAutoResolution.optional().default('720p'),
     webhook_url: z.url().max(2048).optional()
 });
 
-export const zGenerateVideoKlingV3Response = z.object({
+export const zGenerateVideoAutoResponse = z.object({
+    created: z.iso.datetime({ offset: true }),
+    generation_id: z.string()
+});
+
+export const zGeminiOmniFlash12AspectRatio = z.enum(['16x9', '9x16']);
+
+export const zGeminiOmniFlash12Resolution = z.enum([
+    '360p',
+    '720p',
+    '1080p',
+    '4k'
+]);
+
+export const zVideoGeneratePostGenerateVideoGeminiOmniFlash12MultipartBody = z.object({
+    aspect_ratio: zGeminiOmniFlash12AspectRatio.optional(),
+    duration: z.int().gte(3).lte(15).optional(),
+    frames: z.array(z.string()).optional(),
+    prompt: z.string().min(1).max(40000),
+    reference_images: z.array(z.string()).optional(),
+    resolution: zGeminiOmniFlash12Resolution.optional(),
+    webhook_url: z.url().max(2048).optional()
+});
+
+export const zGenerateVideoGeminiOmniFlash12Response = z.object({
+    created: z.iso.datetime({ offset: true }),
+    generation_id: z.string()
+});
+
+export const zHappyWanAspectRatio = z.enum([
+    'adaptive',
+    '21x9',
+    '16x9',
+    '4x3',
+    '1x1',
+    '3x4',
+    '9x16'
+]);
+
+export const zHappyWanMode = z.enum(['standard', 'prime']);
+
+export const zHappyWanResolution = z.enum([
+    '480p',
+    '720p',
+    '1080p'
+]);
+
+export const zVideoGeneratePostGenerateVideoHappyWanMultipartBody = z.object({
+    aspect_ratio: zHappyWanAspectRatio.optional(),
+    duration: z.int().gte(2).lte(30).optional(),
+    end_image: z.string().optional(),
+    end_image_asset_identifier: zAssetIdentifier.optional(),
+    generate_audio: z.boolean().optional().default(true),
+    image: z.string().optional(),
+    image_asset_identifier: zAssetIdentifier.optional(),
+    mode: zHappyWanMode.optional(),
+    prompt: z.string().min(1).max(25000),
+    reference_audios: z.array(z.string()).optional(),
+    reference_image_asset_identifiers: z.array(zAssetIdentifier).optional(),
+    reference_images: z.array(z.string()).optional(),
+    reference_video_asset_identifiers: z.array(zAssetIdentifier).optional(),
+    resolution: zHappyWanResolution.optional(),
+    video_asset_identifier: zAssetIdentifier.optional(),
+    webhook_url: z.url().max(2048).optional()
+});
+
+export const zGenerateVideoHappyWanResponse = z.object({
     created: z.iso.datetime({ offset: true }),
     generation_id: z.string()
 });
@@ -3389,6 +5872,51 @@ export const zKlingV3AspectRatio = z.enum([
     '1x1'
 ]).default('16x9');
 
+export const zKlingV3ShotType = z.enum(['customize', 'intelligent']).default('customize');
+
+export const zVideoGeneratePostGenerateVideoKling3StandardMultipartBody = z.object({
+    aspect_ratio: zKlingV3AspectRatio.optional().default('16x9'),
+    cfg_scale: z.number().optional(),
+    duration: z.int().gte(3).lte(15).optional(),
+    end_image: z.string().optional(),
+    end_image_asset_identifier: zAssetIdentifier.optional(),
+    generate_audio: z.boolean().optional().default(false),
+    image: z.string().optional(),
+    image_asset_identifier: zAssetIdentifier.optional(),
+    negative_prompt: z.string().max(2000).optional(),
+    prompt: z.string().min(1).max(2000),
+    shot_type: zKlingV3ShotType.optional().default('customize'),
+    webhook_url: z.url().max(2048).optional()
+});
+
+export const zGenerateVideoKlingV3Response = z.object({
+    created: z.iso.datetime({ offset: true }),
+    generation_id: z.string()
+});
+
+export const zKlingV3ShotTypeUnlisted = z.enum(['customize', 'intelligent']).default('customize');
+
+export const zGenerateVideoKlingV3StandardImageToVideoRequest = z.object({
+    cfg_scale: z.number().gte(0).lte(1).optional(),
+    duration: z.int().gte(3).lte(15).optional(),
+    end_image: z.string().optional(),
+    end_image_asset_identifier: zAssetIdentifierUnlisted.optional(),
+    generate_audio: z.boolean().optional().default(false),
+    image: z.string().optional(),
+    image_asset_identifier: zAssetIdentifierUnlisted.optional(),
+    negative_prompt: z.string().max(2000).optional(),
+    private: z.boolean().nullish(),
+    prompt: z.string().min(1).max(2000),
+    shot_type: zKlingV3ShotTypeUnlisted.optional(),
+    target_collection_id: z.string().optional(),
+    webhook_url: z.url().max(2048).optional()
+});
+
+export const zGenerateVideoKlingV3ResponseUnlisted = z.object({
+    created: z.iso.datetime({ offset: true }),
+    generation_id: z.string()
+});
+
 export const zGenerateVideoKlingV3StandardTextToVideoRequest = z.object({
     aspect_ratio: zKlingV3AspectRatio.optional(),
     cfg_scale: z.number().gte(0).lte(1).optional(),
@@ -3397,32 +5925,59 @@ export const zGenerateVideoKlingV3StandardTextToVideoRequest = z.object({
     negative_prompt: z.string().max(2000).optional(),
     private: z.boolean().nullish(),
     prompt: z.string().min(1).max(2000),
-    shot_type: zKlingV3ShotType.optional(),
+    shot_type: zKlingV3ShotTypeUnlisted.optional(),
     target_collection_id: z.string().optional(),
     webhook_url: z.url().max(2048).optional()
 });
 
-export const zMinimaxH3Resolution = z.enum([
-    '480P',
-    '768P',
-    '2K',
-    '4K'
-]).default('2K');
+export const zKling4AspectRatio = z.enum([
+    '16x9',
+    '9x16',
+    '1x1',
+    '21x9'
+]);
 
-export const zGenerateVideoMinimaxH3ImageToVideoRequest = z.object({
-    duration: z.int().gte(5).lte(15).optional().default(5),
+export const zKling4Resolution = z.enum(['720p', '1080p']).default('1080p');
+
+export const zVideoGeneratePostGenerateVideoKling4MultipartBody = z.object({
+    aspect_ratio: zKling4AspectRatio.optional(),
+    duration: z.int().gte(3).lte(30).optional().default(10),
+    frames: z.array(z.string()).optional(),
+    prompt: z.string().min(1).max(11000),
+    reference_images: z.array(z.string()).optional(),
+    resolution: zKling4Resolution.optional().default('1080p'),
+    webhook_url: z.url().max(2048).optional()
+});
+
+export const zGenerateVideoKling4Response = z.object({
+    created: z.iso.datetime({ offset: true }),
+    generation_id: z.string()
+});
+
+export const zKling45PreviewAspectRatio = z.enum([
+    '21x9',
+    '16x9',
+    '4x3',
+    '1x1',
+    '3x4',
+    '9x16'
+]);
+
+export const zKling45PreviewResolution = z.enum(['480p', '1080p']);
+
+export const zVideoGeneratePostGenerateVideoKling45PreviewMultipartBody = z.object({
+    aspect_ratio: zKling45PreviewAspectRatio.optional(),
+    duration: z.int().gte(3).lte(45).optional(),
     end_image: z.string().optional(),
     end_image_asset_identifier: zAssetIdentifier.optional(),
     image: z.string().optional(),
     image_asset_identifier: zAssetIdentifier.optional(),
-    private: z.boolean().nullish(),
-    prompt: z.string().min(1).max(2000),
-    resolution: zMinimaxH3Resolution.optional(),
-    target_collection_id: z.string().optional(),
+    prompt: z.string().min(1).max(22000).optional(),
+    resolution: zKling45PreviewResolution.optional(),
     webhook_url: z.url().max(2048).optional()
 });
 
-export const zGenerateVideoMinimaxH3Response = z.object({
+export const zGenerateVideoKling45PreviewResponse = z.object({
     created: z.iso.datetime({ offset: true }),
     generation_id: z.string()
 });
@@ -3443,6 +5998,60 @@ export const zMinimaxH3PromptExpansionMode = z.enum([
     'quality'
 ]).default('balanced');
 
+export const zMinimaxH3Resolution = z.enum([
+    '480P',
+    '768P',
+    '2K',
+    '4K'
+]).default('2K');
+
+export const zVideoGeneratePostGenerateVideoMinimaxH3MultipartBody = z.object({
+    aspect_ratio: zMinimaxH3AspectRatio.optional().default('16x9'),
+    duration: z.int().gte(5).lte(15).optional().default(5),
+    end_image: z.string().optional(),
+    end_image_asset_identifier: zAssetIdentifier.optional(),
+    image: z.string().optional(),
+    image_asset_identifier: zAssetIdentifier.optional(),
+    prompt: z.string().min(1).max(2000),
+    prompt_expansion_mode: zMinimaxH3PromptExpansionMode.optional().default('balanced'),
+    reference_audios: z.array(z.string()).optional(),
+    reference_image_asset_identifiers: z.array(zAssetIdentifier).optional(),
+    reference_images: z.array(z.string()).optional(),
+    reference_video_asset_identifiers: z.array(zAssetIdentifier).optional(),
+    resolution: zMinimaxH3Resolution.optional().default('2K'),
+    webhook_url: z.url().max(2048).optional()
+});
+
+export const zGenerateVideoMinimaxH3Response = z.object({
+    created: z.iso.datetime({ offset: true }),
+    generation_id: z.string()
+});
+
+export const zMinimaxH3ResolutionUnlisted = z.enum([
+    '480P',
+    '768P',
+    '2K',
+    '4K'
+]).default('2K');
+
+export const zGenerateVideoMinimaxH3ImageToVideoRequest = z.object({
+    duration: z.int().gte(5).lte(15).optional().default(5),
+    end_image: z.string().optional(),
+    end_image_asset_identifier: zAssetIdentifierUnlisted.optional(),
+    image: z.string().optional(),
+    image_asset_identifier: zAssetIdentifierUnlisted.optional(),
+    private: z.boolean().nullish(),
+    prompt: z.string().min(1).max(2000),
+    resolution: zMinimaxH3ResolutionUnlisted.optional(),
+    target_collection_id: z.string().optional(),
+    webhook_url: z.url().max(2048).optional()
+});
+
+export const zGenerateVideoMinimaxH3ResponseUnlisted = z.object({
+    created: z.iso.datetime({ offset: true }),
+    generation_id: z.string()
+});
+
 export const zEditVideoMinimaxH3ReferenceToVideoRequest = z.object({
     aspect_ratio: zMinimaxH3AspectRatio.optional(),
     duration: z.int().gte(5).lte(15).optional().default(5),
@@ -3450,10 +6059,10 @@ export const zEditVideoMinimaxH3ReferenceToVideoRequest = z.object({
     prompt: z.string().min(1).max(2000),
     prompt_expansion_mode: zMinimaxH3PromptExpansionMode.optional(),
     reference_audios: z.array(z.string()).min(1).max(3).optional(),
-    reference_image_asset_identifiers: z.array(zAssetIdentifier).min(1).max(9).optional(),
+    reference_image_asset_identifiers: z.array(zAssetIdentifierUnlisted).min(1).max(9).optional(),
     reference_images: z.array(z.string()).min(1).max(9).optional(),
-    reference_video_asset_identifiers: z.array(zAssetIdentifier).min(1).max(3).optional(),
-    resolution: zMinimaxH3Resolution.optional(),
+    reference_video_asset_identifiers: z.array(zAssetIdentifierUnlisted).min(1).max(3).optional(),
+    resolution: zMinimaxH3ResolutionUnlisted.optional(),
     target_collection_id: z.string().optional(),
     webhook_url: z.url().max(2048).optional()
 });
@@ -3463,23 +6072,81 @@ export const zGenerateVideoMinimaxH3TextToVideoRequest = z.object({
     duration: z.int().gte(5).lte(15).optional().default(5),
     private: z.boolean().nullish(),
     prompt: z.string().min(1).max(2000),
-    resolution: zMinimaxH3Resolution.optional(),
+    resolution: zMinimaxH3ResolutionUnlisted.optional(),
     target_collection_id: z.string().optional(),
     webhook_url: z.url().max(2048).optional()
 });
 
-export const zGenerateVideoSeedDance25ImageToVideoRequest = z.object({
+export const zMuseVideo2AspectRatio = z.enum([
+    '16x9',
+    '9x16',
+    '1x1',
+    '4x3',
+    '3x4',
+    '21x9'
+]);
+
+export const zMuseVideo2Resolution = z.enum(['720p']);
+
+export const zVideoGeneratePostGenerateVideoMuseVideo2MultipartBody = z.object({
+    aspect_ratio: zMuseVideo2AspectRatio.optional(),
     duration: z.int().gte(4).lte(30).optional(),
-    end_image: z.string().optional(),
-    end_image_asset_identifier: zAssetIdentifier.optional(),
-    generate_audio: z.boolean().optional().default(false),
+    extend_video_asset_identifier: zAssetIdentifier.optional(),
     image: z.string().optional(),
     image_asset_identifier: zAssetIdentifier.optional(),
-    private: z.boolean().nullish(),
-    prompt: z.string().min(1).max(2000),
-    resolution: zSeedDance25Resolution.optional(),
-    target_collection_id: z.string().optional(),
+    prompt: z.string().min(1).max(10000),
+    reference_audios: z.array(z.string()).optional(),
+    reference_image_asset_identifiers: z.array(zAssetIdentifier).optional(),
+    reference_images: z.array(z.string()).optional(),
+    resolution: zMuseVideo2Resolution.optional(),
+    video_asset_identifiers: z.array(zAssetIdentifier).optional(),
     webhook_url: z.url().max(2048).optional()
+});
+
+export const zGenerateVideoMuseVideo2Response = z.object({
+    created: z.iso.datetime({ offset: true }),
+    generation_id: z.string()
+});
+
+export const zPVideo2ProAspectRatio = z.enum([
+    '16x9',
+    '9x16',
+    '4x3',
+    '3x4',
+    '3x2',
+    '2x3',
+    '1x1'
+]);
+
+export const zPVideo2ProMode = z.enum([
+    'cost',
+    'speed',
+    'quality'
+]);
+
+export const zPVideo2ProResolution = z.enum([
+    '480p',
+    '768p',
+    '1080p',
+    '2k',
+    '4k'
+]);
+
+export const zVideoGeneratePostGenerateVideoPVideo2ProMultipartBody = z.object({
+    aspect_ratio: zPVideo2ProAspectRatio.optional(),
+    duration: z.int().gte(5).lte(15).optional(),
+    frames: z.array(z.string()).optional(),
+    mode: zPVideo2ProMode.optional(),
+    prompt: z.string().min(1).max(5000),
+    reference_audios: z.array(z.string()).optional(),
+    reference_images: z.array(z.string()).optional(),
+    resolution: zPVideo2ProResolution.optional(),
+    webhook_url: z.url().max(2048).optional()
+});
+
+export const zGenerateVideoPVideo2ProResponse = z.object({
+    created: z.iso.datetime({ offset: true }),
+    generation_id: z.string()
 });
 
 export const zSeedDance2AspectRatio = z.enum([
@@ -3492,71 +6159,216 @@ export const zSeedDance2AspectRatio = z.enum([
     '9x16'
 ]).default('auto');
 
-export const zGenerateVideoSeedDance25ReferenceToVideoRequest = z.object({
-    aspect_ratio: zSeedDance2AspectRatio.optional(),
-    duration: z.int().gte(4).lte(30).optional(),
-    generate_audio: z.boolean().optional().default(false),
-    private: z.boolean().nullish(),
-    prompt: z.string().min(1).max(2000),
-    reference_audios: z.array(z.string()).min(1).max(10).optional(),
-    reference_image_asset_identifiers: z.array(zAssetIdentifier).min(1).max(9).optional(),
-    reference_images: z.array(z.string()).min(1).max(9).optional(),
-    reference_video_asset_identifiers: z.array(zAssetIdentifier).min(1).max(10).optional(),
-    resolution: zSeedDance25Resolution.optional(),
-    target_collection_id: z.string().optional(),
-    webhook_url: z.url().max(2048).optional()
-});
+export const zSeedDance2Resolution = z.enum(['480p', '720p']).default('720p');
 
-export const zGenerateVideoSeedDance25TextToVideoRequest = z.object({
-    aspect_ratio: zSeedDance2AspectRatio.optional(),
-    duration: z.int().gte(4).lte(30).optional(),
-    generate_audio: z.boolean().optional().default(false),
-    private: z.boolean().nullish(),
-    prompt: z.string().min(1).max(2000),
-    resolution: zSeedDance25Resolution.optional(),
-    target_collection_id: z.string().optional(),
-    webhook_url: z.url().max(2048).optional()
-});
-
-export const zGenerateVideoSeedDance2ImageToVideoRequest = z.object({
-    aspect_ratio: zSeedDance2AspectRatio.optional(),
+export const zVideoGeneratePostGenerateVideoSeedDance2MultipartBody = z.object({
+    aspect_ratio: zSeedDance2AspectRatio.optional().default('auto'),
     duration: z.int().gte(4).lte(15).optional(),
+    end_frame_time: z.number().optional(),
     end_image: z.string().optional(),
     end_image_asset_identifier: zAssetIdentifier.optional(),
     generate_audio: z.boolean().optional().default(false),
     image: z.string().optional(),
     image_asset_identifier: zAssetIdentifier.optional(),
+    is_end_frame_included: z.boolean().optional(),
+    prompt: z.string().min(1).max(2000),
+    reference_audios: z.array(z.string()).optional(),
+    reference_image_asset_identifiers: z.array(zAssetIdentifier).optional(),
+    reference_images: z.array(z.string()).optional(),
+    reference_video_asset_identifiers: z.array(zAssetIdentifier).optional(),
+    resolution: zSeedDance2Resolution.optional().default('720p'),
+    start_frame_time: z.number().optional(),
+    video_asset_identifier: zAssetIdentifier.optional(),
+    webhook_url: z.url().max(2048).optional()
+});
+
+export const zGenerateVideoSeedDance2Response = z.object({
+    created: z.iso.datetime({ offset: true }),
+    generation_id: z.string()
+});
+
+export const zSeedDance25Resolution = z.enum([
+    '480p',
+    '720p',
+    '1080p',
+    '4k'
+]).default('720p');
+
+export const zVideoGeneratePostGenerateVideoSeedDance25MultipartBody = z.object({
+    aspect_ratio: zSeedDance2AspectRatio.optional().default('auto'),
+    duration: z.int().gte(4).lte(30).optional(),
+    end_image: z.string().optional(),
+    end_image_asset_identifier: zAssetIdentifier.optional(),
+    generate_audio: z.boolean().optional().default(false),
+    image: z.string().optional(),
+    image_asset_identifier: zAssetIdentifier.optional(),
+    prompt: z.string().min(1).max(30000),
+    reference_audios: z.array(z.string()).optional(),
+    reference_image_asset_identifiers: z.array(zAssetIdentifier).optional(),
+    reference_images: z.array(z.string()).optional(),
+    reference_video_asset_identifiers: z.array(zAssetIdentifier).optional(),
+    resolution: zSeedDance25Resolution.optional().default('720p'),
+    webhook_url: z.url().max(2048).optional()
+});
+
+export const zGenerateVideoSeedDance25Response = z.object({
+    created: z.iso.datetime({ offset: true }),
+    generation_id: z.string()
+});
+
+export const zVideoGeneratePostGenerateVideoSeedDance25FlashMultipartBody = z.object({
+    aspect_ratio: zSeedDance2AspectRatio.optional().default('auto'),
+    duration: z.int().gte(4).lte(30).optional(),
+    frames: z.array(z.string()).optional(),
+    generate_audio: z.boolean().optional().default(false),
+    prompt: z.string().min(1).max(50000),
+    reference_audios: z.array(z.string()).optional(),
+    reference_images: z.array(z.string()).optional(),
+    resolution: zSeedDance2Resolution.optional().default('720p'),
+    webhook_url: z.url().max(2048).optional()
+});
+
+export const zGenerateVideoSeedDance25FlashResponse = z.object({
+    created: z.iso.datetime({ offset: true }),
+    generation_id: z.string()
+});
+
+export const zGenerateVideoSeedDance25ImageToVideoRequest = z.object({
+    duration: z.int().gte(4).lte(30).optional(),
+    end_image: z.string().optional(),
+    end_image_asset_identifier: zAssetIdentifierUnlisted.optional(),
+    generate_audio: z.boolean().optional().default(false),
+    image: z.string().optional(),
+    image_asset_identifier: zAssetIdentifierUnlisted.optional(),
     private: z.boolean().nullish(),
     prompt: z.string().min(1).max(2000),
-    resolution: zSeedDance2Resolution.optional(),
+    resolution: zSeedDance25ResolutionUnlisted.optional(),
+    target_collection_id: z.string().optional(),
+    webhook_url: z.url().max(2048).optional()
+});
+
+export const zSeedDance2AspectRatioUnlisted = z.enum([
+    'auto',
+    '21x9',
+    '16x9',
+    '4x3',
+    '1x1',
+    '3x4',
+    '9x16'
+]).default('auto');
+
+export const zGenerateVideoSeedDance25ReferenceToVideoRequest = z.object({
+    aspect_ratio: zSeedDance2AspectRatioUnlisted.optional(),
+    duration: z.int().gte(4).lte(30).optional(),
+    generate_audio: z.boolean().optional().default(false),
+    private: z.boolean().nullish(),
+    prompt: z.string().min(1).max(2000),
+    reference_audios: z.array(z.string()).min(1).max(10).optional(),
+    reference_image_asset_identifiers: z.array(zAssetIdentifierUnlisted).min(1).max(9).optional(),
+    reference_images: z.array(z.string()).min(1).max(9).optional(),
+    reference_video_asset_identifiers: z.array(zAssetIdentifierUnlisted).min(1).max(10).optional(),
+    resolution: zSeedDance25ResolutionUnlisted.optional(),
+    target_collection_id: z.string().optional(),
+    webhook_url: z.url().max(2048).optional()
+});
+
+export const zGenerateVideoSeedDance25TextToVideoRequest = z.object({
+    aspect_ratio: zSeedDance2AspectRatioUnlisted.optional(),
+    duration: z.int().gte(4).lte(30).optional(),
+    generate_audio: z.boolean().optional().default(false),
+    private: z.boolean().nullish(),
+    prompt: z.string().min(1).max(2000),
+    resolution: zSeedDance25ResolutionUnlisted.optional(),
+    target_collection_id: z.string().optional(),
+    webhook_url: z.url().max(2048).optional()
+});
+
+export const zSeedDance26Resolution = z.enum([
+    '720p',
+    '1080p',
+    '4k'
+]).default('720p');
+
+export const zVideoGeneratePostGenerateVideoSeedDance26MultipartBody = z.object({
+    aspect_ratio: zSeedDance2AspectRatio.optional().default('auto'),
+    duration: z.int().gte(4).lte(30).optional(),
+    frames: z.array(z.string()).optional(),
+    generate_audio: z.boolean().optional().default(false),
+    prompt: z.string().min(2).max(50000),
+    reference_audios: z.array(z.string()).optional(),
+    reference_images: z.array(z.string()).optional(),
+    resolution: zSeedDance26Resolution.optional().default('720p'),
+    webhook_url: z.url().max(2048).optional()
+});
+
+export const zGenerateVideoSeedDance26Response = z.object({
+    created: z.iso.datetime({ offset: true }),
+    generation_id: z.string()
+});
+
+export const zGenerateVideoSeedDance2ImageToVideoRequest = z.object({
+    aspect_ratio: zSeedDance2AspectRatioUnlisted.optional(),
+    duration: z.int().gte(4).lte(15).optional(),
+    end_image: z.string().optional(),
+    end_image_asset_identifier: zAssetIdentifierUnlisted.optional(),
+    generate_audio: z.boolean().optional().default(false),
+    image: z.string().optional(),
+    image_asset_identifier: zAssetIdentifierUnlisted.optional(),
+    private: z.boolean().nullish(),
+    prompt: z.string().min(1).max(2000),
+    resolution: zSeedDance2ResolutionUnlisted.optional(),
     target_collection_id: z.string().optional(),
     webhook_url: z.url().max(2048).optional()
 });
 
 export const zGenerateVideoSeedDance2ReferenceToVideoRequest = z.object({
-    aspect_ratio: zSeedDance2AspectRatio.optional(),
+    aspect_ratio: zSeedDance2AspectRatioUnlisted.optional(),
     duration: z.int().gte(4).lte(15).optional(),
     generate_audio: z.boolean().optional().default(false),
     private: z.boolean().nullish(),
     prompt: z.string().min(1).max(2000),
     reference_audios: z.array(z.string()).min(1).max(3).optional(),
-    reference_image_asset_identifiers: z.array(zAssetIdentifier).min(1).max(9).optional(),
+    reference_image_asset_identifiers: z.array(zAssetIdentifierUnlisted).min(1).max(9).optional(),
     reference_images: z.array(z.string()).min(1).max(9).optional(),
-    reference_video_asset_identifiers: z.array(zAssetIdentifier).min(1).max(3).optional(),
-    resolution: zSeedDance2Resolution.optional(),
+    reference_video_asset_identifiers: z.array(zAssetIdentifierUnlisted).min(1).max(3).optional(),
+    resolution: zSeedDance2ResolutionUnlisted.optional(),
     target_collection_id: z.string().optional(),
     webhook_url: z.url().max(2048).optional()
 });
 
 export const zGenerateVideoSeedDance2TextToVideoRequest = z.object({
-    aspect_ratio: zSeedDance2AspectRatio.optional(),
+    aspect_ratio: zSeedDance2AspectRatioUnlisted.optional(),
     duration: z.int().gte(4).lte(15).optional(),
     generate_audio: z.boolean().optional().default(false),
     private: z.boolean().nullish(),
     prompt: z.string().min(1).max(2000),
-    resolution: zSeedDance2Resolution.optional(),
+    resolution: zSeedDance2ResolutionUnlisted.optional(),
     target_collection_id: z.string().optional(),
     webhook_url: z.url().max(2048).optional()
+});
+
+export const zUpscaleVideoResolution = z.enum(['1080p', '4k']);
+
+export const zUpscaleVideoAutoRequest = z.object({
+    resolution: zUpscaleVideoResolution,
+    video_asset_identifier: zAssetIdentifier,
+    webhook_url: z.url().max(2048).optional()
+});
+
+export const zUpscaleVideoResponse = z.object({
+    created: z.iso.datetime({ offset: true }),
+    generation_id: z.string()
+});
+
+export const zUpscaleVideoTopazStarlight27Request = z.object({
+    frames_per_second: z.number().gte(15).lte(240).optional(),
+    height: z.int().gte(16).lte(8192).optional(),
+    output_quality: z.int().gte(20).lte(99).optional().default(95),
+    resolution: zUpscaleVideoResolution.optional(),
+    sharpness: z.int().gte(1).lte(5).optional().default(5),
+    video_asset_identifier: zAssetIdentifier,
+    webhook_url: z.url().max(2048).optional(),
+    width: z.int().gte(16).lte(8192).optional()
 });
 
 export const zLookbookRequest = z.object({
@@ -3569,7 +6381,7 @@ export const zLookbookRequest = z.object({
     ]),
     num_shoots: z.int().gte(1).lte(4).optional().default(3),
     private: z.boolean().optional(),
-    product_asset_identifiers: z.array(zAssetIdentifier).min(1).max(7),
+    product_asset_identifiers: z.array(zAssetIdentifierUnlisted).min(1).max(7),
     webhook_url: z.url().max(2048).optional()
 });
 
@@ -3587,15 +6399,15 @@ export const zPreciseMaskedEditQuality = z.enum([
 
 export const zPreciseMaskedEditRequest = z.object({
     instruction: z.string().min(1).max(4000),
-    mask_asset_identifier: zAssetIdentifier.optional(),
+    mask_asset_identifier: zAssetIdentifierUnlisted.optional(),
     model: zPreciseMaskedEditModel.optional(),
     num_images: z.int().gte(1).lte(8).optional().default(1),
     preserve_unmasked_pixels: z.boolean().optional().default(false),
     private: z.boolean().optional(),
-    quality: zPreciseMaskedEditQuality.optional(),
-    reference_asset_identifiers: z.array(zAssetIdentifier).max(15).optional(),
+    quality: zPreciseMaskedEditQuality.optional().default('high'),
+    reference_asset_identifiers: z.array(zAssetIdentifierUnlisted).max(15).optional(),
     seed: z.int().gte(0).lte(2147483647).optional(),
-    source_asset_identifier: zAssetIdentifier.optional(),
+    source_asset_identifier: zAssetIdentifierUnlisted.optional(),
     source_image: z.string().optional(),
     target_collection_id: z.string().optional(),
     webhook_url: z.url().max(2048).optional()
@@ -3607,10 +6419,10 @@ export const zPreciseMaskedEditResponse = z.object({
 
 export const zVirtualTryOnRequest = z.object({
     aspect_ratio: z.string().regex(/^(1:1|3:4|4:3|16:9|9:16)$/).optional(),
-    garment_asset_identifiers: z.array(zAssetIdentifier).min(1).max(7).optional(),
+    garment_asset_identifiers: z.array(zAssetIdentifierUnlisted).min(1).max(7).optional(),
     garment_images: z.array(z.string()).max(7).optional(),
     instruction: z.string().max(2000).optional(),
-    person_asset_identifier: zAssetIdentifier.optional(),
+    person_asset_identifier: zAssetIdentifierUnlisted.optional(),
     person_image: z.string().optional(),
     private: z.boolean().optional(),
     webhook_url: z.url().max(2048).optional()
@@ -3642,9 +6454,9 @@ export const zTrainDatasetModelPath = z.object({
     dataset_id: z.string()
 });
 
-export const zTrainDatasetModelResponse2 = zTrainDatasetModelResponse;
+export const zTrainDatasetModelResponse2 = zTrainDatasetModelResponseUnlisted;
 
-export const zUploadDatasetAssetsBody = zUploadDatasetAssetsRequest;
+export const zUploadDatasetAssetsBody = zUploadDatasetAssetsMultipartBody;
 
 export const zUploadDatasetAssetsPath = z.object({
     dataset_id: z.string()
@@ -3653,7 +6465,7 @@ export const zUploadDatasetAssetsPath = z.object({
 export const zUploadDatasetAssetsResponse2 = zUploadDatasetAssetsResponse;
 
 export const zListCustomModelsQuery = z.object({
-    scope: z.enum(['owned', 'shared']).optional(),
+    scope: zModelsGetParametersScope.optional(),
     status: z.array(zModelStatus).optional()
 });
 
@@ -3667,21 +6479,21 @@ export const zGetCustomModelResponse = zGetModelResponse;
 
 export const zGetWebhookSigningJwksResponse = zWebhookSigningJwks;
 
-export const zPostV1EditImageBody = zV1EditImagesRequest;
+export const zPostV1EditImageBody = zPostV1EditImageMultipartBody;
 
 export const zPostV1EditImageResponse = zV1EditImagesResponse;
 
 export const zPostV1EditLiteImageBody = zV1EditLiteImagesRequest;
 
-export const zPostV1EditLiteImageResponse = zV1EditImagesResponse;
+export const zPostV1EditLiteImageResponse = zV1EditImagesResponseUnlisted;
 
 export const zPostGenerateImageErnieAsyncBody = zGenerateImageRequestErnie;
 
 export const zPostGenerateImageErnieAsyncQuery = z.object({
-    webhook_url: zWebhookUrl
+    webhook_url: zWebhookUrlUnlisted
 });
 
-export const zPostGenerateImageErnieAsyncResponse = zAsyncImageGenerationResponseV4;
+export const zPostGenerateImageErnieAsyncResponse = zAsyncImageGenerationResponseV4Unlisted;
 
 export const zPostGenerateImageErnieBody = zGenerateImageRequestErnie;
 
@@ -3690,10 +6502,10 @@ export const zPostGenerateImageErnieResponse = zImageGenerationResponse;
 export const zPostGenerateImageFlux2KleinBaseAsyncBody = zGenerateImageRequestFlux2KleinBase;
 
 export const zPostGenerateImageFlux2KleinBaseAsyncQuery = z.object({
-    webhook_url: zWebhookUrl
+    webhook_url: zWebhookUrlUnlisted
 });
 
-export const zPostGenerateImageFlux2KleinBaseAsyncResponse = zAsyncImageGenerationResponseV4;
+export const zPostGenerateImageFlux2KleinBaseAsyncResponse = zAsyncImageGenerationResponseV4Unlisted;
 
 export const zPostGenerateImageFlux2KleinBaseBody = zGenerateImageRequestFlux2KleinBase;
 
@@ -3702,10 +6514,10 @@ export const zPostGenerateImageFlux2KleinBaseResponse = zImageGenerationResponse
 export const zPostGenerateImageFlux2KleinAsyncBody = zGenerateImageRequestFlux2Klein;
 
 export const zPostGenerateImageFlux2KleinAsyncQuery = z.object({
-    webhook_url: zWebhookUrl
+    webhook_url: zWebhookUrlUnlisted
 });
 
-export const zPostGenerateImageFlux2KleinAsyncResponse = zAsyncImageGenerationResponseV4;
+export const zPostGenerateImageFlux2KleinAsyncResponse = zAsyncImageGenerationResponseV4Unlisted;
 
 export const zPostGenerateImageFlux2KleinBody = zGenerateImageRequestFlux2Klein;
 
@@ -3725,51 +6537,39 @@ export const zTrainModelV3Response = zTrainDatasetModelResponse;
 
 export const zTrainModelV3AdvancedBody = zTrainModelV3AdvancedRequest;
 
-export const zTrainModelV3AdvancedResponse = zTrainDatasetModelResponse;
+export const zTrainModelV3AdvancedResponse = zTrainDatasetModelResponseUnlisted;
 
 export const zPostTryOnV3Body = zTryOnRequestV3;
 
-export const zPostTryOnV3Response = zImageGenerationResponseV3;
+export const zPostTryOnV3Response = zImageGenerationResponseV3Unlisted;
 
 export const zPostGenerateImageV4CfgDistilledAsyncBody = zGenerateImageRequestV4CfgDistilled;
 
 export const zPostGenerateImageV4CfgDistilledAsyncQuery = z.object({
-    webhook_url: zWebhookUrl
+    webhook_url: zWebhookUrlUnlisted
 });
 
-export const zPostGenerateImageV4CfgDistilledAsyncResponse = zAsyncImageGenerationResponseV4;
+export const zPostGenerateImageV4CfgDistilledAsyncResponse = zAsyncImageGenerationResponseV4Unlisted;
 
 export const zPostGenerateImageV4CfgDistilledBody = zGenerateImageRequestV4CfgDistilled;
 
-export const zPostGenerateImageV4CfgDistilledResponse = zImageGenerationResponseV4;
+export const zPostGenerateImageV4CfgDistilledResponse = zImageGenerationResponseV4Unlisted;
 
 export const zPostGenerateImageV4Fp8Body = zGenerateImageRequestV4Fp8;
 
-export const zPostGenerateImageV4Fp8Response = zImageGenerationResponseV4;
-
-export const zPostGenerateDesignV4AsyncBody = zGenerateDesignRequestV4;
-
-export const zPostGenerateDesignV4AsyncQuery = z.object({
-    webhook_url: zWebhookUrl
-});
-
-export const zPostGenerateDesignV4AsyncResponse = zAsyncImageGenerationResponseV4;
+export const zPostGenerateImageV4Fp8Response = zImageGenerationResponseV4Unlisted;
 
 export const zPostGenerateImageV4Im2ImAsyncBody = zGenerateImageRequestV4Im2Im;
 
 export const zPostGenerateImageV4Im2ImAsyncQuery = z.object({
-    webhook_url: zWebhookUrl
+    webhook_url: zWebhookUrlUnlisted
 });
 
-export const zPostGenerateImageV4Im2ImAsyncResponse = zAsyncImageGenerationResponseV4;
-
-export const zPostGenerateDesignV4Body = zGenerateDesignRequestV4;
-
-export const zPostGenerateDesignV4Response = zPostGenerateDesignV4200Response;
+export const zPostGenerateImageV4Im2ImAsyncResponse = zAsyncImageGenerationResponseV4Unlisted;
 
 export const zPostGenerateImageV4StableBody = zGenerateImageRequestV4Stable;
 
-export const zPostGenerateImageV4StableResponse = zImageGenerationResponseV4;
+export const zPostGenerateImageV4StableResponse = zImageGenerationResponseV4Unlisted;
 
 export const zPostGenerateImageV4Im2ImBody = zGenerateImageRequestV4Im2Im;
 
@@ -3781,43 +6581,43 @@ export const zPostMagicPromptV4Response = zMagicPromptV4Response;
 
 export const zTrainModelV4Body = zTrainModelV4Request;
 
-export const zTrainModelV4Response = zTrainDatasetModelResponse;
+export const zTrainModelV4Response = zTrainDatasetModelResponseUnlisted;
 
 export const zTrainModelV4AdvancedBody = zTrainModelV4AdvancedRequest;
 
-export const zTrainModelV4AdvancedResponse = zTrainDatasetModelResponse;
+export const zTrainModelV4AdvancedResponse = zTrainDatasetModelResponseUnlisted;
 
 export const zPostGenerateImageV45AsyncBody = zGenerateImageRequestV4;
 
 export const zPostGenerateImageV45AsyncQuery = z.object({
-    webhook_url: zWebhookUrl
+    webhook_url: zWebhookUrlUnlisted
 });
 
-export const zPostGenerateImageV45AsyncResponse = zAsyncImageGenerationResponseV4;
+export const zPostGenerateImageV45AsyncResponse = zAsyncImageGenerationResponseV4Unlisted;
 
 export const zPostGenerateImageV45Body = zGenerateImageRequestV4;
 
-export const zPostGenerateImageV45Response = zImageGenerationResponseV4;
+export const zPostGenerateImageV45Response = zImageGenerationResponseV4Unlisted;
 
-export const zPostLayerizeLogosBody = zLayerizeLogosRequest;
+export const zPostLayerizeLogosBody = zPostLayerizeLogosMultipartBody;
 
 export const zPostLayerizeLogosResponse = zLayerizeLogosResponse;
 
 export const zPostGenerateImagePImageHighBody = zGenerateImageRequestPImage;
 
-export const zPostGenerateImagePImageHighResponse = zImageGenerationResponseV4;
+export const zPostGenerateImagePImageHighResponse = zImageGenerationResponseV4Unlisted;
 
 export const zPostGenerateImagePImageLowBody = zGenerateImageRequestPImage;
 
-export const zPostGenerateImagePImageLowResponse = zImageGenerationResponseV4;
+export const zPostGenerateImagePImageLowResponse = zImageGenerationResponseV4Unlisted;
 
 export const zPostGenerateImagePImageMediumBody = zGenerateImageRequestPImage;
 
-export const zPostGenerateImagePImageMediumResponse = zImageGenerationResponseV4;
+export const zPostGenerateImagePImageMediumResponse = zImageGenerationResponseV4Unlisted;
 
 export const zPostGenerateImagePImageVeryLowBody = zGenerateImageRequestPImage;
 
-export const zPostGenerateImagePImageVeryLowResponse = zImageGenerationResponseV4;
+export const zPostGenerateImagePImageVeryLowResponse = zImageGenerationResponseV4Unlisted;
 
 export const zPostProvenanceVerifyBody = zProvenanceVerifyRequest;
 
@@ -3827,6 +6627,54 @@ export const zPostSnapMaskBody = zSnapMaskRequest;
 
 export const zPostSnapMaskResponse = z.string();
 
+export const zThreeDGeneratePostGenerateThreeDAutoBody = zThreeDGeneratePostGenerateThreeDAutoMultipartBody;
+
+export const zThreeDGeneratePostGenerateThreeDAutoQuery = z.object({
+    dry_run: z.boolean().optional().default(false)
+});
+
+export const zThreeDGeneratePostGenerateThreeDAutoResponse = zGenerateThreeDResponse;
+
+export const zThreeDGeneratePostGenerateThreeDHunyuan3D31ProBody = zThreeDGeneratePostGenerateThreeDHunyuan3D31ProMultipartBody;
+
+export const zThreeDGeneratePostGenerateThreeDHunyuan3D31ProQuery = z.object({
+    dry_run: z.boolean().optional().default(false)
+});
+
+export const zThreeDGeneratePostGenerateThreeDHunyuan3D31ProResponse = zGenerateThreeDResponse;
+
+export const zThreeDGeneratePostGenerateThreeDHunyuan3D31RapidBody = zThreeDGeneratePostGenerateThreeDHunyuan3D31RapidMultipartBody;
+
+export const zThreeDGeneratePostGenerateThreeDHunyuan3D31RapidQuery = z.object({
+    dry_run: z.boolean().optional().default(false)
+});
+
+export const zThreeDGeneratePostGenerateThreeDHunyuan3D31RapidResponse = zGenerateThreeDResponse;
+
+export const zThreeDGeneratePostGenerateThreeDMeshy75Body = zThreeDGeneratePostGenerateThreeDMeshy75MultipartBody;
+
+export const zThreeDGeneratePostGenerateThreeDMeshy75Query = z.object({
+    dry_run: z.boolean().optional().default(false)
+});
+
+export const zThreeDGeneratePostGenerateThreeDMeshy75Response = zGenerateThreeDResponse;
+
+export const zThreeDGeneratePostGenerateThreeDSeed3D3Body = zThreeDGeneratePostGenerateThreeDSeed3D3MultipartBody;
+
+export const zThreeDGeneratePostGenerateThreeDSeed3D3Query = z.object({
+    dry_run: z.boolean().optional().default(false)
+});
+
+export const zThreeDGeneratePostGenerateThreeDSeed3D3Response = zGenerateThreeDResponse;
+
+export const zThreeDGeneratePostGenerateThreeDTripo31Body = zThreeDGeneratePostGenerateThreeDTripo31MultipartBody;
+
+export const zThreeDGeneratePostGenerateThreeDTripo31Query = z.object({
+    dry_run: z.boolean().optional().default(false)
+});
+
+export const zThreeDGeneratePostGenerateThreeDTripo31Response = zGenerateThreeDResponse;
+
 export const zGetAccountApiKeysResponse = zListAccountApiKeysResponse;
 
 export const zGetAccountInvoicesResponse = zListAccountInvoicesResponse;
@@ -3834,8 +6682,8 @@ export const zGetAccountInvoicesResponse = zListAccountInvoicesResponse;
 export const zGetAccountUsageQuery = z.object({
     start_time: z.iso.datetime({ offset: true }),
     end_time: z.iso.datetime({ offset: true }).optional(),
-    bucket_width: z.enum(['1d', '1h']).optional().default('1d'),
-    sources: z.array(z.enum(['api', 'app'])).optional().default(['api', 'app'])
+    bucket_width: zV2AccountUsageGetParametersBucketWidth.optional().default('1d'),
+    sources: z.array(zV2AccountUsageGetParametersSourcesSchemaItems).optional().default(['api', 'app'])
 });
 
 export const zGetAccountUsageResponse2 = zGetAccountUsageResponse;
@@ -3851,6 +6699,28 @@ export const zGetAssetReferenceUsageQuery = z.object({
 
 export const zGetAssetReferenceUsageResponse = zAssetReferenceUsageResponse;
 
+export const zEditWorkflowGetLayerizeHtmlPath = z.object({
+    layerize_id: z.string()
+});
+
+export const zEditWorkflowGetLayerizeHtmlResponse = z.string();
+
+export const zEditWorkflowPostTextLayerizerBody = zEditWorkflowPostTextLayerizerMultipartBody;
+
+export const zEditWorkflowPostTextLayerizerQuery = z.object({
+    dry_run: z.boolean().optional().default(false)
+});
+
+export const zEditWorkflowPostTextLayerizerResponse = zTextLayerizerResponse;
+
+export const zEditWorkflowPostLayerizeDesignAutoBody = zEditWorkflowPostLayerizeDesignAutoMultipartBody;
+
+export const zEditWorkflowPostLayerizeDesignAutoQuery = z.object({
+    dry_run: z.boolean().optional().default(false)
+});
+
+export const zEditWorkflowPostLayerizeDesignAutoResponse = zTextLayerizerResponse;
+
 export const zPostLayerizeDesignIdeogramV3Body = zLayerizeDesignIdeogramV3Request;
 
 export const zPostLayerizeDesignIdeogramV3Query = z.object({
@@ -3858,6 +6728,46 @@ export const zPostLayerizeDesignIdeogramV3Query = z.object({
 });
 
 export const zPostLayerizeDesignIdeogramV3Response = zLayerizeDesignIdeogramV3Response;
+
+export const zDesignPostLayerizeDesignIdeogram46LayerizeBody = zDesignPostLayerizeDesignIdeogram46LayerizeMultipartBody;
+
+export const zDesignPostLayerizeDesignIdeogram46LayerizeQuery = z.object({
+    dry_run: z.boolean().optional().default(false)
+});
+
+export const zDesignPostLayerizeDesignIdeogram46LayerizeResponse = zTextLayerizerResponse;
+
+export const zDesignPostLayerizeDesignNanoBanana3Body = zDesignPostLayerizeDesignNanoBanana3MultipartBody;
+
+export const zDesignPostLayerizeDesignNanoBanana3Query = z.object({
+    dry_run: z.boolean().optional().default(false)
+});
+
+export const zDesignPostLayerizeDesignNanoBanana3Response = zTextLayerizerResponse;
+
+export const zDesignPostLayerizeDesignSeedream50FlashBody = zDesignPostLayerizeDesignSeedream50FlashMultipartBody;
+
+export const zDesignPostLayerizeDesignSeedream50FlashQuery = z.object({
+    dry_run: z.boolean().optional().default(false)
+});
+
+export const zDesignPostLayerizeDesignSeedream50FlashResponse = zTextLayerizerResponse;
+
+export const zDesignPostLayerizeDesignSeedream50ProBody = zDesignPostLayerizeDesignSeedream50ProMultipartBody;
+
+export const zDesignPostLayerizeDesignSeedream50ProQuery = z.object({
+    dry_run: z.boolean().optional().default(false)
+});
+
+export const zDesignPostLayerizeDesignSeedream50ProResponse = zTextLayerizerResponse;
+
+export const zDesignPostLayerizeDesignSeedream55Body = zDesignPostLayerizeDesignSeedream55MultipartBody;
+
+export const zDesignPostLayerizeDesignSeedream55Query = z.object({
+    dry_run: z.boolean().optional().default(false)
+});
+
+export const zDesignPostLayerizeDesignSeedream55Response = zTextLayerizerResponse;
 
 export const zGetGenerationV2Path = z.object({
     generation_id: z.string()
@@ -3904,6 +6814,22 @@ export const zPostGenerateImageV2GptImage25SunburstQuery = z.object({
 });
 
 export const zPostGenerateImageV2GptImage25SunburstResponse = zGenerateImageGptImage25SunburstResponse;
+
+export const zImagesGeneratePostGenerateImageV2GptImage26FlareBody = zImagesGeneratePostGenerateImageV2GptImage26FlareMultipartBody;
+
+export const zImagesGeneratePostGenerateImageV2GptImage26FlareQuery = z.object({
+    dry_run: z.boolean().optional().default(false)
+});
+
+export const zImagesGeneratePostGenerateImageV2GptImage26FlareResponse = zGenerateImageGptImage26FlareResponse;
+
+export const zImagesGeneratePostGenerateImageV2GptImage26SunburstBody = zImagesGeneratePostGenerateImageV2GptImage26SunburstMultipartBody;
+
+export const zImagesGeneratePostGenerateImageV2GptImage26SunburstQuery = z.object({
+    dry_run: z.boolean().optional().default(false)
+});
+
+export const zImagesGeneratePostGenerateImageV2GptImage26SunburstResponse = zGenerateImageGptImage26SunburstResponse;
 
 export const zPostGenerateImageV2IdeogramV2Body = zGenerateImageIdeogramV2Request;
 
@@ -3969,6 +6895,14 @@ export const zPostGenerateImageV2Ideogram45Query = z.object({
 
 export const zPostGenerateImageV2Ideogram45Response = zGenerateImageIdeogram45Response;
 
+export const zImagesGeneratePostGenerateImageV2Ideogram46Body = zImagesGeneratePostGenerateImageV2Ideogram46MultipartBody;
+
+export const zImagesGeneratePostGenerateImageV2Ideogram46Query = z.object({
+    dry_run: z.boolean().optional().default(false)
+});
+
+export const zImagesGeneratePostGenerateImageV2Ideogram46Response = zGenerateImageIdeogram46Response;
+
 export const zPostGenerateImageV2IdeogramV4CustomModelBody = zGenerateImageIdeogramV4CustomModelRequest;
 
 export const zPostGenerateImageV2IdeogramV4CustomModelQuery = z.object({
@@ -3993,6 +6927,22 @@ export const zPostGenerateImageV2NanoBanana2Query = z.object({
 
 export const zPostGenerateImageV2NanoBanana2Response = zGenerateImageNanoBanana2Response;
 
+export const zImagesGeneratePostGenerateImageV2NanoBanana21Body = zImagesGeneratePostGenerateImageV2NanoBanana21MultipartBody;
+
+export const zImagesGeneratePostGenerateImageV2NanoBanana21Query = z.object({
+    dry_run: z.boolean().optional().default(false)
+});
+
+export const zImagesGeneratePostGenerateImageV2NanoBanana21Response = zGenerateImageNanoBanana21Response;
+
+export const zImagesGeneratePostGenerateImageV2NanoBanana3Body = zImagesGeneratePostGenerateImageV2NanoBanana3MultipartBody;
+
+export const zImagesGeneratePostGenerateImageV2NanoBanana3Query = z.object({
+    dry_run: z.boolean().optional().default(false)
+});
+
+export const zImagesGeneratePostGenerateImageV2NanoBanana3Response = zGenerateImageNanoBanana3Response;
+
 export const zPostGenerateImageV2NanoBananaProBody = zGenerateImageNanoBananaProRequest;
 
 export const zPostGenerateImageV2NanoBananaProQuery = z.object({
@@ -4008,6 +6958,14 @@ export const zPostGenerateImageV2pImageIdeogramQuery = z.object({
 });
 
 export const zPostGenerateImageV2pImageIdeogramResponse = zGenerateImagePImageIdeogramResponse;
+
+export const zImagesGeneratePostGenerateImageV2Seedream55Body = zImagesGeneratePostGenerateImageV2Seedream55MultipartBody;
+
+export const zImagesGeneratePostGenerateImageV2Seedream55Query = z.object({
+    dry_run: z.boolean().optional().default(false)
+});
+
+export const zImagesGeneratePostGenerateImageV2Seedream55Response = zGenerateImageSeedream55Response;
 
 export const zPostGenerateImageV2zImageBody = zGenerateImageZImageRequest;
 
@@ -4041,6 +6999,14 @@ export const zPostInpaintImageV2IdeogramV3CustomModelQuery = z.object({
 
 export const zPostInpaintImageV2IdeogramV3CustomModelResponse = zInpaintImageIdeogramV3CustomModelResponse;
 
+export const zImagesPreciseEditPostPreciseEditImageV2AutoBody = zImagesPreciseEditPostPreciseEditImageV2AutoMultipartBody;
+
+export const zImagesPreciseEditPostPreciseEditImageV2AutoQuery = z.object({
+    dry_run: z.boolean().optional().default(false)
+});
+
+export const zImagesPreciseEditPostPreciseEditImageV2AutoResponse = zPreciseEditImageAutoResponse;
+
 export const zPostPreciseEditImageV2Ideogram45Body = zPreciseEditImageIdeogram45Request;
 
 export const zPostPreciseEditImageV2Ideogram45Query = z.object({
@@ -4048,6 +7014,14 @@ export const zPostPreciseEditImageV2Ideogram45Query = z.object({
 });
 
 export const zPostPreciseEditImageV2Ideogram45Response = zPreciseEditImageIdeogram45Response;
+
+export const zImagesPreciseEditPostPreciseEditImageV2Ideogram46Body = zImagesPreciseEditPostPreciseEditImageV2Ideogram46MultipartBody;
+
+export const zImagesPreciseEditPostPreciseEditImageV2Ideogram46Query = z.object({
+    dry_run: z.boolean().optional().default(false)
+});
+
+export const zImagesPreciseEditPostPreciseEditImageV2Ideogram46Response = zPreciseEditImageIdeogram46Response;
 
 export const zPostReframeImageAutoBody = zReframeImageAutoRequest;
 
@@ -4105,6 +7079,22 @@ export const zPostToolRemixQuery = z.object({
 
 export const zPostToolRemixResponse = zToolRemixResponse;
 
+export const zImagesRemixPostRemixImageV2IdeogramV2Body = zImagesRemixPostRemixImageV2IdeogramV2MultipartBody;
+
+export const zImagesRemixPostRemixImageV2IdeogramV2Query = z.object({
+    dry_run: z.boolean().optional().default(false)
+});
+
+export const zImagesRemixPostRemixImageV2IdeogramV2Response = zRemixImageIdeogramV2Response;
+
+export const zImagesRemixPostRemixImageV2IdeogramV2aBody = zImagesRemixPostRemixImageV2IdeogramV2aMultipartBody;
+
+export const zImagesRemixPostRemixImageV2IdeogramV2aQuery = z.object({
+    dry_run: z.boolean().optional().default(false)
+});
+
+export const zImagesRemixPostRemixImageV2IdeogramV2aResponse = zRemixImageIdeogramV2aResponse;
+
 export const zPostRemixImageV2IdeogramV3Body = zRemixImageIdeogramV3Request;
 
 export const zPostRemixImageV2IdeogramV3Query = z.object({
@@ -4137,6 +7127,22 @@ export const zPostRemixImageV2IdeogramV4Query = z.object({
 
 export const zPostRemixImageV2IdeogramV4Response = zRemixImageIdeogramV4Response;
 
+export const zImagesRemixPostRemixImageV2Ideogram45Body = zImagesRemixPostRemixImageV2Ideogram45MultipartBody;
+
+export const zImagesRemixPostRemixImageV2Ideogram45Query = z.object({
+    dry_run: z.boolean().optional().default(false)
+});
+
+export const zImagesRemixPostRemixImageV2Ideogram45Response = zRemixImageIdeogram45Response;
+
+export const zImagesRemixPostRemixImageV2Ideogram46Body = zImagesRemixPostRemixImageV2Ideogram46MultipartBody;
+
+export const zImagesRemixPostRemixImageV2Ideogram46Query = z.object({
+    dry_run: z.boolean().optional().default(false)
+});
+
+export const zImagesRemixPostRemixImageV2Ideogram46Response = zRemixImageIdeogram46Response;
+
 export const zPostRemoveBackgroundV2Body = zRemoveBackgroundV2AssetRequest;
 
 export const zPostRemoveBackgroundV2Query = z.object({
@@ -4168,6 +7174,22 @@ export const zPostReplaceBackgroundIdeogramV3Query = z.object({
 });
 
 export const zPostReplaceBackgroundIdeogramV3Response = zReplaceBackgroundResponse;
+
+export const zToolReplaceBackgroundIdeogram45Body = zToolReplaceBackgroundIdeogram45MultipartBody;
+
+export const zToolReplaceBackgroundIdeogram45Query = z.object({
+    dry_run: z.boolean().optional().default(false)
+});
+
+export const zToolReplaceBackgroundIdeogram45Response = zReplaceBackgroundResponse;
+
+export const zImagesSegmentPostSegmentImageSam3Body = zImagesSegmentPostSegmentImageSam3MultipartBody;
+
+export const zImagesSegmentPostSegmentImageSam3Query = z.object({
+    dry_run: z.boolean().optional().default(false)
+});
+
+export const zImagesSegmentPostSegmentImageSam3Response = zSegmentImageSam3Response;
 
 export const zPostUpscaleBody = zUpscaleToolRequest;
 
@@ -4224,6 +7246,46 @@ export const zPostUpscaleImageTopazWonder35Query = z.object({
 });
 
 export const zPostUpscaleImageTopazWonder35Response = zUpscaleImageTopazWonder35Response;
+
+export const zImagesUpscalePostUpscaleImageTopazWonder4Body = zImagesUpscalePostUpscaleImageTopazWonder4MultipartBody;
+
+export const zImagesUpscalePostUpscaleImageTopazWonder4Query = z.object({
+    dry_run: z.boolean().optional().default(false)
+});
+
+export const zImagesUpscalePostUpscaleImageTopazWonder4Response = zUpscaleImageTopazWonder4Response;
+
+export const zSvgGeneratePostGenerateSvgGptImage26FlareBody = zGenerateSvgGptImage26FlareRequest;
+
+export const zSvgGeneratePostGenerateSvgGptImage26FlareQuery = z.object({
+    dry_run: z.boolean().optional().default(false)
+});
+
+export const zSvgGeneratePostGenerateSvgGptImage26FlareResponse = zGenerateSvgResponse;
+
+export const zSvgGeneratePostGenerateSvgGptImage26SunburstBody = zGenerateSvgGptImage26SunburstRequest;
+
+export const zSvgGeneratePostGenerateSvgGptImage26SunburstQuery = z.object({
+    dry_run: z.boolean().optional().default(false)
+});
+
+export const zSvgGeneratePostGenerateSvgGptImage26SunburstResponse = zGenerateSvgResponse;
+
+export const zSvgGeneratePostGenerateSvgBody = zSvgGeneratePostGenerateSvgMultipartBody;
+
+export const zSvgGeneratePostGenerateSvgQuery = z.object({
+    dry_run: z.boolean().optional().default(false)
+});
+
+export const zSvgGeneratePostGenerateSvgResponse = zGenerateSvgResponse;
+
+export const zSvgGeneratePostVectorizerBody = zSvgGeneratePostVectorizerMultipartBody;
+
+export const zSvgGeneratePostVectorizerQuery = z.object({
+    dry_run: z.boolean().optional().default(false)
+});
+
+export const zSvgGeneratePostVectorizerResponse = zVectorizerResponse;
 
 export const zPostAdLocalizerBody = zAdLocalizerRequest;
 
@@ -4295,7 +7357,7 @@ export const zPostProduct360VideoQuery = z.object({
     dry_run: z.boolean().optional().default(false)
 });
 
-export const zPostProduct360VideoResponse = zGenerateVideoSeedDance25Response;
+export const zPostProduct360VideoResponse = zGenerateVideoSeedDance25ResponseUnlisted;
 
 export const zPostSkechersStyleEditBody = zSkechersStyleEditRequest;
 
@@ -4321,29 +7383,45 @@ export const zPostSwapProductBody = zSwapProductRequest;
 
 export const zPostSwapProductResponse = zSwapProductResponse;
 
-export const zPostTextLayerizerBody = zTextLayerizerRequest;
-
-export const zPostTextLayerizerQuery = z.object({
-    dry_run: z.boolean().optional().default(false)
-});
-
-export const zPostTextLayerizerResponse = zTextLayerizerResponse;
-
-export const zPostVectorizerBody = zVectorizerRequest;
-
-export const zPostVectorizerQuery = z.object({
-    dry_run: z.boolean().optional().default(false)
-});
-
-export const zPostVectorizerResponse = zVectorizerResponse;
-
 export const zPostEditVideoSeedDance2Body = zEditVideoSeedDance2Request;
 
 export const zPostEditVideoSeedDance2Query = z.object({
     dry_run: z.boolean().optional().default(false)
 });
 
-export const zPostEditVideoSeedDance2Response = zGenerateVideoSeedDance2Response;
+export const zPostEditVideoSeedDance2Response = zGenerateVideoSeedDance2ResponseUnlisted;
+
+export const zAutoModelPostGenerateVideoAutoBody = zAutoModelPostGenerateVideoAutoMultipartBody;
+
+export const zAutoModelPostGenerateVideoAutoQuery = z.object({
+    dry_run: z.boolean().optional().default(false)
+});
+
+export const zAutoModelPostGenerateVideoAutoResponse = zGenerateVideoAutoResponse;
+
+export const zVideoGeneratePostGenerateVideoGeminiOmniFlash12Body = zVideoGeneratePostGenerateVideoGeminiOmniFlash12MultipartBody;
+
+export const zVideoGeneratePostGenerateVideoGeminiOmniFlash12Query = z.object({
+    dry_run: z.boolean().optional().default(false)
+});
+
+export const zVideoGeneratePostGenerateVideoGeminiOmniFlash12Response = zGenerateVideoGeminiOmniFlash12Response;
+
+export const zVideoGeneratePostGenerateVideoHappyWanBody = zVideoGeneratePostGenerateVideoHappyWanMultipartBody;
+
+export const zVideoGeneratePostGenerateVideoHappyWanQuery = z.object({
+    dry_run: z.boolean().optional().default(false)
+});
+
+export const zVideoGeneratePostGenerateVideoHappyWanResponse = zGenerateVideoHappyWanResponse;
+
+export const zVideoGeneratePostGenerateVideoKling3StandardBody = zVideoGeneratePostGenerateVideoKling3StandardMultipartBody;
+
+export const zVideoGeneratePostGenerateVideoKling3StandardQuery = z.object({
+    dry_run: z.boolean().optional().default(false)
+});
+
+export const zVideoGeneratePostGenerateVideoKling3StandardResponse = zGenerateVideoKlingV3Response;
 
 export const zPostGenerateVideoKlingV3StandardImageToVideoBody = zGenerateVideoKlingV3StandardImageToVideoRequest;
 
@@ -4351,7 +7429,7 @@ export const zPostGenerateVideoKlingV3StandardImageToVideoQuery = z.object({
     dry_run: z.boolean().optional().default(false)
 });
 
-export const zPostGenerateVideoKlingV3StandardImageToVideoResponse = zGenerateVideoKlingV3Response;
+export const zPostGenerateVideoKlingV3StandardImageToVideoResponse = zGenerateVideoKlingV3ResponseUnlisted;
 
 export const zPostGenerateVideoKlingV3StandardTextToVideoBody = zGenerateVideoKlingV3StandardTextToVideoRequest;
 
@@ -4359,7 +7437,31 @@ export const zPostGenerateVideoKlingV3StandardTextToVideoQuery = z.object({
     dry_run: z.boolean().optional().default(false)
 });
 
-export const zPostGenerateVideoKlingV3StandardTextToVideoResponse = zGenerateVideoKlingV3Response;
+export const zPostGenerateVideoKlingV3StandardTextToVideoResponse = zGenerateVideoKlingV3ResponseUnlisted;
+
+export const zVideoGeneratePostGenerateVideoKling4Body = zVideoGeneratePostGenerateVideoKling4MultipartBody;
+
+export const zVideoGeneratePostGenerateVideoKling4Query = z.object({
+    dry_run: z.boolean().optional().default(false)
+});
+
+export const zVideoGeneratePostGenerateVideoKling4Response = zGenerateVideoKling4Response;
+
+export const zVideoGeneratePostGenerateVideoKling45PreviewBody = zVideoGeneratePostGenerateVideoKling45PreviewMultipartBody;
+
+export const zVideoGeneratePostGenerateVideoKling45PreviewQuery = z.object({
+    dry_run: z.boolean().optional().default(false)
+});
+
+export const zVideoGeneratePostGenerateVideoKling45PreviewResponse = zGenerateVideoKling45PreviewResponse;
+
+export const zVideoGeneratePostGenerateVideoMinimaxH3Body = zVideoGeneratePostGenerateVideoMinimaxH3MultipartBody;
+
+export const zVideoGeneratePostGenerateVideoMinimaxH3Query = z.object({
+    dry_run: z.boolean().optional().default(false)
+});
+
+export const zVideoGeneratePostGenerateVideoMinimaxH3Response = zGenerateVideoMinimaxH3Response;
 
 export const zPostGenerateVideoMinimaxH3ImageToVideoBody = zGenerateVideoMinimaxH3ImageToVideoRequest;
 
@@ -4367,7 +7469,7 @@ export const zPostGenerateVideoMinimaxH3ImageToVideoQuery = z.object({
     dry_run: z.boolean().optional().default(false)
 });
 
-export const zPostGenerateVideoMinimaxH3ImageToVideoResponse = zGenerateVideoMinimaxH3Response;
+export const zPostGenerateVideoMinimaxH3ImageToVideoResponse = zGenerateVideoMinimaxH3ResponseUnlisted;
 
 export const zPostEditVideoMinimaxH3ReferenceToVideoBody = zEditVideoMinimaxH3ReferenceToVideoRequest;
 
@@ -4375,7 +7477,7 @@ export const zPostEditVideoMinimaxH3ReferenceToVideoQuery = z.object({
     dry_run: z.boolean().optional().default(false)
 });
 
-export const zPostEditVideoMinimaxH3ReferenceToVideoResponse = zGenerateVideoMinimaxH3Response;
+export const zPostEditVideoMinimaxH3ReferenceToVideoResponse = zGenerateVideoMinimaxH3ResponseUnlisted;
 
 export const zPostGenerateVideoMinimaxH3TextToVideoBody = zGenerateVideoMinimaxH3TextToVideoRequest;
 
@@ -4383,7 +7485,47 @@ export const zPostGenerateVideoMinimaxH3TextToVideoQuery = z.object({
     dry_run: z.boolean().optional().default(false)
 });
 
-export const zPostGenerateVideoMinimaxH3TextToVideoResponse = zGenerateVideoMinimaxH3Response;
+export const zPostGenerateVideoMinimaxH3TextToVideoResponse = zGenerateVideoMinimaxH3ResponseUnlisted;
+
+export const zVideoGeneratePostGenerateVideoMuseVideo2Body = zVideoGeneratePostGenerateVideoMuseVideo2MultipartBody;
+
+export const zVideoGeneratePostGenerateVideoMuseVideo2Query = z.object({
+    dry_run: z.boolean().optional().default(false)
+});
+
+export const zVideoGeneratePostGenerateVideoMuseVideo2Response = zGenerateVideoMuseVideo2Response;
+
+export const zVideoGeneratePostGenerateVideoPVideo2ProBody = zVideoGeneratePostGenerateVideoPVideo2ProMultipartBody;
+
+export const zVideoGeneratePostGenerateVideoPVideo2ProQuery = z.object({
+    dry_run: z.boolean().optional().default(false)
+});
+
+export const zVideoGeneratePostGenerateVideoPVideo2ProResponse = zGenerateVideoPVideo2ProResponse;
+
+export const zVideoGeneratePostGenerateVideoSeedDance2Body = zVideoGeneratePostGenerateVideoSeedDance2MultipartBody;
+
+export const zVideoGeneratePostGenerateVideoSeedDance2Query = z.object({
+    dry_run: z.boolean().optional().default(false)
+});
+
+export const zVideoGeneratePostGenerateVideoSeedDance2Response = zGenerateVideoSeedDance2Response;
+
+export const zVideoGeneratePostGenerateVideoSeedDance25Body = zVideoGeneratePostGenerateVideoSeedDance25MultipartBody;
+
+export const zVideoGeneratePostGenerateVideoSeedDance25Query = z.object({
+    dry_run: z.boolean().optional().default(false)
+});
+
+export const zVideoGeneratePostGenerateVideoSeedDance25Response = zGenerateVideoSeedDance25Response;
+
+export const zVideoGeneratePostGenerateVideoSeedDance25FlashBody = zVideoGeneratePostGenerateVideoSeedDance25FlashMultipartBody;
+
+export const zVideoGeneratePostGenerateVideoSeedDance25FlashQuery = z.object({
+    dry_run: z.boolean().optional().default(false)
+});
+
+export const zVideoGeneratePostGenerateVideoSeedDance25FlashResponse = zGenerateVideoSeedDance25FlashResponse;
 
 export const zPostGenerateVideoSeedDance25ImageToVideoBody = zGenerateVideoSeedDance25ImageToVideoRequest;
 
@@ -4391,7 +7533,7 @@ export const zPostGenerateVideoSeedDance25ImageToVideoQuery = z.object({
     dry_run: z.boolean().optional().default(false)
 });
 
-export const zPostGenerateVideoSeedDance25ImageToVideoResponse = zGenerateVideoSeedDance25Response;
+export const zPostGenerateVideoSeedDance25ImageToVideoResponse = zGenerateVideoSeedDance25ResponseUnlisted;
 
 export const zPostGenerateVideoSeedDance25ReferenceToVideoBody = zGenerateVideoSeedDance25ReferenceToVideoRequest;
 
@@ -4399,7 +7541,7 @@ export const zPostGenerateVideoSeedDance25ReferenceToVideoQuery = z.object({
     dry_run: z.boolean().optional().default(false)
 });
 
-export const zPostGenerateVideoSeedDance25ReferenceToVideoResponse = zGenerateVideoSeedDance25Response;
+export const zPostGenerateVideoSeedDance25ReferenceToVideoResponse = zGenerateVideoSeedDance25ResponseUnlisted;
 
 export const zPostGenerateVideoSeedDance25TextToVideoBody = zGenerateVideoSeedDance25TextToVideoRequest;
 
@@ -4407,7 +7549,15 @@ export const zPostGenerateVideoSeedDance25TextToVideoQuery = z.object({
     dry_run: z.boolean().optional().default(false)
 });
 
-export const zPostGenerateVideoSeedDance25TextToVideoResponse = zGenerateVideoSeedDance25Response;
+export const zPostGenerateVideoSeedDance25TextToVideoResponse = zGenerateVideoSeedDance25ResponseUnlisted;
+
+export const zVideoGeneratePostGenerateVideoSeedDance26Body = zVideoGeneratePostGenerateVideoSeedDance26MultipartBody;
+
+export const zVideoGeneratePostGenerateVideoSeedDance26Query = z.object({
+    dry_run: z.boolean().optional().default(false)
+});
+
+export const zVideoGeneratePostGenerateVideoSeedDance26Response = zGenerateVideoSeedDance26Response;
 
 export const zPostGenerateVideoSeedDance2ImageToVideoBody = zGenerateVideoSeedDance2ImageToVideoRequest;
 
@@ -4415,7 +7565,7 @@ export const zPostGenerateVideoSeedDance2ImageToVideoQuery = z.object({
     dry_run: z.boolean().optional().default(false)
 });
 
-export const zPostGenerateVideoSeedDance2ImageToVideoResponse = zGenerateVideoSeedDance2Response;
+export const zPostGenerateVideoSeedDance2ImageToVideoResponse = zGenerateVideoSeedDance2ResponseUnlisted;
 
 export const zPostGenerateVideoSeedDance2ReferenceToVideoBody = zGenerateVideoSeedDance2ReferenceToVideoRequest;
 
@@ -4423,7 +7573,7 @@ export const zPostGenerateVideoSeedDance2ReferenceToVideoQuery = z.object({
     dry_run: z.boolean().optional().default(false)
 });
 
-export const zPostGenerateVideoSeedDance2ReferenceToVideoResponse = zGenerateVideoSeedDance2Response;
+export const zPostGenerateVideoSeedDance2ReferenceToVideoResponse = zGenerateVideoSeedDance2ResponseUnlisted;
 
 export const zPostGenerateVideoSeedDance2TextToVideoBody = zGenerateVideoSeedDance2TextToVideoRequest;
 
@@ -4431,7 +7581,23 @@ export const zPostGenerateVideoSeedDance2TextToVideoQuery = z.object({
     dry_run: z.boolean().optional().default(false)
 });
 
-export const zPostGenerateVideoSeedDance2TextToVideoResponse = zGenerateVideoSeedDance2Response;
+export const zPostGenerateVideoSeedDance2TextToVideoResponse = zGenerateVideoSeedDance2ResponseUnlisted;
+
+export const zVideoUpscalePostUpscaleVideoAutoBody = zUpscaleVideoAutoRequest;
+
+export const zVideoUpscalePostUpscaleVideoAutoQuery = z.object({
+    dry_run: z.boolean().optional().default(false)
+});
+
+export const zVideoUpscalePostUpscaleVideoAutoResponse = zUpscaleVideoResponse;
+
+export const zVideoUpscalePostUpscaleVideoTopazStarlight27Body = zUpscaleVideoTopazStarlight27Request;
+
+export const zVideoUpscalePostUpscaleVideoTopazStarlight27Query = z.object({
+    dry_run: z.boolean().optional().default(false)
+});
+
+export const zVideoUpscalePostUpscaleVideoTopazStarlight27Response = zUpscaleVideoResponse;
 
 export const zPostLookbookBody = zLookbookRequest;
 

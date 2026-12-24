@@ -23,7 +23,7 @@
 | Install the generator | `npm ci --prefix scripts/spec-gen` |
 | Regenerate `src/generated/` | `npm run spec:generate` |
 | Check it is current | `npm run spec:check` |
-| Compare with the live API | `npm run spec:pull` |
+| Compare with the live API | `npm run spec:pull` (both published files, merged as the snapshot is; `-- --probe` asks the unlisted operations without a key) |
 | Rebuild the API reference | `npm run build && npm run docs:api` |
 | A snapshot update | The steps in [CONTRIBUTING.md](./CONTRIBUTING.md#adding-a-new-tool) |
 
@@ -34,7 +34,7 @@
 | `src/server.ts` | `toolDefinitions()`: every tool this release registers |
 | `src/tools/` | The tools; a model family is a `FamilyToolSpec` in `src/tools/curated.ts` |
 | `src/spec/` | Each operation's class (`classify.ts`), what this release serves (`support.ts`), the rules the specification states only in prose (`overlay.ts`) |
-| `spec/openapi.json` | The specification snapshot |
+| `spec/openapi.json` | The specification snapshot: the v1 and v2 files Ideogram publishes, merged, with what they no longer list kept and marked unlisted (`scripts/spec-merge.mjs`, [ADR-0002](./docs/adr/0002-two-published-files-and-the-unlisted-operations.md)) |
 | `src/generated/` | Generated from the specification: never edited by hand |
 | `docs/API-REFERENCE.md` | Every operation the API serves (generated: `npm run docs:api`) |
 | `docs/TOOLS.md` | Every tool, its models and its behaviour |

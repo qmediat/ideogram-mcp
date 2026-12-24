@@ -7,8 +7,8 @@
 import type { ZodType } from "zod/v4";
 import { SPEC_DOCUMENT_SECURITY, SPEC_OPERATIONS } from "../generated/operations.gen.js";
 import * as generated from "../generated/zod.gen.js";
-import { classify, EXPOSABLE_CLASSES, operationKey } from "./classify.js";
-import type { HttpMethod, OperationClass } from "./classify.js";
+import { classify, EXPOSABLE_CLASSES, listingOf, operationKey } from "./classify.js";
+import type { HttpMethod, Listing, OperationClass } from "./classify.js";
 import type { BodyMedia, SpecOperationFacts } from "./facts.js";
 
 /** The families, in the order the documentation and the discovery tool list them. */
@@ -23,11 +23,18 @@ export const FAMILIES = [
   "remove_background",
   "remove_object",
   "describe",
+  "segment",
   "layerize",
+  "layerize_text",
+  "design_html",
   "video_text",
   "video_image",
   "video_reference",
+  "video_generate",
   "video_edit",
+  "video_upscale",
+  "svg",
+  "three_d",
   "tool",
   "workflow",
   "generation",
@@ -58,6 +65,8 @@ export interface Operation {
   readonly method: HttpMethod;
   readonly path: string;
   readonly class: OperationClass;
+  /** Whether a published file lists the operation, or the snapshot keeps it from an earlier one (classify.ts). */
+  readonly listing: Listing;
   /** null for an operation outside the exposable classes. */
   readonly family: Family | null;
   /** The model a /v2 model path names (its last segment); null for tools, workflows, v1 and account operations. */
@@ -66,7 +75,7 @@ export interface Operation {
   readonly body: BodyMedia | "none";
   readonly async: AsyncKind;
   readonly dryRun: boolean;
-  /** Always null with the 2026-10-07 snapshot (no per-operation URL in it); see DOCS_INDEX_URL. */
+  /** Always null: the snapshot carries no per-operation URL; see DOCS_INDEX_URL. */
   readonly docsUrl: string | null;
   readonly summary: string;
   readonly facts: SpecOperationFacts;
@@ -89,6 +98,7 @@ const IMAGE_FAMILIES: Readonly<Record<string, Family>> = {
   "remove-background": "remove_background",
   "remove-object": "remove_object",
   describe: "describe",
+  segment: "segment",
 };
 
 const VIDEO_SUFFIXES: readonly (readonly [string, Family])[] = [
@@ -102,17 +112,23 @@ function imageFamily(segment: string, model: string): FamilyMatch | null {
   return family === undefined ? null : { family, model };
 }
 
-function videoFamily(model: string): FamilyMatch | null {
+/** A video model whose path names no input kind takes every kind in one body (one operation per model): video_generate. */
+function videoFamily(model: string): FamilyMatch {
   const hit = VIDEO_SUFFIXES.find(([suffix]) => model.endsWith(suffix));
-  return hit === undefined ? null : { family: hit[1], model };
+  return { family: hit?.[1] ?? "video_generate", model };
 }
 
 /** The /v2 path rules, first match wins. */
 const V2_RULES: readonly (readonly [RegExp, (m: RegExpExecArray) => FamilyMatch | null])[] = [
   [/^\/v2\/image\/([a-z-]+)\/([a-z0-9-]+)$/, (m) => imageFamily(m[1], m[2])],
   [/^\/v2\/design\/layerize\/([a-z0-9-]+)$/, (m) => ({ family: "layerize", model: m[1] })],
+  [/^\/v2\/design\/layerize-text\/([a-z0-9-]+)$/, (m) => ({ family: "layerize_text", model: m[1] })],
+  [/^\/v2\/design\/html\//, () => ({ family: "design_html", model: null })],
   [/^\/v2\/video\/generate\/([a-z0-9-]+)$/, (m) => videoFamily(m[1])],
   [/^\/v2\/video\/edit\/([a-z0-9-]+)$/, (m) => ({ family: "video_edit", model: m[1] })],
+  [/^\/v2\/video\/upscale\/([a-z0-9-]+)$/, (m) => ({ family: "video_upscale", model: m[1] })],
+  [/^\/v2\/svg\/(generate|vectorize)\/([a-z0-9-]+)$/, (m) => ({ family: "svg", model: m[2] })],
+  [/^\/v2\/3d\/generate\/([a-z0-9-]+)$/, (m) => ({ family: "three_d", model: m[1] })],
   [/^\/v2\/tool\//, () => ({ family: "tool", model: null })],
   [/^\/v2\/workflow\//, () => ({ family: "workflow", model: null })],
   [/^\/v2\/generations\//, () => ({ family: "generation", model: null })],
@@ -168,6 +184,7 @@ const ACKNOWLEDGEMENT_PROPERTIES: ReadonlySet<string> = new Set([
   "seed",
   "width",
   "height",
+  "generation_kind", // the kind of job to poll (sampling, workflow): the SVG generations answer it at acceptance
 ]);
 
 /** The generated schemas by lower-cased export name (the generator's names are a case transform of operationId). */
@@ -225,6 +242,7 @@ function buildOperation(facts: SpecOperationFacts): Operation {
     method: facts.method,
     path: facts.path,
     class: cls,
+    listing: listingOf(facts.unlistedSince),
     family: match?.family ?? null,
     model: match?.model ?? null,
     body: facts.bodies[0] ?? "none",
@@ -246,9 +264,9 @@ export function operationById(id: string): Operation | null {
   return BY_ID.get(id) ?? null;
 }
 
-/** The operation's 200 is a file (an image or a video), not JSON: the answer is saved, never parsed. */
+/** The operation's 200 is a file (an image, a video, an HTML document), not JSON: the answer is saved, never parsed. */
 export function answersWithFile(op: Operation): boolean {
-  return op.facts.responseMedia === "image" || op.facts.responseMedia === "video";
+  return ["image", "video", "html"].includes(op.facts.responseMedia);
 }
 
 export function isExposable(op: Operation): boolean {

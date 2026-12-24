@@ -5,7 +5,8 @@
 // package-lock.json's `version` and `packages[""].version` (both files are required; a lockfile without a `packages`
 // map carries only its root `version`). Exit 0 when every version equals package.json's, 1 (one line per mismatch,
 // naming the file, the value found and package.json's version, or per version file that is missing) when one differs,
-// the heading is missing or it is written another way, 2 when a file cannot be read. `--root <dir>` reads the files
+// the heading is missing or it is written another way, or server.json's description is not 1-100 characters (the
+// MCP Registry refuses it), 2 when a file cannot be read. `--root <dir>` reads the files
 // from another directory.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -71,6 +72,23 @@ function serverFields(server) {
   return { ok: true, fields: [{ file: "server.json", field: "version", value: server.version }, ...fields] };
 }
 
+/** The bounds the MCP Registry takes for server.json's `description` (it refused one of 140 characters). */
+const DESCRIPTION_CHARS = { min: 1, max: 100 };
+
+/**
+ * @param {any} server the parsed server.json, or undefined when the file does not exist (said by serverFields)
+ * @returns {string[]} one line when its description is not a string of DESCRIPTION_CHARS characters
+ */
+export function descriptionProblems(server) {
+  if (server === undefined) return [];
+  const text = server.description;
+  const bounds = `${DESCRIPTION_CHARS.min}-${DESCRIPTION_CHARS.max} characters`;
+  if (typeof text !== "string") return [`server.json description is ${shown(text)}; the MCP Registry takes ${bounds}`];
+  const length = [...text].length;
+  if (length >= DESCRIPTION_CHARS.min && length <= DESCRIPTION_CHARS.max) return [];
+  return [`server.json description is ${length} characters; the MCP Registry takes ${bounds}`];
+}
+
 /**
  * package-lock.json's version fields: the root `version` and, in a lockfile with a `packages` map (lockfileVersion 2
  * and 3), `packages[""].version`.
@@ -125,14 +143,15 @@ function readJsonIfPresent(path) {
  * @param {string} dir the directory holding server.json and package-lock.json
  * @param {string} packageVersion the version in package.json
  * @returns {string[]} one line per version field of those files that names another version, or per file that cannot
- *   carry one (missing, or `packages` not an array)
+ *   carry one (missing, or `packages` not an array), and one for a server.json description the MCP Registry refuses
  */
 export function versionFileMismatches(dir, packageVersion) {
-  const found = [
-    serverFields(readJsonIfPresent(join(dir, "server.json"))),
-    lockFields(readJsonIfPresent(join(dir, "package-lock.json"))),
-  ];
-  return found.flatMap((files) => (files.ok ? versionMismatches(files.fields, packageVersion) : [files.problem]));
+  const server = readJsonIfPresent(join(dir, "server.json"));
+  const found = [serverFields(server), lockFields(readJsonIfPresent(join(dir, "package-lock.json")))];
+  const versions = found.flatMap((files) =>
+    files.ok ? versionMismatches(files.fields, packageVersion) : [files.problem],
+  );
+  return [...versions, ...descriptionProblems(server)];
 }
 
 /**
