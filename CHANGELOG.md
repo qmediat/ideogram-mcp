@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `server.json`'s description is 95 characters: the MCP Registry refuses one over 100 — it refused the 140 characters
+  of every release published since 2026-10-27, so it still lists 2.0.0. `npm run check:supports` (run by CI on every
+  pull request) fails on a description outside 1–100 characters.
 - Development only: `npm run check:supports` compares `server.json` (`version` and every `packages[].version`) and the
   root of `package-lock.json` (`version`, and `packages[""].version` where the lockfile has that map) with
   `package.json` too, beside the README heading, and prints every mismatch; both files are required. The publish
