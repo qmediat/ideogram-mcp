@@ -1971,6 +1971,7 @@ export const zGenerationResponseDataInnerDiscriminatorMapping3dGenerationFormat 
 
 export const zGenerationResponseDataInner = z.union([
     z.object({
+        asset_id: z.string().nullish(),
         is_image_safe: z.boolean(),
         object_type: z.enum(['image.without-prompt-or-seed']),
         resolution: z.string(),
@@ -1985,8 +1986,9 @@ export const zGenerationResponseDataInner = z.union([
         width: z.int().gte(1)
     }),
     z.object({
+        asset_id: z.string().nullish(),
         is_image_safe: z.boolean(),
-        object_type: z.enum(['image.generation']),
+        object_type: z.enum(['image.generation']).optional(),
         prompt: z.string(),
         resolution: z.string(),
         seed: z.int().gte(0).lte(2147483647),
@@ -2014,6 +2016,7 @@ export const zGenerationResponseDataInner = z.union([
         asset_identifier: zLayerizeAssetIdentifier.optional(),
         base_image_url: z.url().nullish(),
         document: zLayerizeDocument.optional(),
+        html_url: z.url().nullish(),
         image_layers: z.array(zLayerizedImageLayer).optional(),
         is_image_safe: z.boolean(),
         layered_asset_id: z.string().optional(),

@@ -8833,6 +8833,14 @@
           {
             "description": "An image result that does not expose its prompt or seed.",
             "properties": {
+              "asset_id": {
+                "description": "The base64url-encoded identifier of the generated image asset. Present for safe workflow-owned outputs.",
+                "title": "asset_id",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "is_image_safe": {
                 "description": "Whether this image passes safety checks. If false, the url field is empty.",
                 "type": "boolean"
@@ -8862,7 +8870,10 @@
               "resolution",
               "is_image_safe"
             ],
-            "type": "object"
+            "type": "object",
+            "x-unlisted-properties": {
+              "asset_id": "2026-12-24"
+            }
           },
           {
             "description": "SvgGenerationObject variant",
@@ -8910,6 +8921,14 @@
           {
             "description": "A single generated image. Model-agnostic shape returned by the generation polling endpoint.",
             "properties": {
+              "asset_id": {
+                "description": "The base64url-encoded identifier of the generated image asset. Present for safe workflow-owned outputs.",
+                "title": "asset_id",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "is_image_safe": {
                 "description": "Whether this image passes safety checks. If false, the url field will be empty.",
                 "type": "boolean"
@@ -8945,13 +8964,15 @@
               }
             },
             "required": [
-              "object_type",
               "prompt",
               "resolution",
               "is_image_safe",
               "seed"
             ],
-            "type": "object"
+            "type": "object",
+            "x-unlisted-properties": {
+              "asset_id": "2026-12-24"
+            }
           },
           {
             "description": "A single generated video returned by the generation polling endpoint.",
@@ -9076,6 +9097,15 @@
               "document": {
                 "$ref": "#/components/schemas/LayerizeDocument"
               },
+              "html_url": {
+                "description": "Signed link to a self-contained HTML page displaying the editable\ndesign, including curved text, gradients, outlines, and shadows. The\nrenderer, images, and fonts are embedded in the page, so it keeps\nworking offline once downloaded; the link itself expires after 24\nhours. Uploaded `font_candidate_files` are embedded as supplied, so\nredistributing the page is subject to those fonts' licenses. Empty\nwhen the image did not pass safety checks or the page could not be\nbuilt.\n\nThe page exposes one editing API for every text layer, whether it\nis drawn as HTML or on a canvas. Each layer is addressed by its\n`text_blocks[].layer_id`. Scripts in the page can call\n`window.layerize` (`ready`, `getTextLayers()`, `setText(id, text)`,\n`update(id, patch)`, `toJSON()`, `toPNG()`); a parent page that\nembeds it in an iframe sends `postMessage` requests such as\n`{\"type\": \"layerize:set-text\", \"id\": \"text-0\", \"text\": \"Hello\"}`\nand receives `layerize:ready`, `layerize:updated`, and\n`layerize:error` replies. The page is served sandboxed with an\nopaque origin, so it cannot read cookies or storage of the site\nthat embeds it.\n",
+                "format": "uri",
+                "title": "html_url",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "image_layers": {
                 "deprecated": true,
                 "description": "Artwork layers on results created before schema version 1.",
@@ -9141,7 +9171,10 @@
               "is_image_safe",
               "seed"
             ],
-            "type": "object"
+            "type": "object",
+            "x-unlisted-properties": {
+              "html_url": "2026-12-24"
+            }
           },
           {
             "description": "ImageJudgmentResultObject variant",

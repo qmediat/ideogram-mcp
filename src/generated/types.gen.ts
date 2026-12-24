@@ -1345,6 +1345,7 @@ export type GenerationResponse = {
 };
 
 export type GenerationResponseDataInner = {
+    asset_id?: string | null;
     is_image_safe: boolean;
     object_type: 'image.without-prompt-or-seed';
     resolution: string;
@@ -1357,8 +1358,9 @@ export type GenerationResponseDataInner = {
     url: string;
     width: number;
 } | {
+    asset_id?: string | null;
     is_image_safe: boolean;
-    object_type: 'image.generation';
+    object_type?: 'image.generation';
     prompt: string;
     resolution: string;
     seed: number;
@@ -1383,6 +1385,7 @@ export type GenerationResponseDataInner = {
     asset_identifier?: LayerizeAssetIdentifier;
     base_image_url?: string | null;
     document?: LayerizeDocument;
+    html_url?: string | null;
     image_layers?: Array<LayerizedImageLayer>;
     is_image_safe: boolean;
     layered_asset_id?: string;

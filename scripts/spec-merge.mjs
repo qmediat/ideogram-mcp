@@ -9,7 +9,8 @@
 // - kept: an operation of the earlier snapshot no published file lists, whole (its effective security written on it, so
 //   its class does not move); for an operation both describe, a request media type, a request field, a multipart
 //   encoding and a required body the earlier snapshot described and the published file dropped; the fields of every
-//   schema component both name (a response field the code reads). A field the earlier snapshot let a caller omit stays
+//   schema component both name (a response field the code reads), the variants of a discriminated oneOf paired by
+//   the value they name. A field the earlier snapshot let a caller omit stays
 //   optional. What is kept carries UNLISTED_MARK (an operation, a media type) or UNLISTED_PROPERTIES_MARK (a schema's
 //   fields), each with the date of the snapshot that first found it unlisted;
 // - components: what is kept takes the components it references with it; one a published file uses under the same
@@ -214,18 +215,52 @@ function mergeMedia(doc, ctx, body, media, before) {
   if (!same) now.schema = merged;
 }
 
+/** An object schema with the fields only its earlier form describes, or null when it lacks none. */
+function keptObject(ctx, schema, before, label) {
+  if (schema?.properties === undefined) return null;
+  const was = objectView(ctx.earlier, before);
+  const missing = Object.keys(was.properties).filter((field) => schema.properties[field] === undefined);
+  if (missing.length === 0) return null;
+  if (schema.allOf !== undefined) throw new SpecMergeError(`${label}: a schema built with allOf is not merged`);
+  return withKeptFields(ctx, schema, was, missing);
+}
+
+/** The value a variant of a discriminated `oneOf` names in the discriminator's property. */
+function variantValue(spec, variant, property) {
+  const values = resolveSchema(spec, resolveSchema(spec, variant)?.properties?.[property])?.enum;
+  return Array.isArray(values) && values.length === 1 ? values[0] : undefined;
+}
+
+/** A discriminated `oneOf` both describe: each published variant paired with the earlier one that names the same
+ * discriminator value (the generation lookup's image, video, design entries), its kept fields added. */
+function keepVariantFields(doc, ctx, name, schema, before) {
+  const property = schema.discriminator?.propertyName;
+  if (property === undefined || !Array.isArray(schema.oneOf) || !Array.isArray(before.oneOf)) return;
+  const named = before.oneOf.map((v) => [variantValue(ctx.earlier, v, property), v]);
+  const earlier = new Map(named.filter(([value]) => value !== undefined)); // a variant naming no single value pairs with none
+  schema.oneOf = schema.oneOf.map((variant) => {
+    const value = variantValue(doc, variant, property);
+    const was = value === undefined ? undefined : earlier.get(value);
+    const target = refTarget(variant.$ref);
+    const label = `components/schemas/${name} (${variantValue(doc, variant, property)})`;
+    const merged = was === undefined ? null : keptObject(ctx, resolveSchema(doc, variant), was, label);
+    if (merged === null) return variant;
+    if (target === null) return merged;
+    doc.components[target[0]][target[1]] = merged;
+    return variant;
+  });
+}
+
 /** For every schema component both the earlier snapshot and a published file name: the fields only the earlier one
- * describes (a response the code reads, a JSON request body), as in a request body. */
+ * describes (a response the code reads, a JSON request body), as in a request body; a discriminated `oneOf` per
+ * variant. */
 function keepComponentFields(doc, ctx) {
   for (const [name, schema] of Object.entries(doc.components.schemas ?? {})) {
     const before = ctx.earlier.components?.schemas?.[name];
-    if (before === undefined || schema.properties === undefined) continue;
-    const was = objectView(ctx.earlier, before);
-    const missing = Object.keys(was.properties).filter((field) => schema.properties[field] === undefined);
-    if (missing.length === 0) continue;
-    if (schema.allOf !== undefined)
-      throw new SpecMergeError(`components/schemas/${name}: a schema built with allOf is not merged`);
-    doc.components.schemas[name] = withKeptFields(ctx, schema, was, missing);
+    if (before === undefined) continue;
+    keepVariantFields(doc, ctx, name, schema, before);
+    const merged = keptObject(ctx, schema, before, `components/schemas/${name}`);
+    if (merged !== null) doc.components.schemas[name] = merged;
   }
 }
 
