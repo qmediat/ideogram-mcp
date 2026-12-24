@@ -1,6 +1,8 @@
 # ADR-0001: The OpenAPI snapshot is the source of truth
 
-Status: accepted · Date: 2026-10-07 · Design note: [`docs/DESIGN-ideogram-v2.md`](../DESIGN-ideogram-v2.md)
+Status: accepted, amended by [ADR-0002](./0002-two-published-files-and-the-unlisted-operations.md) (2026-12-24: two
+published files merged, the operations they no longer list kept) · Date: 2026-10-07 · Design note:
+[`docs/DESIGN-ideogram-v2.md`](../DESIGN-ideogram-v2.md)
 
 ## Context
 
@@ -13,7 +15,8 @@ OpenAPI 3.0 specification (`https://api.ideogram.ai/openapi.json`: 200 operation
 ## Decision
 
 1. A normalized copy of the specification is committed (`spec/openapi.json`, keys sorted; `spec/SNAPSHOT` records
-   the date, the source URL and the raw file's sha256). The build reads only the snapshot; it never needs the network.
+   the date, the source URL and the raw file's sha256 — since ADR-0002 each published file's URL, date and hashes,
+   merged with what the earlier snapshot kept). The build reads only the snapshot; it never needs the network.
 2. Everything a fact of the specification can tell is generated from it, never written by hand: the TypeScript types
    and zod schemas (`src/generated/`, `@hey-api/openapi-ts` with the typescript and zod plugins, no client plugin), the
    operation facts table, the model registry, the curated tools' per-model fields, `docs/API-REFERENCE.md`. The
@@ -34,7 +37,7 @@ OpenAPI 3.0 specification (`https://api.ideogram.ai/openapi.json`: 200 operation
 - The generator needs the TypeScript 6 compiler API, which TypeScript 7 (this package's compiler) does not ship: it
   runs from its own pinned toolchain in `scripts/spec-gen/` (`npm ci --prefix scripts/spec-gen`). The generator and
   the drift check load `openapi-ts.config.ts` and `src/spec/classify.ts` with Node's type stripping (Node ≥ 22.18).
-- The generated code costs bytes (438 932 bytes committed, budget 600 KiB) and the advertised schemas cost context (62.9 KB
+- The generated code costs bytes (438 932 bytes committed, budget 600 KiB; 738 912 and 800 KiB since ADR-0002) and the advertised schemas cost context (62.9 KB
   of tools/list, budget 64 KB), both measured by the build and the tests.
 - When the specification is wrong, the overlay or the tests say so; a 2xx body the generated schema rejects is a
   ContractMismatch outcome, never a silent success.

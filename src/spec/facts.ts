@@ -33,6 +33,8 @@ export interface SpecOperationFacts {
   readonly security: readonly SecurityRequirement[] | null;
   readonly summary: string;
   readonly deprecated: boolean;
+  /** The date of the snapshot that first found no published file listing the operation; null when one lists it. */
+  readonly unlistedSince: string | null;
   readonly bodies: readonly BodyMedia[];
   readonly requiredBody: boolean;
   /** The request body's component: the multipart one when the operation takes multipart, else the JSON one. */

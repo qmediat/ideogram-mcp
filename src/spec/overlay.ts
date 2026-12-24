@@ -165,6 +165,12 @@ function regionAllowed(text: string): boolean {
   return width * height <= REGION_MAX_PIXELS;
 }
 
+const VIDEO_REFERENCES: readonly string[] = [
+  "reference_images",
+  "reference_image_asset_identifiers",
+  "reference_video_asset_identifiers",
+];
+
 const STYLE_REFERENCES: readonly string[] = [
   "style_codes",
   "style_reference_images",
@@ -176,6 +182,11 @@ export const CONSTRAINTS: readonly Constraint[] = [
   {
     id: "resolution-or-aspect-ratio",
     operations: new Set([
+      "imagesGenerate_post_generate_image_v2_seedream55",
+      "imagesRemix_post_remix_image_v2_ideogram_v2",
+      "imagesRemix_post_remix_image_v2_ideogram_v2_a",
+      "post_generate_design_v3",
+      "post_generate_graphic_v3",
       "post_generate_image_v2_ideogram_v2",
       "post_generate_image_v2_ideogram_v2_a",
       "post_generate_image_v2_ideogram_v3",
@@ -186,8 +197,6 @@ export const CONSTRAINTS: readonly Constraint[] = [
       "post_remix_image_v2_ideogram_v3",
       "post_remix_image_v2_ideogram_v3_character",
       "post_remix_image_v2_ideogram_v3_custom_model",
-      "post_generate_design_v3",
-      "post_generate_graphic_v3",
       "post_v1_edit_image",
     ]),
     anchor: { field: "aspect_ratio", phrase: /Cannot be combined with `?resolution`?/ },
@@ -197,15 +206,17 @@ export const CONSTRAINTS: readonly Constraint[] = [
   {
     id: "image-or-asset",
     operations: new Set([
+      "imagesRemix_post_remix_image_v2_ideogram45",
+      "imagesRemix_post_remix_image_v2_ideogram46",
+      "post_colorways",
+      "post_material_swap",
       "post_precise_edit_image_v2_ideogram45",
-      "post_tool_remix",
       "post_remix_image_v2_ideogram_v3",
       "post_remix_image_v2_ideogram_v3_character",
       "post_remix_image_v2_ideogram_v3_custom_model",
       "post_remix_image_v2_ideogram_v4",
-      "post_colorways",
-      "post_material_swap",
       "post_text_layerizer",
+      "post_tool_remix",
     ]),
     anchor: {
       field: "image_asset_identifier",
@@ -296,7 +307,11 @@ export const CONSTRAINTS: readonly Constraint[] = [
   },
   {
     id: "mask-leaves-three-references",
-    operations: new Set(["post_precise_edit_image_v2_ideogram45"]),
+    operations: new Set([
+      "imagesPreciseEdit_post_precise_edit_image_v2_auto",
+      "imagesPreciseEdit_post_precise_edit_image_v2_ideogram46",
+      "post_precise_edit_image_v2_ideogram45",
+    ]),
     anchor: { field: "reference_images", phrase: /A request with a `?mask`? can include at most three/ },
     text: "with a mask, reference_images takes at most three files",
     violated: (f) => given(f, "mask") && Array.isArray(f.reference_images) && f.reference_images.length > 3,
@@ -412,24 +427,48 @@ export const CONSTRAINTS: readonly Constraint[] = [
   {
     // Stated by the API at run time ("Provide at least one reference image or reference video", measured by the live
     // dry run of 2026-10-10) and by the reference_audios prose of every reference-to-video operation (Seedance:
-    // "Requires at least one reference image", MiniMax: "Requires a reference image or video").
+    // "Requires at least one reference image", MiniMax: "Requires a reference image or video"), whose body says it is
+    // one (the one-operation models state the same audio prose and take a prompt alone: audio-needs-a-reference).
     id: "reference-video-needs-a-reference",
     operations: new Set([
       "post_generate_video_seed_dance25_reference_to_video",
       "post_generate_video_seed_dance2_reference_to_video",
       "post_edit_video_minimax_h3_reference_to_video",
     ]),
-    anchor: { field: "reference_audios", phrase: /Requires (at least one|a) reference image/ },
+    anchor: {
+      field: "reference_audios",
+      phrase: /Requires (at least one|a) reference image[\s\S]*Request body for .*reference-to-video/,
+    },
     text: "a reference-to-video model needs at least one reference image or video: reference_images, reference_image_asset_identifiers or reference_video_asset_identifiers",
-    violated: (f) =>
-      !anyGiven(f, ["reference_images", "reference_image_asset_identifiers", "reference_video_asset_identifiers"]),
+    violated: (f) => !anyGiven(f, VIDEO_REFERENCES),
+  },
+  {
+    // A one-operation video model takes a prompt alone; its audio references need a reference image or video beside them.
+    id: "audio-needs-a-reference",
+    operations: new Set([
+      "autoModel_post_generate_video_auto",
+      "post_edit_video_minimax_h3_reference_to_video",
+      "post_generate_video_seed_dance25_reference_to_video",
+      "post_generate_video_seed_dance2_reference_to_video",
+      "videoGenerate_post_generate_video_minimax_h3",
+      "videoGenerate_post_generate_video_seed_dance2",
+      "videoGenerate_post_generate_video_seed_dance25",
+    ]),
+    anchor: { field: "reference_audios", phrase: /Requires (at least one|a) reference image/ },
+    text: "reference_audios needs at least one reference image or video beside it: reference_images, reference_image_asset_identifiers or reference_video_asset_identifiers",
+    violated: (f) => given(f, "reference_audios") && !anyGiven(f, VIDEO_REFERENCES),
   },
   {
     id: "reference-images-or-assets",
     operations: new Set([
+      "autoModel_post_generate_video_auto",
+      "post_edit_video_minimax_h3_reference_to_video",
       "post_generate_video_seed_dance25_reference_to_video",
       "post_generate_video_seed_dance2_reference_to_video",
-      "post_edit_video_minimax_h3_reference_to_video",
+      "videoGenerate_post_generate_video_happy_wan",
+      "videoGenerate_post_generate_video_minimax_h3",
+      "videoGenerate_post_generate_video_seed_dance2",
+      "videoGenerate_post_generate_video_seed_dance25",
     ]),
     anchor: { field: "reference_image_asset_identifiers", phrase: /Cannot be combined with `reference_images`/ },
     text: "reference_images and reference_image_asset_identifiers cannot be combined; give one",
@@ -437,7 +476,10 @@ export const CONSTRAINTS: readonly Constraint[] = [
   },
   {
     id: "minimax-references-at-most-12",
-    operations: new Set(["post_edit_video_minimax_h3_reference_to_video"]),
+    operations: new Set([
+      "post_edit_video_minimax_h3_reference_to_video",
+      "videoGenerate_post_generate_video_minimax_h3",
+    ]),
     anchor: { field: "reference_audios", phrase: /At most 12 references across images, videos, and audio/ },
     text: "MiniMax takes at most 12 references across reference_images (or reference_image_asset_identifiers), reference_video_asset_identifiers and reference_audios",
     violated: (f) =>
@@ -553,10 +595,18 @@ export const CONSTRAINTS: readonly Constraint[] = [
     // The start frame is one of a file and an asset ("in place of uploading `image`"), as remix's image-or-asset rule.
     id: "video-image-or-asset",
     operations: new Set([
+      "autoModel_post_generate_video_auto",
       "post_generate_video_kling_v3_standard_image_to_video",
       "post_generate_video_minimax_h3_image_to_video",
       "post_generate_video_seed_dance25_image_to_video",
       "post_generate_video_seed_dance2_image_to_video",
+      "videoGenerate_post_generate_video_happy_wan",
+      "videoGenerate_post_generate_video_kling3_standard",
+      "videoGenerate_post_generate_video_kling45_preview",
+      "videoGenerate_post_generate_video_minimax_h3",
+      "videoGenerate_post_generate_video_muse_video2",
+      "videoGenerate_post_generate_video_seed_dance2",
+      "videoGenerate_post_generate_video_seed_dance25",
     ]),
     anchor: { field: "image_asset_identifier", phrase: /in place of uploading `image`/ },
     text: "image and image_asset_identifier are alternatives; give one",
@@ -566,10 +616,15 @@ export const CONSTRAINTS: readonly Constraint[] = [
     // The end frame likewise: the asset is "an optional final frame, as a reference to an image already stored".
     id: "video-end-image-or-asset",
     operations: new Set([
+      "autoModel_post_generate_video_auto",
       "post_generate_video_kling_v3_standard_image_to_video",
       "post_generate_video_minimax_h3_image_to_video",
       "post_generate_video_seed_dance25_image_to_video",
       "post_generate_video_seed_dance2_image_to_video",
+      "videoGenerate_post_generate_video_kling3_standard",
+      "videoGenerate_post_generate_video_minimax_h3",
+      "videoGenerate_post_generate_video_seed_dance2",
+      "videoGenerate_post_generate_video_seed_dance25",
     ]),
     anchor: {
       field: "end_image_asset_identifier",
@@ -580,7 +635,7 @@ export const CONSTRAINTS: readonly Constraint[] = [
   },
   {
     id: "source-size-needs-images",
-    operations: new Set(["post_generate_image_v2_ideogram45"]),
+    operations: new Set(["imagesGenerate_post_generate_image_v2_ideogram46", "post_generate_image_v2_ideogram45"]),
     anchor: { field: "size", phrase: /"source" is rejected/ },
     text: 'size "source" needs source images (images or image_asset_identifiers)',
     violated: (f) => f.size === "source" && !anyGiven(f, ["images", "image_asset_identifiers"]),

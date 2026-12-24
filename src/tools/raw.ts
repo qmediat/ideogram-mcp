@@ -144,6 +144,27 @@ async function buildRawRequest(op: Operation, args: RawArgs, remote: RemoteFetch
   };
 }
 
+/** The answer with the standing notes as its last lines (`outcomeResult`'s own notes are the 1.x mappings). */
+function withNotes(result: CallToolResult, notes: readonly string[]): CallToolResult {
+  if (notes.length === 0) return result;
+  const [first, ...rest] = result.content;
+  const lines = notes.join("\n");
+  if (first?.type !== "text") return { ...result, content: [{ type: "text", text: lines }, ...result.content] };
+  return { ...result, content: [{ ...first, text: `${first.text}\n${lines}` }, ...rest] };
+}
+
+/** What the caller is told beside the answer about where the operation stands: undocumented, or no longer published. */
+function standingNotes(op: Operation): string[] {
+  const notes: string[] = [];
+  if (op.class === "spec_only")
+    notes.push(`${op.id} is undocumented (spec_only): its behaviour may change without notice`);
+  if (op.listing === "unlisted")
+    notes.push(
+      `${op.id} is not in Ideogram's published specification since ${op.facts.unlistedSince}; the API still served it then, and it may be withdrawn without notice`,
+    );
+  return notes;
+}
+
 async function runRaw(ctx: ToolContext, input: ToolArguments): Promise<CallToolResult> {
   const parsed = RawInput.safeParse(input);
   if (!parsed.success) return textResult(`ideogram_api: ${issueText(parsed.error)}`, true);
@@ -153,17 +174,16 @@ async function runRaw(ctx: ToolContext, input: ToolArguments): Promise<CallToolR
   const refusal = rawRefusal(op, args.allow_undocumented === true);
   if (refusal !== null) return textResult(refusal, true);
   const req = await buildRawRequest(op, args, ctx.remote);
-  const notes =
-    op.class === "spec_only" ? [`${op.id} is undocumented (spec_only): its behaviour may change without notice`] : [];
+  const notes = standingNotes(op);
   if (args.dry_run === true) {
     const priced = await quote(ctx.client, req, ctx.budget);
-    if (priced.kind !== "quote") return outcomeResult(ctx, priced, notes);
+    if (priced.kind !== "quote") return withNotes(await outcomeResult(ctx, priced, []), notes);
     return textResult([quoteText(priced.quote), ...notes].join("\n"));
   }
   if (answersWithFile(op)) return fileAnswer("ideogram_api", ctx, req, args.inline_images === true, notes); // the answer IS the file (snap mask's PNG), through the raw call too
   const run = await executeTold(ctx, req, args.wait_s ?? WAIT_DEFAULT_S);
-  if (run.kind === "result") return run.result;
-  return outcomeResult(ctx, run.outcome, notes, { inlineImages: args.inline_images === true });
+  if (run.kind === "result") return withNotes(run.result, notes);
+  return withNotes(await outcomeResult(ctx, run.outcome, [], { inlineImages: args.inline_images === true }), notes);
 }
 
 export const RAW_TOOL: ToolDefinition = {

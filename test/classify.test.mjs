@@ -9,12 +9,12 @@ const { SPEC_OPERATIONS, SPEC_DOCUMENT_SECURITY } = await import("../dist/genera
 const classOf = (op) => classify(op, SPEC_DOCUMENT_SECURITY);
 const keysOf = (cls) => SPEC_OPERATIONS.filter((op) => classOf(op) === cls).map(operationKey);
 
-test("the snapshot's 200 operations fall into the six classes with the counts the rule gives", () => {
-  assert.equal(SPEC_OPERATIONS.length, 200);
+test("the snapshot's 248 operations fall into the six classes with the counts the rule gives", () => {
+  assert.equal(SPEC_OPERATIONS.length, 248);
   const counts = Object.fromEntries(OPERATION_CLASSES.map((cls) => [cls, keysOf(cls).length]));
   assert.deepEqual(counts, {
-    documented: 66,
-    spec_only: 20,
+    documented: 115,
+    spec_only: 19,
     v1_only: 41,
     legacy: 32,
     internal: 9,

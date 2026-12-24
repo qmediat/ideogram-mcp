@@ -7,10 +7,10 @@
  *            operations the four training tools cover (v1-only: the index keeps training on v1), the three video
  *            families (text, image, reference to video), the twelve single-operation tools (the documented commercial
  *            tools and the v1 utilities)
- *   raw      every other /v2/image operation, every spec_only or v1_only operation of a curated family (the v1 model
- *            variants, the webhook JWKS), the one training operation no tool covers (train_dataset_model), the video
- *            edit, every tool and workflow operation no tool wraps (spec_only and customer-specific: behind
- *            `allow_undocumented`)
+ *   raw      every other /v2/image operation (segment among them), every spec_only or v1_only operation of a curated
+ *            family (the v1 model variants, the webhook JWKS), the one training operation no tool covers
+ *            (train_dataset_model), the video edit, every tool and workflow operation no tool wraps (spec_only and
+ *            customer-specific: behind `allow_undocumented`), the families RAW_FAMILIES names
  *   planned  nothing: every exposable operation is curated or raw
  *
  * Classes legacy, internal and bearer_only are never supported.
@@ -68,8 +68,20 @@ export const CURATED_OPERATIONS_OUTSIDE_FAMILIES: ReadonlySet<string> = new Set(
 
 /** Families served through `ideogram_api` in full, whatever the class of their operations (the training family is
  * v1-only; the tool and workflow families hold the spec-only and customer-specific operations — skechers, swan,
- * sole-swap, the workflows — that no curated tool wraps). */
-export const RAW_FAMILIES: ReadonlySet<Family> = new Set<Family>(["training", "video_edit", "tool", "workflow"]);
+ * sole-swap, the workflows — that no curated tool wraps; the families of the snapshot of 2026-12-24 no curated tool
+ * wraps yet: text layerize, the layerized design's HTML, the one-operation video models, video upscale, SVG, 3D). */
+export const RAW_FAMILIES: ReadonlySet<Family> = new Set<Family>([
+  "training",
+  "video_edit",
+  "tool",
+  "workflow",
+  "layerize_text",
+  "design_html",
+  "video_generate",
+  "video_upscale",
+  "svg",
+  "three_d",
+]);
 
 export function supportOf(op: Operation): SupportStatus {
   if (!isExposable(op)) return "unsupported";

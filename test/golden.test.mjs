@@ -1,9 +1,8 @@
 // The golden scenario: one MCP session against the real server (createServer, driven by the SDK's own Client over its
-// in-memory transport) on the fake API, every API answer the provider's own response example from spec/openapi.json.
-// The whole transcript — each MCP request, every API request it caused with its body, the answer used, the MCP
-// response and the files written — is compared with test/golden/session.approved.txt. The steps are data
-// (test/golden/scenario.json). Approve a reviewed change: npm run build && node --test --test-update-snapshots
-// test/golden.test.mjs
+// in-memory transport) on the fake API, every API answer a provider example (spec/openapi.json, or recorded). The whole
+// transcript — each MCP request, every API request it caused with its body, the answer used, the MCP response and the
+// files written — is compared with test/golden/session.approved.txt. The steps are data (test/golden/scenario.json).
+// Approve a reviewed change: npm run build && node --test --test-update-snapshots test/golden.test.mjs
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -22,7 +21,7 @@ const SPEC = read("../spec/openapi.json");
 const SCENARIO = read("./golden/scenario.json");
 const { version: VERSION } = read("../package.json");
 const APPROVED = fileURLToPath(new URL("./golden/session.approved.txt", import.meta.url));
-const TOOLS_LIST_LIMIT = 136 * 1024; // the schema budget of docs/DESIGN-ideogram-v2.md section 5
+const TOOLS_LIST_LIMIT = 144 * 1024; // the schema budget of docs/DESIGN-ideogram-v2.md section 5
 const BYTES = {
   png: { data: PNG, type: "image/png" },
   ...Object.fromEntries(

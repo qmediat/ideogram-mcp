@@ -1,10 +1,19 @@
 {
-  "about": "One MCP session in the order a client uses the server. Each call step lists the API answers in the order its requests arrive: `example` is the provider's own response example from spec/openapi.json (components.schemas.<name>.example), `recorded` an answer below (the operation has no example in the specification), `bytes` a downloaded file. `<in>` in an argument is the scenario's input directory. A fixed defect becomes one more step here, its lines in session.approved.txt.",
+  "about": "One MCP session in the order a client uses the server. Each call step lists the API answers in the order its requests arrive: `example` is the provider's own response example from spec/openapi.json (components.schemas.<name>.example), `recorded` an answer below (named by its schema: the provider's example of the snapshot of 2026-10-07, which the published files of 2026-12-24 no longer carry; or a named answer where the specification has no example), `bytes` a downloaded file. `<in>` in an argument is the scenario's input directory. A fixed defect becomes one more step here, its lines in session.approved.txt.",
   "inputs": { "photo.png": "png" },
   "bytes": {
     "mp4": { "hex": "0000001c667479706973366d", "type": "video/mp4" }
   },
   "recorded": {
+    "GenerateImageIdeogramV3Response": {"data":[{"is_image_safe":true,"prompt":"prompt","resolution":"1024x1024","seed":12345,"url":"https://openapi-generator.tech"},{"is_image_safe":true,"prompt":"prompt","resolution":"1024x1024","seed":12345,"url":"https://openapi-generator.tech"}],"generation_id":"generation_id","seed":12345},
+    "GenerateVideoSeedDance25Response": {"created":"2000-01-23T04:56:07+00:00","generation_id":"generation_id"},
+    "GetAccountUsageResponse": {"buckets":[{"end_time":"2000-01-23T04:56:07+00:00","line_items":[{"api_key":{"id":"JRPVD7jWR1aTBYiJ0UFVOg","label":"Live production environment","redacted_key":"ATG5•••••••••••••"},"billed_units":{"quantity":"2100","unit":"image","unit_price":"0.04"},"cost_total":"84.00","currency_code":"USD","description":"Ideogram v4 Generation","dimensions":{"key":"dimensions"},"endpoint":"/v2/image/generate/ideogram-4","product":"ideogram_v4_generation","source":"api","user_email":"user_email"},{"api_key":{"id":"JRPVD7jWR1aTBYiJ0UFVOg","label":"Live production environment","redacted_key":"ATG5•••••••••••••"},"billed_units":{"quantity":"2100","unit":"image","unit_price":"0.04"},"cost_total":"84.00","currency_code":"USD","description":"Ideogram v4 Generation","dimensions":{"key":"dimensions"},"endpoint":"/v2/image/generate/ideogram-4","product":"ideogram_v4_generation","source":"api","user_email":"user_email"}],"start_time":"2000-01-23T04:56:07+00:00"},{"end_time":"2000-01-23T04:56:07+00:00","line_items":[{"api_key":{"id":"JRPVD7jWR1aTBYiJ0UFVOg","label":"Live production environment","redacted_key":"ATG5•••••••••••••"},"billed_units":{"quantity":"2100","unit":"image","unit_price":"0.04"},"cost_total":"84.00","currency_code":"USD","description":"Ideogram v4 Generation","dimensions":{"key":"dimensions"},"endpoint":"/v2/image/generate/ideogram-4","product":"ideogram_v4_generation","source":"api","user_email":"user_email"},{"api_key":{"id":"JRPVD7jWR1aTBYiJ0UFVOg","label":"Live production environment","redacted_key":"ATG5•••••••••••••"},"billed_units":{"quantity":"2100","unit":"image","unit_price":"0.04"},"cost_total":"84.00","currency_code":"USD","description":"Ideogram v4 Generation","dimensions":{"key":"dimensions"},"endpoint":"/v2/image/generate/ideogram-4","product":"ideogram_v4_generation","source":"api","user_email":"user_email"}],"start_time":"2000-01-23T04:56:07+00:00"}]},
+    "ListModelsResponse": {"models":[{"creation_time":"2000-01-23T04:56:07+00:00","custom_model_uri":"model/my-custom-model/version/1","dataset_id":"dataset_id","is_available_for_generation":true,"is_owned":true,"last_update_time":"2000-01-23T04:56:07+00:00","model_id":"model_id","name":"name","status":null,"training_runs":[{"creation_time":"2000-01-23T04:56:07+00:00","ema":5.962133916683182,"last_update_time":"2000-01-23T04:56:07+00:00","learning_rate":5.637376656633329,"lora_rank":6,"num_chips":1,"status":null,"training_run_id":"training_run_id","training_steps":0},{"creation_time":"2000-01-23T04:56:07+00:00","ema":5.962133916683182,"last_update_time":"2000-01-23T04:56:07+00:00","learning_rate":5.637376656633329,"lora_rank":6,"num_chips":1,"status":null,"training_run_id":"training_run_id","training_steps":0}]},{"creation_time":"2000-01-23T04:56:07+00:00","custom_model_uri":"model/my-custom-model/version/1","dataset_id":"dataset_id","is_available_for_generation":true,"is_owned":true,"last_update_time":"2000-01-23T04:56:07+00:00","model_id":"model_id","name":"name","status":null,"training_runs":[{"creation_time":"2000-01-23T04:56:07+00:00","ema":5.962133916683182,"last_update_time":"2000-01-23T04:56:07+00:00","learning_rate":5.637376656633329,"lora_rank":6,"num_chips":1,"status":null,"training_run_id":"training_run_id","training_steps":0},{"creation_time":"2000-01-23T04:56:07+00:00","ema":5.962133916683182,"last_update_time":"2000-01-23T04:56:07+00:00","learning_rate":5.637376656633329,"lora_rank":6,"num_chips":1,"status":null,"training_run_id":"training_run_id","training_steps":0}]}]},
+    "GhostMannequinResponse": {"generation_id":"generation_id"},
+    "GenerationResponse": {"created":"2000-01-23T04:56:07+00:00","data":[{"is_image_safe":true,"prompt":"prompt","resolution":"2048x2048","seed":12345,"url":"https://ideogram.ai/api/images/ephemeral/xtdZiqPwRxqY1Y7NExFmzB.png?exp=1743867804&sig=e13e12677633f646d8531a153d20e2d3698dca9ee7661ee5ba4f3b64e7ec3f89"}],"generation_id":"bzue-VZtSlSMAneIbfCo2A","response_type":"url","status":"completed"},
+    "MagicPromptV4Response": {"aspect_ratio":"1x1","json_prompt":{"compositional_deconstruction":{"background":"A dim room with a bright window casting warm light.","elements":[{"desc":"ginger cat with green eyes sitting upright on a vintage wooden chair","type":"obj"}]},"high_level_description":"A photorealistic ginger cat perched on a vintage wooden chair by a sunlit window.","style_description":{"aesthetics":"warm, cozy, nostalgic","lighting":"soft natural window light","medium":"photograph"}}},
+    "GenerationErrorResponse": {"error":"error","max_inflight_requests":8,"reject_reason":null,"task_completion_speed":"fast"},
+    "InpaintImageIdeogramV3Response": {"data":[{"is_image_safe":true,"prompt":"prompt","resolution":"1024x1024","seed":12345,"url":"https://openapi-generator.tech"},{"is_image_safe":true,"prompt":"prompt","resolution":"1024x1024","seed":12345,"url":"https://openapi-generator.tech"}],"generation_id":"generation_id","height":6,"seed":12345,"width":0},
     "priceQuote": {
       "object": "price_quote",
       "billing_identifier": "ideogram-3-turbo",
@@ -38,7 +47,7 @@
       "title": "a curated family tool answered synchronously: private sent as true, both images saved",
       "tool": "ideogram_generate",
       "arguments": { "prompt": "a red door", "num_images": 2 },
-      "answers": [{ "example": "GenerateImageIdeogramV3Response" }, { "bytes": "png" }, { "bytes": "png" }]
+      "answers": [{ "recorded": "GenerateImageIdeogramV3Response" }, { "bytes": "png" }, { "bytes": "png" }]
     },
     {
       "step": "call",
@@ -52,7 +61,7 @@
       "title": "an async video job: submitted, its id returned at acceptance",
       "tool": "ideogram_video_text",
       "arguments": { "prompt": "a sunrise", "duration": 5, "wait_s": 0 },
-      "answers": [{ "example": "GenerateVideoSeedDance25Response" }]
+      "answers": [{ "recorded": "GenerateVideoSeedDance25Response" }]
     },
     {
       "step": "call",
@@ -77,28 +86,28 @@
         "end_time": "2026-10-08T00:00:00Z",
         "sources": ["api", "app"]
       },
-      "answers": [{ "example": "GetAccountUsageResponse" }]
+      "answers": [{ "recorded": "GetAccountUsageResponse" }]
     },
     {
       "step": "call",
       "title": "a training-class read: the custom models",
       "tool": "ideogram_models",
       "arguments": {},
-      "answers": [{ "example": "ListModelsResponse" }]
+      "answers": [{ "recorded": "ListModelsResponse" }]
     },
     {
       "step": "call",
       "title": "a commercial tool with a file input: multipart, then the job polled and its image saved",
       "tool": "ideogram_ghost_mannequin",
       "arguments": { "front_image": "<in>/photo.png", "view": "front" },
-      "answers": [{ "example": "GhostMannequinResponse" }, { "example": "GenerationResponse" }, { "bytes": "png" }]
+      "answers": [{ "recorded": "GhostMannequinResponse" }, { "recorded": "GenerationResponse" }, { "bytes": "png" }]
     },
     {
       "step": "call",
       "title": "a v1 utility: the magic prompt's JSON prompt",
       "tool": "ideogram_magic_prompt",
       "arguments": { "text_prompt": "a ginger cat by a window" },
-      "answers": [{ "example": "MagicPromptV4Response" }]
+      "answers": [{ "recorded": "MagicPromptV4Response" }]
     },
     {
       "step": "call",
@@ -141,8 +150,8 @@
       "tool": "ideogram_inpaint",
       "arguments": { "image": "<in>/photo.png", "mask": "<in>/photo.png", "prompt": "a blue door" },
       "answers": [
-        { "status": 429, "headers": { "retry-after": "1" }, "example": "GenerationErrorResponse" },
-        { "example": "InpaintImageIdeogramV3Response" },
+        { "status": 429, "headers": { "retry-after": "1" }, "recorded": "GenerationErrorResponse" },
+        { "recorded": "InpaintImageIdeogramV3Response" },
         { "bytes": "png" },
         { "bytes": "png" }
       ]

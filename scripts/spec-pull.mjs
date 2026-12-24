@@ -1,119 +1,150 @@
 #!/usr/bin/env node
-// Compares the live specification with the committed snapshot, on the operations this server may expose (classes
-// documented, spec_only, v1_only — src/spec/classify.ts): an operation added, removed, or changed in itself or in any
-// schema it references. Prints the list as Markdown.
-//   node scripts/spec-pull.mjs                 fetch https://api.ideogram.ai/openapi.json
-//   node scripts/spec-pull.mjs --from <file>   read a downloaded copy instead
-//   ... --write                                when it differs, also replace spec/openapi.json and spec/SNAPSHOT
-// Exit 0: no drift. Exit 1: drift (the list is on stdout). Exit 2: the specification could not be read.
+// Merges the files Ideogram publishes (SPEC_SOURCES in scripts/spec-lib.mjs) with the committed snapshot, as
+// spec-import does, and compares the result with the snapshot on the operations this server may expose (classes
+// documented, spec_only, v1_only — src/spec/classify.ts): an operation added, removed, no longer published (kept,
+// unlisted), published again, or changed in itself or in any schema it references. Prints the list as Markdown.
+//   node scripts/spec-pull.mjs                                       fetch both published files
+//   node scripts/spec-pull.mjs --from v1=<file> --from v2=<file>     read downloaded copies instead
+//   ... --probe   ask every operation the published files do not list, without a key: one that answers 404 is
+//                 removed, any other answer keeps it, one that cannot be asked is kept and counted (docs/adr/0002)
+//   ... --write   when it differs, also replace spec/openapi.json and spec/SNAPSHOT
+// Exit 0: no drift. Exit 1: drift (the list is on stdout). Exit 2: a published file could not be read or merged.
 // The build never depends on this: the weekly workflow opens or updates one issue with the list.
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
+import { UNLISTED_MARK } from "../src/spec/classify.ts";
 import {
-  formatSnapshot,
+  componentOf,
   normalizeSpec,
   operationMap,
   readSnapshot,
+  referencedComponents,
   sha256,
-  SNAPSHOT_PATH,
   SPEC_PATH,
-  SPEC_SOURCE_URL,
+  SPEC_SOURCES,
 } from "./spec-lib.mjs";
+import { keptKeys, unlistedOperations } from "./spec-merge.mjs";
+import { correctionLines, mergedSnapshot, sourceFiles, writeSnapshot } from "./spec-import.mjs";
 import { exposedOperationKeys, SCHEMAS_KEPT } from "../openapi-ts.config.ts";
 
 const FETCH_TIMEOUT_MS = 60_000;
+const PROBE_TIMEOUT_MS = 15_000;
+/** The API the operations run on (the published files' `servers`). */
+const API_ORIGIN = "https://api.ideogram.ai";
 
-async function readLive(from) {
-  if (from) return readFileSync(from, "utf8");
-  const response = await fetch(SPEC_SOURCE_URL, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
-  if (!response.ok) throw new Error(`${SPEC_SOURCE_URL} answered ${response.status}`);
+async function fetchText(url) {
+  const response = await fetch(url, { signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) });
+  if (!response.ok) throw new Error(`${url} answered ${response.status}`);
   return response.text();
 }
 
-/** Every component `value` references, transitively, as "kind/name" (schemas, parameters, responses, …). */
-function referencedComponents(spec, value, seen = new Set()) {
-  const visit = (node) => {
-    if (Array.isArray(node)) return node.forEach(visit);
-    if (node === null || typeof node !== "object") return;
-    const m = typeof node.$ref === "string" ? /^#\/components\/([^/]+)\/(.+)$/.exec(node.$ref) : null;
-    if (m !== null && !seen.has(`${m[1]}/${m[2]}`)) {
-      seen.add(`${m[1]}/${m[2]}`);
-      visit(spec.components?.[m[1]]?.[m[2]]);
-    }
-    for (const child of Object.values(node)) visit(child);
-  };
-  visit(value);
-  return seen;
+/** The raw text of each published file, in SPEC_SOURCES order: the named copies, or fetched. */
+async function readPublished(args) {
+  const named = args.flatMap((arg, i) => (args[i - 1] === "--from" ? [arg] : []));
+  if (named.length === 0) return Promise.all(SPEC_SOURCES.map((source) => fetchText(source.url)));
+  const files = sourceFiles(named);
+  return SPEC_SOURCES.map((source) => readFileSync(files.get(source.name), "utf8"));
 }
 
-const componentOf = (spec, key) => spec.components?.[key.split("/")[0]]?.[key.slice(key.indexOf("/") + 1)];
+/** Asks each operation without a key (no body, no credentials: nothing can run or bill). */
+async function probe(keys) {
+  const gone = new Set();
+  let unobserved = 0;
+  for (const key of keys) {
+    const [method, path] = [key.slice(0, key.indexOf(" ")), key.slice(key.indexOf(" ") + 1)];
+    try {
+      const url = `${API_ORIGIN}${path.replace(/\{[^}]+\}/g, "probe")}`;
+      const response = await fetch(url, { method, redirect: "manual", signal: AbortSignal.timeout(PROBE_TIMEOUT_MS) });
+      await response.body?.cancel();
+      if (response.status === 404) gone.add(key);
+    } catch (error) {
+      unobserved += 1;
+      console.error(`spec-pull: ${key} could not be asked (${error instanceof Error ? error.message : error}): kept`);
+    }
+  }
+  if (unobserved > 0) console.error(`spec-pull: ${unobserved} of ${keys.length} operations not asked, kept`);
+  return gone;
+}
 
-/** One fingerprint per exposed operation (the operation and every component it references, in normal form), plus one per
- * schema kept without a referrer (PriceQuote: every dry run answers with it, no operation names it). */
+function print(spec, value) {
+  const components = [...referencedComponents(spec, value)].sort().map((name) => [name, componentOf(spec, name)]);
+  return sha256(normalizeSpec(JSON.stringify({ value, components })));
+}
+
+/** One fingerprint per exposed operation (the operation without its unlisted mark, and every component it references,
+ * in normal form), plus one per schema kept without a referrer (PriceQuote: every dry run answers with it). */
 function fingerprints(spec) {
   const ops = operationMap(spec);
   const prints = new Map();
   for (const key of exposedOperationKeys(spec)) {
-    const op = ops.get(key);
-    const components = [...referencedComponents(spec, op)].sort().map((name) => [name, componentOf(spec, name)]);
-    prints.set(key, sha256(normalizeSpec(JSON.stringify({ op, components }))));
+    const { [UNLISTED_MARK]: _since, ...op } = ops.get(key);
+    prints.set(key, print(spec, op));
   }
-  for (const name of SCHEMAS_KEPT) {
-    const schema = spec.components?.schemas?.[name];
-    const components = [...referencedComponents(spec, schema)].sort().map((n) => [n, componentOf(spec, n)]);
-    prints.set(`schema ${name}`, sha256(normalizeSpec(JSON.stringify({ schema: schema ?? null, components }))));
-  }
+  for (const name of SCHEMAS_KEPT) prints.set(`schema ${name}`, print(spec, spec.components?.schemas?.[name] ?? null));
   return prints;
 }
 
 function drift(snapshot, live) {
   const before = fingerprints(snapshot);
   const after = fingerprints(live);
-  const added = [...after.keys()].filter((key) => !before.has(key)).sort();
-  const removed = [...before.keys()].filter((key) => !after.has(key)).sort();
-  const changed = [...after.keys()].filter((key) => before.has(key) && before.get(key) !== after.get(key)).sort();
-  return { added, removed, changed };
+  const was = unlistedOperations(snapshot);
+  const now = unlistedOperations(live);
+  const both = [...after.keys()].filter((key) => before.has(key));
+  const unlisted = both.filter((key) => now.has(key) && !was.has(key));
+  const republished = both.filter((key) => was.has(key) && !now.has(key));
+  const moved = new Set([...unlisted, ...republished]);
+  return {
+    added: [...after.keys()].filter((key) => !before.has(key)).sort(),
+    removed: [...before.keys()].filter((key) => !after.has(key)).sort(),
+    unlisted: unlisted.sort(),
+    republished: republished.sort(),
+    changed: both.filter((key) => !moved.has(key) && before.get(key) !== after.get(key)).sort(),
+    kept: [...after.keys()].filter((key) => now.has(key)).map((key) => `${key}\` since \`${now.get(key)}`),
+  };
 }
 
-function report({ added, removed, changed }, snapshotDate) {
+function report(found, snapshotDate) {
   const section = (title, keys) =>
     keys.length === 0 ? [] : [`### ${title} (${keys.length})`, "", ...keys.map((k) => `- \`${k}\``), ""];
+  const files = SPEC_SOURCES.map((s) => s.url).join(", ");
   return [
-    `The live specification (${SPEC_SOURCE_URL}) differs from the snapshot of ${snapshotDate} on the operations this server may expose.`,
+    `The published specification (${files}), merged with the snapshot of ${snapshotDate}, differs from it on the operations this server may expose.`,
     "",
-    ...section("Added", added),
-    ...section("Removed", removed),
-    ...section("Changed (the operation or a schema it references)", changed),
-    "Next: `node scripts/spec-pull.mjs --write`, `npm ci --prefix scripts/spec-gen && npm run spec:generate`, review the diff of `src/generated/`, the classification lists and the overlay, then `npm test`.",
+    ...section("Added", found.added),
+    ...section("Removed (answered 404 without a key)", found.removed),
+    ...section("No longer published, kept as unlisted", found.unlisted),
+    ...section("Published again", found.republished),
+    ...section("Changed (the operation or a schema it references)", found.changed),
+    ...section("Kept as unlisted (every one, apart from the removed)", found.kept),
+    "Next: `node scripts/spec-pull.mjs --probe --write`, `npm ci --prefix scripts/spec-gen && npm run spec:generate`, review the diff of `src/generated/`, the classification lists and the overlay, then `npm test`.",
   ].join("\n");
 }
 
-function writeSnapshot(raw) {
-  const normalized = normalizeSpec(raw);
-  writeFileSync(SPEC_PATH, normalized);
-  const date = new Date().toISOString().slice(0, 10);
-  const record = {
-    date,
-    source: SPEC_SOURCE_URL,
-    rawSha256: sha256(raw),
-    rawBytes: Buffer.byteLength(raw),
-    normalizedSha256: sha256(normalized),
-  };
-  writeFileSync(SNAPSHOT_PATH, formatSnapshot(record));
-}
+const hasDrift = (found) =>
+  found.added.length + found.removed.length + found.unlisted.length + found.republished.length + found.changed.length >
+  0;
 
 async function main() {
   const args = process.argv.slice(2);
-  const fromAt = args.indexOf("--from");
-  const raw = await readLive(fromAt >= 0 ? args[fromAt + 1] : undefined);
-  const live = JSON.parse(normalizeSpec(raw));
+  const raws = await readPublished(args);
+  const date = new Date().toISOString().slice(0, 10);
   const snapshot = JSON.parse(readFileSync(SPEC_PATH, "utf8"));
+  const sources = SPEC_SOURCES.map((source, i) => ({ name: source.name, spec: JSON.parse(raws[i]) }));
+  const drop = args.includes("--probe") ? await probe(keptKeys(snapshot, sources)) : new Set();
+  const { spec: live, corrections } = mergedSnapshot(raws, { date, drop });
+  for (const line of correctionLines(corrections)) console.error(`spec-pull: ${line}`);
   const found = drift(snapshot, live);
-  if (found.added.length + found.removed.length + found.changed.length === 0) {
+  if (!hasDrift(found)) {
     console.log("No drift: the exposed operations match the snapshot.");
     return 0;
   }
   console.log(report(found, readSnapshot().date ?? "unknown date"));
-  if (args.includes("--write")) writeSnapshot(raw);
+  if (args.includes("--write"))
+    writeSnapshot(
+      live,
+      raws,
+      raws.map(() => date),
+      date,
+    );
   return 1;
 }
 
