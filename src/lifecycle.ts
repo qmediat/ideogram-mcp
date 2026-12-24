@@ -58,6 +58,8 @@ export interface LayeredItem {
   readonly layerizeId: string | null;
   /** The layered SVG the model drew, on a model that draws one. */
   readonly svgUrl: string | null;
+  /** The design lists something a caller can use besides its base image (LISTED_FIELDS). */
+  readonly listed: boolean;
 }
 
 /** One generated video (the specification's `VideoObject`): the link expires like an image's; saved as mp4. */
@@ -214,8 +216,30 @@ function videoItems(data: readonly unknown[]): VideoItem[] | null {
   return items;
 }
 
+/** The fields only a layered design carries: an entry with one of them is a design, whether it names its object type
+ * or not (a design layerizer's immediate answer names none). */
+const LAYERED_FIELDS: readonly string[] = [
+  "base_image_url",
+  "document",
+  "layerize_id",
+  "svg_url",
+  "html_url",
+  "text_blocks",
+];
+
+/** What a caller can use of a design besides its base image: its link, its page, its text blocks, its document, the id
+ * its HTML is downloaded by, its layered SVG. */
+const LISTED_FIELDS: readonly string[] = ["url", "html_url", "text_blocks", "document", "layerize_id", "svg_url"];
+
+function listedIn(item: object, fields: readonly string[]): boolean {
+  return fields.some((field) => {
+    const value = (item as Record<string, unknown>)[field];
+    return value !== undefined && value !== null && (!Array.isArray(value) || value.length > 0);
+  });
+}
+
 function isLayered(d: z.infer<typeof LayeredItemShape>): boolean {
-  return d.object_type !== undefined || d.document !== undefined || typeof d.layerize_id === "string";
+  return d.object_type !== undefined || listedIn(d, LAYERED_FIELDS);
 }
 
 function layeredItems(data: readonly unknown[]): LayeredItem[] | null {
@@ -224,15 +248,15 @@ function layeredItems(data: readonly unknown[]): LayeredItem[] | null {
     const item = LayeredItemShape.safeParse(raw);
     if (!item.success || !isLayered(item.data)) return null;
     const d = item.data;
+    const listed = listedIn(d, LISTED_FIELDS);
     items.push({
       baseImageUrl: d.base_image_url ?? null,
       url: d.url ?? null,
       htmlUrl: d.html_url ?? null,
       resolution: d.resolution ?? null,
       seed: d.seed ?? null,
-      isImageSafe:
-        d.is_image_safe ??
-        (d.base_image_url != null || d.url != null || d.html_url != null || (d.text_blocks ?? []).length > 0), // the flag is required by the schema; absent, anything listed counts as safe
+      isImageSafe: d.is_image_safe ?? (listed || d.base_image_url != null), // the flag is required by the schema; absent, anything listed counts as safe
+      listed,
       textBlocks: d.text_blocks ?? [],
       blocksKind: "text blocks",
       document: d.document ?? null,
@@ -260,6 +284,7 @@ function logosPayload(layers: readonly unknown[], baseImageUrl: unknown): Payloa
         document: null,
         layerizeId: null,
         svgUrl: null,
+        listed: layers.length > 0,
       },
     ],
   };
@@ -379,12 +404,13 @@ export async function fetchGeneration(
 
 /** The specification states in prose what its discriminator does not: "entries without an object_type are images" —
  * except an entry carrying `duration`, a VideoObject's required integer that no image object has (the specification
- * leaves VideoObject.object_type optional): that one is a video. */
+ * leaves VideoObject.object_type optional): that one is a video; and an entry carrying a field only a layered design
+ * has (LAYERED_FIELDS: a design layerizer's immediate answer names no type), which stays as it is. */
 export function withImageKind(body: unknown): unknown {
   const parsed = BodyShape.safeParse(body);
   if (!parsed.success || parsed.data.data === undefined) return body;
   const data = parsed.data.data.map((item) =>
-    item !== null && typeof item === "object" && !("object_type" in item)
+    item !== null && typeof item === "object" && !("object_type" in item) && !listedIn(item, LAYERED_FIELDS) // a design stays untyped
       ? { ...item, object_type: "duration" in item ? "video.generation" : "image.generation" }
       : item,
   );

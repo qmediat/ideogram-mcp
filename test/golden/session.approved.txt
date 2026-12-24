@@ -9479,6 +9479,79 @@ MCP text:
     No operation post_vectorizer; ideogram_operations lists them
 MCP isError: true
 
-## 28. the merge: two published files that rely on the document's security keep it
+## 28. an immediate Ideogram 4.6 layerize answer that names no object type: the design, its document and layerize id returned
+MCP tools/call ideogram_layerize
+  {
+    "image": "<in>/photo.png",
+    "model": "ideogram-4-6"
+  }
+API POST /v2/design/layerize/ideogram-4-6
+  api-key: sent
+  content-type: multipart/form-data; boundary=test-boundary
+  part private: true
+  part async: true
+  part image (file image.png) image/png: <16 bytes sha256:02a3e298f1533f62>
+  answer: recorded immediateLayerize
+MCP text:
+    Generation generation_id completed.
+    0 of 0 base image(s) saved (1 design(s)).
+    Design 1: no base image listed by Ideogram
+    Text blocks of design 1 (0):
+    []
+    Layerize id of design 1: layerize-id-2 (ideogram_api get its HTML: editWorkflow_get_layerize_html with path layerize_id)
+    Document of design 1:
+    {
+      "schema_version": "1",
+      "canvas": {
+        "width": 512,
+        "height": 512
+      },
+      "layers": [
+        {
+          "type": "image",
+          "id": "layer-1",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 512,
+            "height": 512
+          },
+          "image": {
+            "asset_identifier": {
+              "asset_id": "layer-asset",
+              "asset_type": "RESPONSE"
+            }
+          }
+        }
+      ]
+    }
+MCP isError: false
+
+## 29. a polled design that lists only its layerize id: no error, the id returned
+MCP tools/call ideogram_layerize
+  {
+    "image": "<in>/photo.png",
+    "model": "ideogram-4-6"
+  }
+API POST /v2/design/layerize/ideogram-4-6
+  api-key: sent
+  content-type: multipart/form-data; boundary=test-boundary
+  part private: true
+  part async: true
+  part image (file image.png) image/png: <16 bytes sha256:02a3e298f1533f62>
+  answer: recorded acceptedJob
+API GET /v2/generations/generation_id
+  api-key: sent
+  answer: recorded completedLayerizeIdOnly
+MCP text:
+    Generation generation_id completed.
+    0 of 0 base image(s) saved (1 design(s)).
+    Design 1: no base image listed by Ideogram
+    Text blocks of design 1 (0):
+    []
+    Layerize id of design 1: layerize-id-3 (ideogram_api get its HTML: editWorkflow_get_layerize_html with path layerize_id)
+MCP isError: false
+
+## 30. the merge: two published files that rely on the document's security keep it
 MERGE GET /v1/a: security [{"ApiKeyAuth":[]}]
 MERGE GET /v2/b: security [{"ApiKeyAuth":[]}]

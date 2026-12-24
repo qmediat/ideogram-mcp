@@ -173,12 +173,7 @@ async function layeredResult(ctx: ToolContext, items: readonly LayeredItem[]): P
     isImageSafe: true,
   }));
   const images = await saveImages(ctx, base);
-  const usable =
-    items.some(
-      (item) =>
-        item.isImageSafe &&
-        (item.url !== null || item.htmlUrl !== null || item.textBlocks.length > 0 || item.document !== null),
-    ) || images.saved > 0;
+  const usable = items.some((item) => item.isImageSafe && item.listed) || images.saved > 0;
   const head = `${images.saved} of ${withBase.length} base image(s) saved (${items.length} design(s)).`;
   return { lines: [head, ...images.lines, ...items.flatMap(designLines)], isError: !usable, files: images.files };
 }
