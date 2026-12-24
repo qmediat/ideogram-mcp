@@ -43,8 +43,9 @@ Use ideogram to generate a poster for a jazz night, 3:4
 | | |
 |---|---|
 | Works in | Claude Code · Claude Desktop |
-| Image models | Ideogram 4.5, 4.0, 3.0, 2a, 2.0, 1 · GPT Image · Nano Banana · P-Image · Z-Image · Topaz upscalers |
+| Image models | Ideogram 4.6, 4.5, 4.0, 3.0, 2a, 2.0, 1 · GPT Image · Nano Banana · Seedream · P-Image · Z-Image · Topaz upscalers |
 | Video models | Seedance 2.5, 2 · Kling 3 · MiniMax H3 |
+| Through `ideogram_api` | SVG · 3D · segment · text layerize · video upscale · the one-operation video models (Kling 4, Seedance 2.6, Muse Video 2, …) |
 
 ## Docs
 

@@ -7,7 +7,48 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- The models Ideogram published by 2026-12-24, in the curated tools: Ideogram 4.6 in `ideogram_generate`,
+  `ideogram_remix` and `ideogram_precise_edit` (with `auto`); GPT Image 2.6 Flare and Sunburst, Nano Banana 2.1 and 3,
+  Seedream 5.5 in `ideogram_generate`; Ideogram 4.5, 2a and 2.0 in `ideogram_remix`; `auto` in `ideogram_reframe`;
+  Ideogram 4.5 in `ideogram_replace_background`; Topaz Wonder 4 in `ideogram_upscale`; Ideogram 4.6 Layerize,
+  Seedream 5.5, 5.0 Pro and 5.0 Flash, Nano Banana 3 and `auto` in `ideogram_layerize` (with the design's editable
+  page). Each model takes the fields its specification lists; the defaults are unchanged.
+- New families through `ideogram_api` (listed by `ideogram_operations`): SVG (`svg`: Ideogram Vector 1, GPT Image 2.6,
+  the vectorizer), 3D (`three_d`: Tripo, Hunyuan 3D, Meshy, Seed3D, auto), segment (SAM 3), text layerize and the
+  layerized design's HTML, video upscale (Topaz Starlight 2.7, auto) and the one-operation video models
+  (`video_generate`: Kling 3 Standard, 4 and 4.5 Preview, Seedance 2, 2.5, 2.5 Flash and 2.6, MiniMax H3, Muse Video
+  2, Happy Wan, Gemini Omni Flash 1.2, P-Video 2 Pro, auto — one operation takes the prompt, the frames and the
+  references together, so it is not a model of the three video tools). A prompt alone is enough where the
+  specification allows it (the one-operation video models, Seedance from references only, SVG generation, 3D from a
+  prompt or a front view — not both); an SVG generation is polled and the SVG saved; the layerized design's HTML is
+  saved as a file, never opened; a design layerizer's result keeps its editable document, its layerize id and its
+  layered SVG beside the base image.
+- Four more reasons a 402 or 429 can name (`app_user_limit`, `guest_limit`, `ip_limit`, `guest_capacity`), each said
+  with what to do.
+
 ### Changed
+
+- Ideogram now publishes its API as two files (v1 and v2) that no longer list 112 operations of the earlier
+  snapshot. 103 of them still have their route (asked without a key, they do not answer 404) and are kept, marked
+  unlisted; every tool stays. Nine routes are gone (they answer 404 as a made-up path does) and are removed: through
+  `ideogram_api`, `post_generate_design_v4`, `post_generate_design_v4_async`, `post_text_layerizer` and
+  `post_vectorizer` (the vectorizer is now `svgGenerate_post_vectorizer`), and five mini-app routes no API key
+  reached. The operations kept say so (`ideogram_operations` shows `unlisted since 2026-12-24`, an `ideogram_api`
+  answer says it may be withdrawn), and every curated call sends what it sent before — JSON where it sent JSON, `private:
+  true` where the model took it, the asset identifiers and collections the published files no longer describe
+  ([ADR-0002](https://github.com/qmediat/ideogram-mcp/blob/main/docs/adr/0002-two-published-files-and-the-unlisted-operations.md)).
+  The models first published on 2026-12-24 list no `private` field, so none is sent to them.
+- `server.json`'s description is 95 characters: the MCP Registry refuses one over 100 — it refused the 140 characters
+  of every release published since 2026-10-27, so it still lists 2.0.0. `npm run check:supports` (run by CI on every
+  pull request) fails on a description outside 1–100 characters.
+- Development only: the specification snapshot is both published files merged with what they no longer list
+  (`scripts/spec-merge.mjs`; `node scripts/spec-import.mjs <date> v1=<file> v2=<file>` from downloaded copies), the
+  published defects corrected by named rules (`scripts/spec-corrections.mjs`); `spec/SNAPSHOT` records each file with
+  its URL, date and hashes. The weekly drift job reads both files and asks each unlisted operation without a key
+  (`--probe`): one that answers 404 is reported removed. The generated-code budget is 800 KiB and the tools/list budget
+  144 KiB (the golden's recorded answers hold the provider examples the published files no longer carry).
 
 - Development only: `npm run check:supports` compares `server.json` (`version` and every `packages[].version`) and the
   root of `package-lock.json` (`version`, and `packages[""].version` where the lockfile has that map) with

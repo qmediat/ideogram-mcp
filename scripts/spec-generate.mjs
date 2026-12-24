@@ -20,9 +20,10 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { ROOT, SPEC_PATH } from "./spec-lib.mjs";
 import { generatorConfig } from "../openapi-ts.config.ts";
+import { UNLISTED_MARK } from "../src/spec/classify.ts";
 
 const GENERATED_DIR = `${ROOT}src/generated`;
-const BUDGET_BYTES = 600 * 1024;
+const BUDGET_BYTES = 800 * 1024;
 const GENERATED_FILES = ["operations.gen.ts", "types.gen.ts", "zod.gen.ts"];
 const METHODS = ["get", "post", "put", "patch", "delete"];
 
@@ -84,6 +85,12 @@ function statedBytes(description) {
   return match ? Number(match[1]) * MB : null;
 }
 
+/** The most files a description states ("max 16, max 25MB each", "max 10 images, …"); null when it states none. */
+function statedCount(description) {
+  const match = /\bmax (\d+)(?:\s+(?:images|files))?,/i.exec(description ?? "");
+  return match ? Number(match[1]) : null;
+}
+
 /** The whole-request cap a description states ("the whole request must stay under 50MB"), in bytes. */
 function statedRequestBytes(description) {
   const match = /whole request must stay under (\d+)\s?MB/i.exec(description ?? "");
@@ -94,7 +101,8 @@ function fileField(name, property) {
   if (isBinary(property)) return { name, array: false, maxItems: null, maxBytes: statedBytes(property.description) };
   if (property.type === "array" && isBinary(property.items)) {
     const maxBytes = statedBytes(property.description) ?? statedBytes(property.items.description); // either text may state it
-    return { name, array: true, maxItems: property.maxItems ?? null, maxBytes };
+    const maxItems = property.maxItems ?? statedCount(property.description) ?? statedCount(property.items.description);
+    return { name, array: true, maxItems, maxBytes };
   }
   return null;
 }
@@ -128,21 +136,23 @@ function parameterFacts(spec, op) {
   return { parameters, dryRun };
 }
 
+/** What a 200 that is no JSON carries: an image, a video, an HTML document (`text/html`, or a binary body its
+ * description calls one: the layerized design's page), or nothing declared. */
+function fileMedia(response) {
+  const types = Object.keys(response?.content ?? {});
+  if (types.some((t) => t.startsWith("image/"))) return "image";
+  if (types.some((t) => t.startsWith("video/"))) return "video";
+  const binary = types.includes("application/octet-stream") && /\bHTML document\b/.test(response?.description ?? "");
+  return types.includes("text/html") || binary ? "html" : "none";
+}
+
 function operationFacts(spec, method, path, op) {
   const body = bodyFacts(spec, op);
   const request = resolveSchema(spec, body.schemaRef);
   const content200 = op.responses?.["200"]?.content ?? {};
   const responseRef = content200["application/json"]?.schema;
   const response = resolveSchema(spec, responseRef);
-  const types200 = Object.keys(content200);
-  const responseMedia =
-    responseRef !== undefined
-      ? "json"
-      : types200.some((t) => t.startsWith("image/"))
-        ? "image"
-        : types200.some((t) => t.startsWith("video/"))
-          ? "video"
-          : "none";
+  const responseMedia = responseRef !== undefined ? "json" : fileMedia(op.responses?.["200"]);
   const { parameters, dryRun } = parameterFacts(spec, op);
   return {
     id: op.operationId,
@@ -151,6 +161,7 @@ function operationFacts(spec, method, path, op) {
     security: op.security === undefined ? null : op.security.map((r) => Object.keys(r)),
     summary: op.summary ?? "",
     deprecated: op.deprecated === true,
+    unlistedSince: op[UNLISTED_MARK] ?? null,
     bodies: body.bodies,
     requiredBody: body.requiredBody,
     requestSchema: refName(body.schemaRef),
@@ -185,7 +196,7 @@ function operationsModule(spec) {
     'import type { SpecOperationFacts } from "../spec/facts.js";',
     "",
     `export const SPEC_DOCUMENT_SECURITY: readonly (readonly string[])[] = ${JSON.stringify(
-      spec.security.map((r) => Object.keys(r)),
+      (spec.security ?? []).map((r) => Object.keys(r)),
     )};`,
     "",
     "export const SPEC_OPERATIONS: readonly SpecOperationFacts[] = [",

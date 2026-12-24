@@ -69,6 +69,7 @@ const MINIMAL = {
   mask,
   images: [image],
   character_reference_images: [image],
+  background_reference: image,
   resolution: "1024x1024",
   aspect_ratio: "16:9",
   language: "de",

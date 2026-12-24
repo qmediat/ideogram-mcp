@@ -65,14 +65,18 @@ The specification decides the fields; the code decides the behaviour (`docs/adr/
 3. Anything else: a `ToolDefinition` in `src/tools/`, registered in `toolDefinitions()` in `src/server.ts`.
 4. The new tool's step in the golden scenario (`test/golden/scenario.json`): its call, the provider's example it is
    answered with; approve it with `npm run build && node --test --test-update-snapshots test/golden.test.mjs` after
-   reading the new lines of `test/golden/session.approved.txt` (the golden also holds tools/list within the 136 KB
+   reading the new lines of `test/golden/session.approved.txt` (the golden also holds tools/list within the 144 KB
    schema budget). A test function only for a verdict — money, stored data, publication, auth and security
    ([docs/SYSTEMIC.md §2](./docs/SYSTEMIC.md)).
 5. `npm run docs:api` regenerates `docs/API-REFERENCE.md`.
 
-A snapshot update: `node scripts/spec-pull.mjs --write`, `npm ci --prefix scripts/spec-gen && npm run spec:generate`,
-read the diff of `src/generated/`, then `npm test` (the golden's transcript, the class counts, the registry and the
-anchored rules say what needs a decision).
+A snapshot update: `node scripts/spec-pull.mjs --probe --write` (both published files, fetched; an unlisted operation
+that answers 404 without a key is removed) or, from downloaded copies and without the network,
+`node scripts/spec-import.mjs <YYYY-MM-DD> v1=<file> v2=<file>`; then `npm ci --prefix scripts/spec-gen && npm run
+spec:generate`, read the diff of `src/generated/`, then `npm test` (the golden's transcript, the class counts, the
+registry and the anchored rules say what needs a decision). What the published files no longer list is kept and marked
+unlisted ([ADR-0002](./docs/adr/0002-two-published-files-and-the-unlisted-operations.md)); a published defect is
+corrected by a named rule in `scripts/spec-corrections.mjs`.
 
 ## Pull Requests
 

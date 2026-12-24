@@ -21,6 +21,7 @@ const SCRIPT = fileURLToPath(new URL("../scripts/check-supports.mjs", import.met
 const versionFiles = ({ server, serverPackage, lock, lockRoot }) => ({
   "server.json": {
     name: "io.github.example/x",
+    description: "x",
     version: server,
     packages: [{ identifier: "x", version: serverPackage }],
   },
@@ -137,7 +138,7 @@ test("a directory without server.json fails: the registry manifest is required",
 
 test("a server.json whose packages is not an array fails, naming it", () => {
   const files = versionFiles(ALL_CURRENT);
-  const server = { name: "io.github.example/x", version: "2.5.1", packages: { identifier: "x", version: "2.5.1" } };
+  const server = { ...files["server.json"], packages: { identifier: "x", version: "2.5.1" } };
   const run = runCheck(readmeOf("2.5.1"), "2.5.1", { ...files, "server.json": server });
   assert.equal(run.status, 1);
   assert.equal(run.stderr, "server.json packages is not an array\n");

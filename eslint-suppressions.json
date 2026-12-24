@@ -11,7 +11,7 @@
   },
   "src/lifecycle.ts": {
     "complexity": {
-      "count": 3
+      "count": 2
     }
   },
   "src/remote-input.ts": {
