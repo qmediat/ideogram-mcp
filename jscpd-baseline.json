@@ -1,7 +1,7 @@
 {
-  "duplicatedLines": 23,
+  "duplicatedLines": 20,
   "files": {
-    "test/account.test.mjs": 11,
-    "test/commercial.test.mjs": 12
+    "test/account.test.mjs": 10,
+    "test/commercial.test.mjs": 10
   }
 }

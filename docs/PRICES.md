@@ -8,6 +8,7 @@ Each file is one run of the live dry-run suite (`test/live-dry-run.test.mjs`, wi
 
 | date | file |
 |---|---|
-| 2026-10-11 (newest) | [PRICES-2026-10-11.md](./PRICES-2026-10-11.md) |
+| 2026-12-24 (newest) | [PRICES-2026-12-24.md](./PRICES-2026-12-24.md) |
+| 2026-10-11 | [PRICES-2026-10-11.md](./PRICES-2026-10-11.md) |
 | 2026-10-10 | [PRICES-2026-10-10.md](./PRICES-2026-10-10.md) |
 | 2026-10-07 | [PRICES-2026-10-07.md](./PRICES-2026-10-07.md) |
