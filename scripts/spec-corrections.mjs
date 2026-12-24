@@ -1,6 +1,6 @@
 // The defects of the published files corrected before they are merged (scripts/spec-merge.mjs): each a rule, the
-// evidence that it is a defect, and the count of what it corrected — a rule that corrects nothing any more is said
-// by the import, so one that outlives its defect is seen and removed.
+// evidence that it is a defect, and the count of what it corrected. The merge stops (exit 2) when a rule corrects
+// nothing any more (it outlived its defect: remove it) or when a float field is left written as a string.
 import { refTarget } from "./spec-lib.mjs";
 
 /** Values that are data, not schemas: never read as a schema node. */
@@ -11,13 +11,16 @@ function resolved(spec, node) {
   return target === null ? node : spec.components?.[target[0]]?.[target[1]];
 }
 
+const writtenAsString = (type) => type === "string" || (Array.isArray(type) && type.includes("string"));
+const asNumber = (type) => (type === "string" ? "number" : type);
+
 export const CORRECTIONS = [
   {
     id: "float-written-as-string",
-    why: "a float field is written `type: string, title: float` (the snapshot of 2026-10-07 had each as `type: number, format: float`; its default and its description are numbers)",
-    applies: (node) => node.title === "float" && node.type === "string",
+    why: "a float field is written `type: string` (or `[string, null]`), `title: float` (the snapshot of 2026-10-07 had each as `type: number, format: float`; its default and its description are numbers)",
+    applies: (node) => node.title === "float" && writtenAsString(node.type),
     fix: (node) => {
-      node.type = "number";
+      node.type = Array.isArray(node.type) ? node.type.map(asNumber) : "number";
       node.format = "float";
       delete node.title;
     },
@@ -55,4 +58,27 @@ export function correctSpec(spec) {
   };
   visit(spec);
   return counts;
+}
+
+/** A float field left written as a string after the corrections, as `<file>: <path>`. */
+function floatsLeft(name, spec) {
+  const left = [];
+  const visit = (node, path) => {
+    if (Array.isArray(node)) return node.forEach((item, i) => visit(item, `${path}[${i}]`));
+    if (node === null || typeof node !== "object") return;
+    if (node.title === "float" && writtenAsString(node.type)) left.push(`${name}: ${path}`);
+    for (const [key, value] of Object.entries(node)) if (!DATA_KEYS.has(key)) visit(value, `${path}/${key}`);
+  };
+  visit(spec, "#");
+  return left;
+}
+
+/** Why the corrected files may not be merged, one line each (empty when they may): a rule that corrected nothing in
+ * any file, a float field still written as a string. `corrected`: [{name, spec, counts}] after correctSpec. */
+export function correctionProblems(corrected) {
+  const unused = CORRECTIONS.filter((rule) => corrected.every((source) => source.counts.get(rule.id) === 0)).map(
+    (rule) => `correction ${rule.id} corrects nothing any more: remove it from scripts/spec-corrections.mjs`,
+  );
+  const left = corrected.flatMap((source) => floatsLeft(source.name, source.spec));
+  return [...unused, ...left.map((where) => `a float field is still written as a string: ${where}`)];
 }

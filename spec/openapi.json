@@ -2531,9 +2531,9 @@
           },
           "line_height": {
             "description": "Line height multiplier (e.g., 1.2).",
-            "title": "float",
+            "format": "float",
             "type": [
-              "string",
+              "number",
               "null"
             ]
           },
@@ -15612,9 +15612,9 @@
           },
           "line_height": {
             "description": "Line height multiplier (e.g., 1.2).",
-            "title": "float",
+            "format": "float",
             "type": [
-              "string",
+              "number",
               "null"
             ]
           },
@@ -21905,9 +21905,9 @@
         "properties": {
           "guidance_scale": {
             "description": "Optional classifier-free guidance (CFG) scale. Higher follows the removal instruction more strongly; values are clamped to [1, 10]. When omitted, the model default is used.",
-            "title": "float",
+            "format": "float",
             "type": [
-              "string",
+              "number",
               "null"
             ]
           },

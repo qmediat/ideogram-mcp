@@ -9340,6 +9340,133 @@ MCP text:
 MCP isError: false
 FILE ideogram-<ms>-<random>.png <16 bytes sha256:02a3e298f1533f62>
 
-## 26. the merge: two published files that rely on the document's security keep it
+## 26. a layerize answer whose text blocks state line_height as a number (the provider's example of 2026-10-07): accepted, the base images saved
+MCP tools/call ideogram_layerize
+  {
+    "image": "<in>/photo.png"
+  }
+API POST /v2/design/layerize/ideogram-3
+  api-key: sent
+  content-type: multipart/form-data; boundary=test-boundary
+  part private: true
+  part async: true
+  part image (file image.png) image/png: <16 bytes sha256:02a3e298f1533f62>
+  answer: recorded LayerizeDesignIdeogramV3Response
+API GET /
+  api-key: absent
+  answer: bytes png
+API GET /
+  api-key: absent
+  answer: bytes png
+MCP text:
+    Generation generation_id completed.
+    2 of 2 base image(s) saved (2 design(s)).
+    Saved: <tmp>/out/ideogram-<ms>-<random>.png
+      Resolution: 1024x1024
+      Seed: 12345
+    Saved: <tmp>/out/ideogram-<ms>-<random>.png
+      Resolution: 1024x1024
+      Seed: 12345
+    Design 1: <api> (Ideogram's links expire; download it to keep it)
+    Text blocks of design 1 (2):
+    [
+      {
+        "alignment": "left",
+        "angle": 5.637377,
+        "color": "#212121",
+        "font_alternatives": [
+          "font_alternatives",
+          "font_alternatives"
+        ],
+        "font_name": "font_name",
+        "font_size": 2,
+        "formatting": [
+          "bold",
+          "bold"
+        ],
+        "height": 5,
+        "line_height": 7.0614014,
+        "role": "heading",
+        "text": "Hello World",
+        "width": 1,
+        "x": 0,
+        "y": 6
+      },
+      {
+        "alignment": "left",
+        "angle": 5.637377,
+        "color": "#212121",
+        "font_alternatives": [
+          "font_alternatives",
+          "font_alternatives"
+        ],
+        "font_name": "font_name",
+        "font_size": 2,
+        "formatting": [
+          "bold",
+          "bold"
+        ],
+        "height": 5,
+        "line_height": 7.0614014,
+        "role": "heading",
+        "text": "Hello World",
+        "width": 1,
+        "x": 0,
+        "y": 6
+      }
+    ]
+    Design 2: <api> (Ideogram's links expire; download it to keep it)
+    Text blocks of design 2 (2):
+    [
+      {
+        "alignment": "left",
+        "angle": 5.637377,
+        "color": "#212121",
+        "font_alternatives": [
+          "font_alternatives",
+          "font_alternatives"
+        ],
+        "font_name": "font_name",
+        "font_size": 2,
+        "formatting": [
+          "bold",
+          "bold"
+        ],
+        "height": 5,
+        "line_height": 7.0614014,
+        "role": "heading",
+        "text": "Hello World",
+        "width": 1,
+        "x": 0,
+        "y": 6
+      },
+      {
+        "alignment": "left",
+        "angle": 5.637377,
+        "color": "#212121",
+        "font_alternatives": [
+          "font_alternatives",
+          "font_alternatives"
+        ],
+        "font_name": "font_name",
+        "font_size": 2,
+        "formatting": [
+          "bold",
+          "bold"
+        ],
+        "height": 5,
+        "line_height": 7.0614014,
+        "role": "heading",
+        "text": "Hello World",
+        "width": 1,
+        "x": 0,
+        "y": 6
+      }
+    ]
+MCP isError: false
+FILE ideogram-<ms>-<random>.png <16 bytes sha256:02a3e298f1533f62>
+FILE ideogram-<ms>-<random>.png <16 bytes sha256:02a3e298f1533f62>
+
+## 27. the merge: two published files that rely on the document's security keep it
 MERGE GET /v1/a: security [{"ApiKeyAuth":[]}]
 MERGE GET /v2/b: security [{"ApiKeyAuth":[]}]

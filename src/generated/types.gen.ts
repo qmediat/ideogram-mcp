@@ -1214,7 +1214,7 @@ export type LayerizedTextBlock = {
     formatting: Array<LayerizedTextBlockFormattingItems>;
     height: number;
     layer_id: string;
-    line_height?: string | null;
+    line_height?: number | null;
     role?: LayerizedTextBlockRole | null;
     spans?: Array<TextColorSpan> | null;
     text: string;
@@ -1295,7 +1295,7 @@ export type DetectedTextBlock = {
     font_size?: number | null;
     formatting: Array<DetectedTextBlockFormattingItems>;
     height: number;
-    line_height?: string | null;
+    line_height?: number | null;
     role?: DetectedTextBlockRole | null;
     text: string;
     width: number;

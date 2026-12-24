@@ -3,7 +3,8 @@
 // committed snapshot (scripts/spec-merge.mjs) and writes the result into spec/openapi.json in its normal form, recorded in spec/SNAPSHOT. Nothing is fetched or probed
 // here: every operation of the snapshot the published files do not list is kept (docs/adr/0002).
 // Usage: node scripts/spec-import.mjs <YYYY-MM-DD> v1=<file> v2=<file>
-// Exit 2: an argument is missing, a file cannot be read, or the files cannot be merged (both descriptions named).
+// Exit 2: an argument is missing, a file cannot be read, the files cannot be merged (both descriptions named), or a
+// correction no longer applies or leaves a float written as a string (scripts/spec-corrections.mjs).
 import { readFileSync, writeFileSync } from "node:fs";
 import { isProgram } from "./is-program.mjs";
 import {
@@ -16,7 +17,7 @@ import {
   SPEC_PATH,
   SPEC_SOURCES,
 } from "./spec-lib.mjs";
-import { CORRECTIONS, correctSpec } from "./spec-corrections.mjs";
+import { correctionProblems, CORRECTIONS, correctSpec } from "./spec-corrections.mjs";
 import { mergeSpecs, unlistedOperations } from "./spec-merge.mjs";
 import { SCHEMAS_KEPT } from "../openapi-ts.config.ts";
 
@@ -39,6 +40,8 @@ export function mergedSnapshot(raws, { date, drop = new Set() }) {
   const earlier = JSON.parse(readFileSync(SPEC_PATH, "utf8"));
   const sources = SPEC_SOURCES.map((source, i) => ({ name: source.name, spec: parseSpec(raws[i]) }));
   const corrections = sources.map((source) => [source.name, correctSpec(source.spec)]);
+  const problems = correctionProblems(sources.map((source, i) => ({ ...source, counts: corrections[i][1] })));
+  if (problems.length > 0) throw new Error(problems.join("\n"));
   return { spec: mergeSpecs({ earlier, sources, date, keptSchemas: SCHEMAS_KEPT, drop }), corrections };
 }
 
@@ -46,8 +49,7 @@ export function mergedSnapshot(raws, { date, drop = new Set() }) {
 export function correctionLines(corrections) {
   return CORRECTIONS.map((rule) => {
     const counts = corrections.map(([name, byRule]) => `${name} ${byRule.get(rule.id)}`).join(", ");
-    const none = corrections.every(([, byRule]) => byRule.get(rule.id) === 0);
-    return `correction ${rule.id}: ${counts}${none ? " — corrects nothing any more: remove it from scripts/spec-corrections.mjs" : ""}`;
+    return `correction ${rule.id}: ${counts}`;
   });
 }
 

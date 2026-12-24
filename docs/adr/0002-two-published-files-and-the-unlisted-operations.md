@@ -56,8 +56,9 @@ the four training operations; 45 more the raw call serves), change what the cura
 6. **Every inline request body is lifted** into the component `<OperationId><Multipart|Json>Body`, so each media type's
    body has a component the generated code is read by (`src/spec/operations.ts`).
 7. **Published defects are corrected before the merge**, each a named rule in `scripts/spec-corrections.mjs` with its
-   evidence and its count, printed by the import (a rule that corrects nothing any more is said): a float field
-   written `type: string, title: float` (26 fields), a number default beside a string enum that holds its text (1).
+   evidence and its count, printed by the import: a float field written `type: string` or `[string, null]`,
+   `title: float` (31 fields: 26 in v2, 5 in v1), a number default beside a string enum that holds its text (1). The
+   import stops (exit 2) when a rule corrects nothing any more or a float field is left written as a string.
 8. **How an operation leaves.** `node scripts/spec-pull.mjs --probe` asks each unlisted operation without a key (no
    credentials, no body: nothing can run or bill): one that answers 404 is removed at that snapshot update (`--write`),
    any other answer keeps it, one that cannot be asked is kept and counted. A published file listing it again ends its
