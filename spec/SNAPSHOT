@@ -7,5 +7,5 @@ v2.source: https://developer.ideogram.ai/openapi/ideogram-api-v2.json
 v2.date: 2026-12-24
 v2.raw_sha256: 03027f7ca0a499822bc48259de0fd794e12806bc54e46031f7e186ad2101ec6a
 v2.raw_bytes: 675644
-unlisted_operations: 112
-normalized_sha256: 7e9f894fcb4a73922e60964d411531456482a361a714a96b89b22f121640c9ae
+unlisted_operations: 103
+normalized_sha256: 6f9d8e59b72f5e7372e97e1ec14f3ea96a1947e589f2825e5b4076e78921ecdb

@@ -37,7 +37,7 @@ OpenAPI 3.0 specification (`https://api.ideogram.ai/openapi.json`: 200 operation
 - The generator needs the TypeScript 6 compiler API, which TypeScript 7 (this package's compiler) does not ship: it
   runs from its own pinned toolchain in `scripts/spec-gen/` (`npm ci --prefix scripts/spec-gen`). The generator and
   the drift check load `openapi-ts.config.ts` and `src/spec/classify.ts` with Node's type stripping (Node ≥ 22.18).
-- The generated code costs bytes (438 932 bytes committed, budget 600 KiB; 738 912 and 800 KiB since ADR-0002) and the advertised schemas cost context (62.9 KB
+- The generated code costs bytes (438 932 bytes committed, budget 600 KiB; 724 585 and 800 KiB since ADR-0002) and the advertised schemas cost context (62.9 KB
   of tools/list, budget 64 KB), both measured by the build and the tests.
 - When the specification is wrong, the overlay or the tests say so; a 2xx body the generated schema rejects is a
   ContractMismatch outcome, never a silent success.

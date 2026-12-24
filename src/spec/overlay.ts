@@ -215,7 +215,6 @@ export const CONSTRAINTS: readonly Constraint[] = [
       "post_remix_image_v2_ideogram_v3_character",
       "post_remix_image_v2_ideogram_v3_custom_model",
       "post_remix_image_v2_ideogram_v4",
-      "post_text_layerizer",
       "post_tool_remix",
     ]),
     anchor: {

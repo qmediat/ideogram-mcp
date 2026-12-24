@@ -12,8 +12,10 @@ operation; they share 61 schema names, each byte-identical. The documentation in
 lists exactly the v2 file's 100 operations.
 
 The snapshot of 2026-10-07 (one file, OpenAPI 3.0, 200 operations) holds 112 operations neither file lists. Asked
-without a key on 2026-12-24, every one of 18 of them answered 401 (one 403, the public webhook keys 200) while made-up
-paths answered 404: they still run, they are only no longer published. The operations both describe lost parts of
+without a key on 2026-12-24, 18 of them answered 401 (one 403, the public webhook keys 200) while made-up paths
+answered 404: their routes are there, they are only no longer published. Probed all, 9 answered 404 with the very body
+a made-up path answers (the v4 design generations, the text layerizer and vectorizer tools, five mini-app routes):
+their routes are gone, and the first snapshot of the two files drops them; 103 are kept. The operations both describe lost parts of
 their description too: 49 request bodies lost their `application/json` variant, many bodies lost `private`,
 `target_collection_id` and the asset-identifier fields, responses lost fields this server reads
 (`LayerizeTextResponse.text_blocks`, `CustomModel.training_runs`), the multipart `encoding` entries are gone, and
@@ -22,7 +24,7 @@ name (`reframe_auto`).
 
 Following the published files alone would remove working tools (20 curated operations are unlisted: the 12 models of
 the three video tools, ad localizer and variations, pose variants, sketch to render, provenance, snap mask and three of
-the four training operations; 45 more the raw call serves), change what the curated tools send (JSON bodies would become multipart,
+the four training operations; 41 more the raw call serves), change what the curated tools send (JSON bodies would become multipart,
 `private: true` would no longer be sent) and rename every operation `ideogram_api` is called with.
 
 ## Decision
@@ -60,8 +62,10 @@ the four training operations; 45 more the raw call serves), change what the cura
    `title: float` (31 fields: 26 in v2, 5 in v1), a number default beside a string enum that holds its text (1). The
    import stops (exit 2) when a rule corrects nothing any more or a float field is left written as a string.
 8. **How an operation leaves.** `node scripts/spec-pull.mjs --probe` asks each unlisted operation without a key (no
-   credentials, no body: nothing can run or bill): one that answers 404 is removed at that snapshot update (`--write`),
-   any other answer keeps it, one that cannot be asked is kept and counted. A published file listing it again ends its
+   credentials, no body: nothing can run or bill): one that answers 404 with the very body a made-up path
+   (`POST /v2/zz-no-such-path`) answers is removed at that snapshot update (`--write`); a 404 of another body (the
+   placeholder `probe` of a path parameter naming no resource) keeps it, and nothing is removed when the made-up path
+   answers otherwise or a published operation answers 404 too; one that cannot be asked is kept and counted. A published file listing it again ends its
    mark. A kept media type or field leaves when a published file describes it again (the published description wins)
    or by a reviewed change after a call shows the API refuses it: a call with a key cannot be made by the weekly job.
    The weekly drift job runs with `--probe`; its report names the added, the removed (404), the newly unlisted, the
@@ -69,14 +73,14 @@ the four training operations; 45 more the raw call serves), change what the cura
 
 ## Consequences
 
-- The snapshot of 2026-12-24: 248 operations (136 published, 112 unlisted), 814 schemas — 54 of them `…Unlisted`
+- The snapshot of 2026-12-24: 239 operations (136 published, 103 unlisted), 796 schemas — 52 of them `…Unlisted`
   copies, 76 with kept fields (232 fields) —, 49 kept JSON bodies; 2.3 MB. The merge is idempotent: merging the same
   files with the snapshot again gives the same bytes.
 - Every curated call sends what it sent before: a call without files goes as JSON where the earlier snapshot took
   JSON, `private: true` goes where the model took it, and the multipart JSON parts are the same (the generated
-  `bodies`, `jsonParts` and `requiredBody` of each of the 200 earlier operations are unchanged). The new models carry
+  `bodies`, `jsonParts` and `requiredBody` of each earlier operation kept are unchanged). The new models carry
   only what the published files describe (Ideogram 4.6 lists no `private`).
-- The generated code is 738 912 bytes (budget 800 KiB from this update, 600 KiB before: 48 more operations and the
+- The generated code is 724 585 bytes (budget 800 KiB from this update, 600 KiB before: 48 more operations and the
   kept surface); tools/list over a real session is 143 318 bytes (budget 144 KiB, 136 KiB before: 21 more model
   variants in the curated families).
 - An unlisted operation may stop working without a published change; the probe is the only signal the weekly job has.

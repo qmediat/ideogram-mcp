@@ -561,22 +561,6 @@ export type GenerateImageRequestV4Fp8 = {
     text_prompt?: string;
 };
 
-export type GenerateDesignRequestV4 = {
-    artifact_generation_model?: 'claude-sonnet-4-6' | 'claude-opus-4-6' | 'claude-opus-4-7' | null;
-    inspiration_reference_images?: Array<Blob | File>;
-    inspiration_reference_model?: 'claude-sonnet-4-6' | 'claude-opus-4-6' | 'claude-opus-4-7' | null;
-    layout2image_variant?: 'opus_4_7' | 'separate_image_layer' | 'bbox_aware' | null;
-    magic_prompt_option?: MagicPromptOptionUnlisted;
-    magic_prompt_system_prompt_config_id?: string;
-    prompt: string;
-    rendering_speed?: RenderingSpeedUnlisted;
-    resolution?: ResolutionV4Layout;
-    response_type?: 'layered' | 'url' | 'binary' | 'html' | null;
-    seed?: number | null;
-};
-
-export type ResolutionV4Layout = '1024x1024' | '896x1120' | '1120x896' | '864x1152' | '1152x864' | '832x1248' | '1248x832' | '800x1280' | '1280x800' | '720x1280' | '1280x720' | '720x1440' | '1440x720';
-
 export type GenerateImageRequestV4Im2Im = {
     additional_images?: Array<Blob | File>;
     enable_copyright_detection?: boolean | null;
@@ -590,26 +574,6 @@ export type GenerateImageRequestV4Im2Im = {
 };
 
 export type ResolutionV4ImageToImage = '2048x2048' | '1440x2880' | '2880x1440' | '1664x2496' | '2496x1664' | '1792x2240' | '2240x1792' | '1440x2560' | '2560x1440' | '1600x2560' | '2560x1600' | '1728x2304' | '2304x1728' | '1296x3168' | '3168x1296' | '1152x2944' | '2944x1152' | '1248x3328' | '3328x1248' | '1280x3072' | '3072x1280' | '1024x3072' | '3072x1024' | '1024x1024' | '896x1120' | '1120x896' | '864x1152' | '1152x864' | '832x1248' | '1248x832' | '800x1280' | '1280x800' | '720x1280' | '1280x720' | '720x1440' | '1440x720' | '512x512' | '768x384' | '384x768';
-
-export type PostGenerateDesignV4200Response = ({
-    response_type: 'layered';
-} & LayeredImageGenerationResponseV3) | ({
-    response_type: 'url';
-} & ImageGenerationResponseV4Layout);
-
-export type ImageGenerationResponseV4Layout = {
-    created: string;
-    data: Array<ImageGenerationObjectV4Layout>;
-    response_type?: 'url';
-};
-
-export type ImageGenerationObjectV4Layout = {
-    is_image_safe: boolean;
-    prompt: string;
-    resolution: ResolutionV4Layout;
-    seed: number;
-    url?: string | null;
-};
 
 export type GenerateImageRequestV4Stable = {
     json_prompt?: V4JsonPromptUnlisted;
@@ -4139,33 +4103,6 @@ export type SwapProductResponse = {
     generation_id: string;
 };
 
-export type TextLayerizerRequest = {
-    font_candidate_files?: Array<Blob | File>;
-    image?: Blob | File;
-    image_asset_identifier?: AssetIdentifierUnlisted;
-    private?: boolean;
-    prompt?: string | null;
-    seed?: number;
-    target_collection_id?: string;
-    webhook_url?: string;
-};
-
-export type TextLayerizerResponseUnlisted = {
-    generation_id: string;
-};
-
-export type VectorizerRequest = {
-    image?: Blob | File;
-    image_asset_identifier?: AssetIdentifierUnlisted;
-    private?: boolean;
-    target_collection_id?: string;
-    webhook_url?: string;
-};
-
-export type VectorizerResponseUnlisted = {
-    generation_id: string;
-};
-
 export type EditVideoSeedDance2Request = {
     duration?: number;
     end_frame_time: VideoFrameTimeSeconds;
@@ -5244,30 +5181,6 @@ export type PostGenerateImageV4Fp8Responses = {
 
 export type PostGenerateImageV4Fp8Response = PostGenerateImageV4Fp8Responses[keyof PostGenerateImageV4Fp8Responses];
 
-export type PostGenerateDesignV4AsyncData = {
-    body: GenerateDesignRequestV4;
-    path?: never;
-    query: {
-        webhook_url: WebhookUrlUnlisted;
-    };
-    url: '/v1/ideogram-v4/async/generate-design';
-};
-
-export type PostGenerateDesignV4AsyncErrors = {
-    400: unknown;
-    401: unknown;
-    422: GenerateImageSafetyErrorUnlisted;
-    429: unknown;
-};
-
-export type PostGenerateDesignV4AsyncError = PostGenerateDesignV4AsyncErrors[keyof PostGenerateDesignV4AsyncErrors];
-
-export type PostGenerateDesignV4AsyncResponses = {
-    200: AsyncImageGenerationResponseV4Unlisted;
-};
-
-export type PostGenerateDesignV4AsyncResponse = PostGenerateDesignV4AsyncResponses[keyof PostGenerateDesignV4AsyncResponses];
-
 export type PostGenerateImageV4Im2ImAsyncData = {
     body: GenerateImageRequestV4Im2Im;
     path?: never;
@@ -5291,28 +5204,6 @@ export type PostGenerateImageV4Im2ImAsyncResponses = {
 };
 
 export type PostGenerateImageV4Im2ImAsyncResponse = PostGenerateImageV4Im2ImAsyncResponses[keyof PostGenerateImageV4Im2ImAsyncResponses];
-
-export type PostGenerateDesignV4Data = {
-    body: GenerateDesignRequestV4;
-    path?: never;
-    query?: never;
-    url: '/v1/ideogram-v4/generate-design';
-};
-
-export type PostGenerateDesignV4Errors = {
-    400: unknown;
-    401: unknown;
-    422: GenerateImageSafetyErrorUnlisted;
-    429: unknown;
-};
-
-export type PostGenerateDesignV4Error = PostGenerateDesignV4Errors[keyof PostGenerateDesignV4Errors];
-
-export type PostGenerateDesignV4Responses = {
-    200: PostGenerateDesignV4200Response;
-};
-
-export type PostGenerateDesignV4Response = PostGenerateDesignV4Responses[keyof PostGenerateDesignV4Responses];
 
 export type PostGenerateImageV4StableData = {
     body: GenerateImageRequestV4Stable;
@@ -8339,60 +8230,6 @@ export type PostSwapProductResponses = {
 };
 
 export type PostSwapProductResponse = PostSwapProductResponses[keyof PostSwapProductResponses];
-
-export type PostTextLayerizerData = {
-    body: TextLayerizerRequest;
-    path?: never;
-    query?: {
-        dry_run?: boolean;
-    };
-    url: '/v2/tool/text-layerizer';
-};
-
-export type PostTextLayerizerErrors = {
-    400: unknown;
-    401: unknown;
-    402: GenerationErrorResponseUnlisted;
-    403: unknown;
-    404: unknown;
-    429: GenerationErrorResponseUnlisted;
-    503: unknown;
-};
-
-export type PostTextLayerizerError = PostTextLayerizerErrors[keyof PostTextLayerizerErrors];
-
-export type PostTextLayerizerResponses = {
-    200: TextLayerizerResponseUnlisted;
-};
-
-export type PostTextLayerizerResponse = PostTextLayerizerResponses[keyof PostTextLayerizerResponses];
-
-export type PostVectorizerData = {
-    body: VectorizerRequest;
-    path?: never;
-    query?: {
-        dry_run?: boolean;
-    };
-    url: '/v2/tool/vectorizer';
-};
-
-export type PostVectorizerErrors = {
-    400: unknown;
-    401: unknown;
-    402: GenerationErrorResponseUnlisted;
-    403: unknown;
-    404: unknown;
-    429: GenerationErrorResponseUnlisted;
-    503: unknown;
-};
-
-export type PostVectorizerError = PostVectorizerErrors[keyof PostVectorizerErrors];
-
-export type PostVectorizerResponses = {
-    200: VectorizerResponseUnlisted;
-};
-
-export type PostVectorizerResponse = PostVectorizerResponses[keyof PostVectorizerResponses];
 
 export type PostEditVideoSeedDance2Data = {
     body: EditVideoSeedDance2Request;

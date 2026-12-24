@@ -325,9 +325,9 @@ Measured on the PR's head (branch `qmt/v2-foundation`, 2026-10-07):
 
 | what | measured | budget / rule |
 |---|---|---|
-| operations in the snapshot | 200; 248 on 2026-12-24 (136 published, 112 unlisted — ADR-0002) | — |
-| classes (the one rule, `src/spec/classify.ts`) | documented 66 · spec_only 20 · v1_only 41 · legacy 32 · internal 9 · bearer_only 32; on 2026-12-24 documented 115 · spec_only 19 · v1_only 41 · legacy 32 · internal 9 · bearer_only 32 | `test/classify.test.mjs` pins the counts |
-| generated code (`src/generated/`) | 438 932 bytes; 738 912 bytes with the snapshot of 2026-12-24 | 614 400; 819 200 since 2026-12-24 (`scripts/spec-generate.mjs`) |
+| operations in the snapshot | 200; 239 on 2026-12-24 (136 published, 103 unlisted — ADR-0002) | — |
+| classes (the one rule, `src/spec/classify.ts`) | documented 66 · spec_only 20 · v1_only 41 · legacy 32 · internal 9 · bearer_only 32; on 2026-12-24 documented 115 · spec_only 17 · v1_only 39 · legacy 32 · internal 4 · bearer_only 32 | `test/classify.test.mjs` pins the counts |
+| generated code (`src/generated/`) | 438 932 bytes; 724 585 bytes with the snapshot of 2026-12-24 | 614 400; 819 200 since 2026-12-24 (`scripts/spec-generate.mjs`) |
 | tools/list over a real MCP session | 12 tools, 62 871 bytes (2.0.0); 16 tools, 73 582 bytes (step 1, 2026-10-10); 19 tools, 79 115 bytes (step 2, after step 1b); 23 tools, 83 184 bytes (step 3); 26 tools, 98 341 bytes (step 4, measured at d0222c5); 38 tools, 132 254 bytes (step 5); 38 tools, 143 318 bytes (the snapshot of 2026-12-24: 21 more model variants) | 147 456 since 2026-12-24, 139 264 since step 5 (106 496 through step 4), 90 112 through step 3, 81 920 through step 2 (`test/budget.test.mjs`) |
 | support | curated 40 · raw 7 · planned 80 · unsupported 73 (2.0.0); curated 44 · raw 4 · planned 79 · unsupported 73 (step 1); curated 47 · raw 5 · planned 75 · unsupported 73 (step 2); curated 57 · raw 6 · planned 64 · unsupported 73 (step 3); curated 68 · raw 7 · planned 52 · unsupported 73 (step 4); curated 80 · raw 47 · planned 0 · unsupported 73 (step 5) | `src/spec/support.ts` |
 | tests | 178, all passing after step 5 (`npm test`; the live dry-run suite included when a key is set) — 83 at 2.0.0 | — |

@@ -223,8 +223,6 @@ export const V1_ONLY: ReadonlySet<string> = new Set([
   "POST /v1/ideogram-v4-fp8/generate",
   "POST /v1/ideogram-v4/generate/stable",
   "POST /v1/ideogram-v3/generate-design",
-  "POST /v1/ideogram-v4/generate-design",
-  "POST /v1/ideogram-v4/async/generate-design",
   "POST /v1/ideogram-v3/graphic",
   "POST /v1/ideogram-v3/try-on",
   "POST /v1/ideogram-v4/image-to-image",

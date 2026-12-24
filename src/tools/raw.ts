@@ -160,7 +160,7 @@ function standingNotes(op: Operation): string[] {
     notes.push(`${op.id} is undocumented (spec_only): its behaviour may change without notice`);
   if (op.listing === "unlisted")
     notes.push(
-      `${op.id} is not in Ideogram's published specification since ${op.facts.unlistedSince}; the API still served it then, and it may be withdrawn without notice`,
+      `${op.id} is not in Ideogram's published specification since ${op.facts.unlistedSince}; its route was still there (no 404 without a key) when the snapshot was last probed, and it may be withdrawn without notice`,
     );
   return notes;
 }

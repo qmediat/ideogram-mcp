@@ -5,8 +5,9 @@
 // unlisted), published again, or changed in itself or in any schema it references. Prints the list as Markdown.
 //   node scripts/spec-pull.mjs                                       fetch both published files
 //   node scripts/spec-pull.mjs --from v1=<file> --from v2=<file>     read downloaded copies instead
-//   ... --probe   ask every operation the published files do not list, without a key: one that answers 404 is
-//                 removed, any other answer keeps it, one that cannot be asked is kept and counted (docs/adr/0002)
+//   ... --probe   ask every operation the published files do not list, without a key: one that answers 404 with the
+//                 body a made-up path answers is removed (none when a published operation answers 404 too), any other
+//                 answer keeps it, one that cannot be asked is kept and counted (docs/adr/0002)
 //   ... --write   when it differs, also replace spec/openapi.json and spec/SNAPSHOT
 // Exit 0: no drift. Exit 1: drift (the list is on stdout). Exit 2: a published file could not be read or merged.
 // The build never depends on this: the weekly workflow opens or updates one issue with the list.
@@ -45,24 +46,44 @@ async function readPublished(args) {
   return SPEC_SOURCES.map((source) => readFileSync(files.get(source.name), "utf8"));
 }
 
-/** Asks each operation without a key (no body, no credentials: nothing can run or bill). */
-async function probe(keys) {
-  const gone = new Set();
-  let unobserved = 0;
-  for (const key of keys) {
-    const [method, path] = [key.slice(0, key.indexOf(" ")), key.slice(key.indexOf(" ") + 1)];
-    try {
-      const url = `${API_ORIGIN}${path.replace(/\{[^}]+\}/g, "probe")}`;
-      const response = await fetch(url, { method, redirect: "manual", signal: AbortSignal.timeout(PROBE_TIMEOUT_MS) });
-      await response.body?.cancel();
-      if (response.status === 404) gone.add(key);
-    } catch (error) {
-      unobserved += 1;
-      console.error(`spec-pull: ${key} could not be asked (${error instanceof Error ? error.message : error}): kept`);
-    }
+/** A path no API serves, and a published operation every API serves: the two controls of the probe. */
+const MISSING_PATH = "POST /v2/zz-no-such-path";
+const SERVED_PATH = "GET /v2/generations/{generation_id}";
+
+/** One keyless request (no body, no credentials: nothing can run or bill): its status and body, or null when it could
+ * not be asked. */
+async function ask(key) {
+  const [method, path] = [key.slice(0, key.indexOf(" ")), key.slice(key.indexOf(" ") + 1)];
+  try {
+    const url = `${API_ORIGIN}${path.replace(/\{[^}]+\}/g, "probe")}`;
+    const response = await fetch(url, { method, redirect: "manual", signal: AbortSignal.timeout(PROBE_TIMEOUT_MS) });
+    return { status: response.status, body: await response.text() };
+  } catch (error) {
+    console.error(`spec-pull: ${key} could not be asked (${error instanceof Error ? error.message : error}): kept`);
+    return null;
   }
+}
+
+/** The operations whose route is gone: each answers 404 with the very body a path no API serves answers, while a
+ * published operation answers otherwise — a 404 of the placeholder's resource, or one the whole host gives, removes
+ * nothing. */
+async function probe(keys) {
+  const [missing, served] = [await ask(MISSING_PATH), await ask(SERVED_PATH)];
+  if (!controlsHold(missing, served)) {
+    console.error(`spec-pull: the controls answered ${missing?.status} and ${served?.status}: nothing removed`);
+    return new Set();
+  }
+  const answers = [];
+  for (const key of keys) answers.push([key, await ask(key)]);
+  const unobserved = answers.filter(([, answer]) => answer === null).length;
   if (unobserved > 0) console.error(`spec-pull: ${unobserved} of ${keys.length} operations not asked, kept`);
-  return gone;
+  const gone = answers.filter(([, a]) => a !== null && a.status === 404 && a.body === missing.body).map(([key]) => key);
+  return new Set(gone);
+}
+
+/** The made-up path answers 404 and the published operation does not: a 404 can then name a missing route. */
+function controlsHold(missing, served) {
+  return missing !== null && missing.status === 404 && served !== null && served.status !== 404;
 }
 
 function print(spec, value) {
@@ -110,7 +131,7 @@ function report(found, snapshotDate) {
     `The published specification (${files}), merged with the snapshot of ${snapshotDate}, differs from it on the operations this server may expose.`,
     "",
     ...section("Added", found.added),
-    ...section("Removed (answered 404 without a key)", found.removed),
+    ...section("Removed (answered 404 without a key, as a made-up path does)", found.removed),
     ...section("No longer published, kept as unlisted", found.unlisted),
     ...section("Published again", found.republished),
     ...section("Changed (the operation or a schema it references)", found.changed),

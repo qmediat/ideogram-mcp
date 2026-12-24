@@ -945,53 +945,6 @@ export const zGenerateImageRequestV4Fp8 = z.object({
     text_prompt: z.string().optional()
 });
 
-export const zResolutionV4Layout = z.enum([
-    '1024x1024',
-    '896x1120',
-    '1120x896',
-    '864x1152',
-    '1152x864',
-    '832x1248',
-    '1248x832',
-    '800x1280',
-    '1280x800',
-    '720x1280',
-    '1280x720',
-    '720x1440',
-    '1440x720'
-]);
-
-export const zGenerateDesignRequestV4 = z.object({
-    artifact_generation_model: z.enum([
-        'claude-sonnet-4-6',
-        'claude-opus-4-6',
-        'claude-opus-4-7'
-    ]).nullish().default('claude-sonnet-4-6'),
-    inspiration_reference_images: z.array(z.string()).max(4).optional(),
-    inspiration_reference_model: z.enum([
-        'claude-sonnet-4-6',
-        'claude-opus-4-6',
-        'claude-opus-4-7'
-    ]).nullish().default('claude-sonnet-4-6'),
-    layout2image_variant: z.enum([
-        'opus_4_7',
-        'separate_image_layer',
-        'bbox_aware'
-    ]).nullish(),
-    magic_prompt_option: zMagicPromptOptionUnlisted.optional(),
-    magic_prompt_system_prompt_config_id: z.string().optional(),
-    prompt: z.string(),
-    rendering_speed: zRenderingSpeedUnlisted.optional(),
-    resolution: zResolutionV4Layout.optional(),
-    response_type: z.enum([
-        'layered',
-        'url',
-        'binary',
-        'html'
-    ]).nullish().default('layered'),
-    seed: z.int().nullish()
-});
-
 export const zResolutionV4ImageToImage = z.enum([
     '2048x2048',
     '1440x2880',
@@ -1045,25 +998,6 @@ export const zGenerateImageRequestV4Im2Im = z.object({
     resolution: zResolutionV4ImageToImage.optional(),
     seed: zSeedUnlisted.optional()
 });
-
-export const zImageGenerationObjectV4Layout = z.object({
-    is_image_safe: z.boolean(),
-    prompt: z.string(),
-    resolution: zResolutionV4Layout,
-    seed: z.int().gte(0).lte(2147483647),
-    url: z.url().nullish()
-});
-
-export const zImageGenerationResponseV4Layout = z.object({
-    created: z.iso.datetime({ offset: true }),
-    data: z.array(zImageGenerationObjectV4Layout),
-    response_type: z.enum(['url']).optional()
-});
-
-export const zPostGenerateDesignV4200Response = z.discriminatedUnion('response_type', [
-    zLayeredImageGenerationResponseV3.extend({ response_type: z.literal('layered') }),
-    zImageGenerationResponseV4Layout.extend({ response_type: z.literal('url') })
-]);
 
 export const zGenerateImageRequestV4Stable = z.object({
     json_prompt: zV4JsonPromptUnlisted.optional(),
@@ -5800,33 +5734,6 @@ export const zSwapProductResponse = z.object({
     generation_id: z.string()
 });
 
-export const zTextLayerizerRequest = z.object({
-    font_candidate_files: z.array(z.string()).max(5).optional(),
-    image: z.string().optional(),
-    image_asset_identifier: zAssetIdentifierUnlisted.optional(),
-    private: z.boolean().optional(),
-    prompt: z.string().max(10000).nullish(),
-    seed: z.int().gte(0).lte(2147483647).optional(),
-    target_collection_id: z.string().optional(),
-    webhook_url: z.url().max(2048).optional()
-});
-
-export const zTextLayerizerResponseUnlisted = z.object({
-    generation_id: z.string()
-});
-
-export const zVectorizerRequest = z.object({
-    image: z.string().optional(),
-    image_asset_identifier: zAssetIdentifierUnlisted.optional(),
-    private: z.boolean().optional(),
-    target_collection_id: z.string().optional(),
-    webhook_url: z.url().max(2048).optional()
-});
-
-export const zVectorizerResponseUnlisted = z.object({
-    generation_id: z.string()
-});
-
 export const zVideoFrameTimeSeconds = z.number().gte(0);
 
 export const zSeedDance2ResolutionUnlisted = z.enum(['480p', '720p']).default('720p');
@@ -6649,14 +6556,6 @@ export const zPostGenerateImageV4Fp8Body = zGenerateImageRequestV4Fp8;
 
 export const zPostGenerateImageV4Fp8Response = zImageGenerationResponseV4Unlisted;
 
-export const zPostGenerateDesignV4AsyncBody = zGenerateDesignRequestV4;
-
-export const zPostGenerateDesignV4AsyncQuery = z.object({
-    webhook_url: zWebhookUrlUnlisted
-});
-
-export const zPostGenerateDesignV4AsyncResponse = zAsyncImageGenerationResponseV4Unlisted;
-
 export const zPostGenerateImageV4Im2ImAsyncBody = zGenerateImageRequestV4Im2Im;
 
 export const zPostGenerateImageV4Im2ImAsyncQuery = z.object({
@@ -6664,10 +6563,6 @@ export const zPostGenerateImageV4Im2ImAsyncQuery = z.object({
 });
 
 export const zPostGenerateImageV4Im2ImAsyncResponse = zAsyncImageGenerationResponseV4Unlisted;
-
-export const zPostGenerateDesignV4Body = zGenerateDesignRequestV4;
-
-export const zPostGenerateDesignV4Response = zPostGenerateDesignV4200Response;
 
 export const zPostGenerateImageV4StableBody = zGenerateImageRequestV4Stable;
 
@@ -7484,22 +7379,6 @@ export const zPostSwanSLogoInstallResponse = zSwanSLogoInstallResponse;
 export const zPostSwapProductBody = zSwapProductRequest;
 
 export const zPostSwapProductResponse = zSwapProductResponse;
-
-export const zPostTextLayerizerBody = zTextLayerizerRequest;
-
-export const zPostTextLayerizerQuery = z.object({
-    dry_run: z.boolean().optional().default(false)
-});
-
-export const zPostTextLayerizerResponse = zTextLayerizerResponseUnlisted;
-
-export const zPostVectorizerBody = zVectorizerRequest;
-
-export const zPostVectorizerQuery = z.object({
-    dry_run: z.boolean().optional().default(false)
-});
-
-export const zPostVectorizerResponse = zVectorizerResponseUnlisted;
 
 export const zPostEditVideoSeedDance2Body = zEditVideoSeedDance2Request;
 

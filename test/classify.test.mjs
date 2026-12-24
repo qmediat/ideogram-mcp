@@ -9,15 +9,15 @@ const { SPEC_OPERATIONS, SPEC_DOCUMENT_SECURITY } = await import("../dist/genera
 const classOf = (op) => classify(op, SPEC_DOCUMENT_SECURITY);
 const keysOf = (cls) => SPEC_OPERATIONS.filter((op) => classOf(op) === cls).map(operationKey);
 
-test("the snapshot's 248 operations fall into the six classes with the counts the rule gives", () => {
-  assert.equal(SPEC_OPERATIONS.length, 248);
+test("the snapshot's 239 operations fall into the six classes with the counts the rule gives", () => {
+  assert.equal(SPEC_OPERATIONS.length, 239);
   const counts = Object.fromEntries(OPERATION_CLASSES.map((cls) => [cls, keysOf(cls).length]));
   assert.deepEqual(counts, {
     documented: 115,
-    spec_only: 19,
-    v1_only: 41,
+    spec_only: 17,
+    v1_only: 39,
     legacy: 32,
-    internal: 9,
+    internal: 4,
     bearer_only: 32,
   });
 });

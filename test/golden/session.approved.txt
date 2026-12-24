@@ -8961,7 +8961,7 @@ MCP isError: false
 MCP tools/call ideogram_operations
   {}
 MCP text:
-    generate: 44 operation(s), 44 served in this release
+    generate: 42 operation(s), 42 served in this release
     precise_edit: 5 operation(s), 5 served in this release
     inpaint: 3 operation(s), 3 served in this release
     remix: 11 operation(s), 11 served in this release
@@ -8983,7 +8983,7 @@ MCP text:
     video_upscale: 2 operation(s), 2 served in this release
     svg: 4 operation(s), 4 served in this release
     three_d: 6 operation(s), 6 served in this release
-    tool: 22 operation(s), 22 served in this release
+    tool: 20 operation(s), 20 served in this release
     workflow: 4 operation(s), 4 served in this release
     generation: 1 operation(s), 1 served in this release
     account: 5 operation(s), 5 served in this release
@@ -9054,7 +9054,7 @@ MCP text:
         }
       ]
     }
-    get_webhook_signing_jwks is not in Ideogram's published specification since 2026-12-24; the API still served it then, and it may be withdrawn without notice
+    get_webhook_signing_jwks is not in Ideogram's published specification since 2026-12-24; its route was still there (no 404 without a key) when the snapshot was last probed, and it may be withdrawn without notice
 MCP isError: false
 
 ## 15. the raw call refused: a legacy path, nothing sent
@@ -9467,6 +9467,18 @@ MCP isError: false
 FILE ideogram-<ms>-<random>.png <16 bytes sha256:02a3e298f1533f62>
 FILE ideogram-<ms>-<random>.png <16 bytes sha256:02a3e298f1533f62>
 
-## 27. the merge: two published files that rely on the document's security keep it
+## 27. a route the probe found gone (404 as a made-up path): no such operation, nothing sent
+MCP tools/call ideogram_api
+  {
+    "operation": "post_vectorizer",
+    "params": {
+      "body": {}
+    }
+  }
+MCP text:
+    No operation post_vectorizer; ideogram_operations lists them
+MCP isError: true
+
+## 28. the merge: two published files that rely on the document's security keep it
 MERGE GET /v1/a: security [{"ApiKeyAuth":[]}]
 MERGE GET /v2/b: security [{"ApiKeyAuth":[]}]

@@ -30,10 +30,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Ideogram now publishes its API as two files (v1 and v2) that no longer list 112 operations the API still serves.
-  Nothing that works stops working: every tool and every `ideogram_api` operation id stays, the operations no file
-  lists are kept and marked unlisted (`ideogram_operations` says `unlisted since 2026-12-24`, an `ideogram_api` answer
-  says it may be withdrawn), and every curated call sends what it sent before — JSON where it sent JSON, `private:
+- Ideogram now publishes its API as two files (v1 and v2) that no longer list 112 operations of the earlier
+  snapshot. 103 of them still have their route (asked without a key, they do not answer 404) and are kept, marked
+  unlisted; every tool stays. Nine routes are gone (they answer 404 as a made-up path does) and are removed: through
+  `ideogram_api`, `post_generate_design_v4`, `post_generate_design_v4_async`, `post_text_layerizer` and
+  `post_vectorizer` (the vectorizer is now `svgGenerate_post_vectorizer`), and five mini-app routes no API key
+  reached. The operations kept say so (`ideogram_operations` shows `unlisted since 2026-12-24`, an `ideogram_api`
+  answer says it may be withdrawn), and every curated call sends what it sent before — JSON where it sent JSON, `private:
   true` where the model took it, the asset identifiers and collections the published files no longer describe
   ([ADR-0002](https://github.com/qmediat/ideogram-mcp/blob/main/docs/adr/0002-two-published-files-and-the-unlisted-operations.md)).
   The models first published on 2026-12-24 list no `private` field, so none is sent to them.
